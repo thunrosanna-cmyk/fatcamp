@@ -367,3 +367,7 @@ button.wday:disabled { cursor: default; }
 .fs-day.future { opacity: .45; cursor: default; }
 .fs-day.sel .fs-star { outline: 3px solid #fff; outline-offset: 2px; }
 .fs-l { font-size: 11px; font-weight: 800; }
+.fs-day.off .fs-star { border: none; background: rgba(255,255,255,.85); font-size: 19px; }
+.fs-off { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; font-weight: 800; flex-wrap: wrap; }
+.fs-off-btn { border: none; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; background: rgba(255,255,255,.22); color: #fff; cursor: pointer; }
+.fs-off-btn.on { background: #fff; color: var(--purple); }

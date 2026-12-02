@@ -24,7 +24,7 @@ export function weekWorkouts(entries, date = todayStr()) {
 }
 
 export function streak(entries, date = todayStr()) {
-  const days = new Set(entries.filter((e) => e.kind === 'food').map((e) => e.date));
+  const days = new Set(entries.filter((e) => e.kind === 'food' || e.kind === 'dayoff').map((e) => e.date));
   const d = new Date(date + 'T12:00:00');
   if (!days.has(date)) d.setDate(d.getDate() - 1);
   let n = 0;

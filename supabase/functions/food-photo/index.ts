@@ -199,9 +199,9 @@ async function runReminders(testUser: string | false) {
   const ws = (() => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - (dow < 0 ? 0 : dow)); return d.toISOString().slice(0, 10); })();
   const once = async (uid: string, key: string) => !(await db.from("push_log").insert({ user_id: uid, key })).error;
 
-  const { data: weekEntries } = await db.from("entries").select("user_id,kind,date,data").gte("date", ws).in("kind", ["food", "workout"]);
+  const { data: weekEntries } = await db.from("entries").select("user_id,kind,date,data").gte("date", ws).in("kind", ["food", "workout", "dayoff"]);
   const we = weekEntries || [];
-  const foodToday = new Set(we.filter((e: any) => e.kind === "food" && e.date === today).map((e: any) => e.user_id));
+  const foodToday = new Set(we.filter((e: any) => (e.kind === "food" || e.kind === "dayoff") && e.date === today).map((e: any) => e.user_id));
   const goalDone = (uid: string) => we.filter((e: any) => e.user_id === uid && e.kind === "workout" && e.data?.countsAsGoal).length;
 
   for (const p of profiles || []) {

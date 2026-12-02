@@ -273,25 +273,43 @@ function Water({ entries, date }) {
 }
 
 const WD = ['M', 'T', 'O', 'T', 'F', 'L', 'S'];
+const OFF = [
+  { id: 'sjuk', e: '🤒', label: 'Sjuk', pep: 'Krya på dig! Vila är också träning 💖' },
+  { id: 'bakis', e: '🥴', label: 'Bakis', pep: 'Hahaha, det händer de bästa! Vatten, sömn, sen kör vi igen 💦' },
+  { id: 'vila', e: '😴', label: 'Vilodag', pep: 'Vilodag inlagd. Musklerna tackar dig! 😌' },
+];
 function WeekGoal({ done, goal, onClick, now, entries, today, selected, onDay }) {
   const ws = weekStart(today);
   const foodDays = new Set(entries.filter((e) => e.kind === 'food' && e.date >= ws).map((e) => e.date));
+  const offDays = Object.fromEntries(entries.filter((e) => e.kind === 'dayoff' && e.date >= ws).map((e) => [e.date, e]));
+  const selOff = entries.find((e) => e.kind === 'dayoff' && e.date === selected);
+  const setOff = (o) => {
+    if (selOff) actions.remove(selOff.id);
+    if (o && selOff?.data.reason !== o.id) { actions.add('dayoff', { reason: o.id }, selected); celebrate(o.pep); }
+  };
   const days = WD.map((l, i) => { const d = new Date(ws + 'T12:00:00'); d.setDate(d.getDate() + i); return { l, ds: todayStr(d) }; });
-  const missed = days.filter((d) => d.ds < today && !foodDays.has(d.ds)).length;
+  const missed = days.filter((d) => d.ds < today && !foodDays.has(d.ds) && !offDays[d.ds]).length;
   const stars = (
     <div className="food-stars">
-      <div className="fs-title">{missed ? `Mat loggad · ${missed} dag${missed > 1 ? 'ar' : ''} saknas, tryck och fyll i!` : 'Mat loggad varje dag. Snyggt! ⭐'}</div>
+      <div className="fs-title">{missed ? `Mat loggad · ${missed} dag${missed > 1 ? 'ar' : ''} saknas, tryck och fyll i!` : (Object.keys(offDays).length ? 'Koll på hela veckan, inga luckor! ⭐' : 'Mat loggad varje dag. Snyggt! ⭐')}</div>
       <div className="fs-row">
         {days.map((d) => {
           const on = foodDays.has(d.ds);
-          const cls = on ? 'on' : d.ds > today ? 'future' : d.ds === today ? 'today' : 'miss';
+          const off = !on && offDays[d.ds] && OFF.find((o) => o.id === offDays[d.ds].data.reason);
+          const cls = on ? 'on' : off ? 'off' : d.ds > today ? 'future' : d.ds === today ? 'today' : 'miss';
           return (
             <button key={d.ds} className={'fs-day ' + cls + (d.ds === selected ? ' sel' : '')} disabled={d.ds > today} onClick={(e) => { e.stopPropagation(); onDay(d.ds); }} aria-label={'Mat ' + d.ds}>
-              <span className="fs-star">{on ? '⭐' : d.ds < today ? '·' : ''}</span>
+              <span className="fs-star">{on ? '⭐' : off ? off.e : d.ds < today ? '·' : ''}</span>
               <span className="fs-l">{d.l}</span>
             </button>
           );
         })}
+      </div>
+      <div className="fs-off" onClick={(e) => e.stopPropagation()}>
+        <span>{selected === today ? 'Idag:' : new Date(selected + 'T12:00:00').toLocaleDateString('sv-SE', { weekday: 'short', day: 'numeric' }) + ':'}</span>
+        {OFF.map((o) => (
+          <button key={o.id} className={'fs-off-btn' + (selOff?.data.reason === o.id ? ' on' : '')} onClick={() => setOff(o)}>{o.e} {o.label}</button>
+        ))}
       </div>
     </div>
   );
