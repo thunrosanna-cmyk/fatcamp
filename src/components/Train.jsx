@@ -20,7 +20,7 @@ const TYPES = [
 export const typeInfo = (id) => TYPES.find((t) => t.id === id) || TYPES[TYPES.length - 1];
 const DAYS = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'];
 
-export default function Train({ entries, profile, weight, now }) {
+export default function Train({ entries, profile, weight, now, cheers = [], nameOf = () => 'Kompisen' }) {
   const date = todayStr(now);
   const w = weekWorkouts(entries, date);
   const goal = profile.workoutGoal || 0;
@@ -71,6 +71,7 @@ export default function Train({ entries, profile, weight, now }) {
               <span className="grow">
                 {e.data.note || typeInfo(e.data.type).label} · {e.data.minutes} min
                 {e.data.countsAsGoal && <span className="tag">mål</span>}
+                {cheers.filter((c) => c.entry_id === e.id).map((c) => <span key={c.id} className="tag hf-tag">🙌 {nameOf(c.from_user)}</span>)}
               </span>
               <span className="muted">{e.data.kcal} kcal</span>
               <button className="icon-btn small" onClick={() => actions.remove(e.id)} aria-label="Ta bort">✕</button>

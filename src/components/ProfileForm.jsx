@@ -43,6 +43,7 @@ export default function ProfileForm({ profile, onSave, intro, saveLabel = 'Spara
           {ACTIVITY.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
         </select>
       </label>
+      <label>Proteinmål per dag (g, lämna tomt för förslag)<NumberInput value={p.proteinGoal || ''} onChange={f('proteinGoal')} placeholder={valid ? String(Math.round((num(p.goalWeight) * 1.6) / 5) * 5) : 'g'} /></label>
       <details className="goal-measures">
         <summary>📏 Mål för mått (valfritt)</summary>
         <div className="row3">

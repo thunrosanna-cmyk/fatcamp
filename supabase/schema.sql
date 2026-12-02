@@ -81,6 +81,7 @@ grant execute on function public.my_steps_token() to authenticated;
 
 -- Live-uppdateringar så ni ser varandras pepp direkt
 alter table public.cheers add column if not exists pushed_at timestamptz;
+alter table public.cheers add column if not exists entry_id uuid;
 alter table public.entries add column if not exists notified_at timestamptz;
 create table if not exists public.push_log (
   user_id uuid not null references auth.users on delete cascade,

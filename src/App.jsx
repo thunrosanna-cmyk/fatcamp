@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useStore, mine, latestWeight, actions, initBackend, useNow } from './lib/store';
+import { useStore, mine, latestWeight, actions, initBackend, useNow, cheerListeners } from './lib/store';
 import { todayStr } from './lib/calc';
 import { registerSW } from './lib/push';
 import { hasBackend } from './config';
@@ -30,6 +30,11 @@ export default function App() {
   const [settings, setSettings] = useState(false);
 
   useEffect(() => { initBackend(); registerSW(); }, []);
+  useEffect(() => {
+    const fn = (c) => celebrate(`${actions.getState().profiles[c.from_user]?.name || 'Kompisen'}: ${c.emoji} ${c.message}`);
+    cheerListeners.add(fn);
+    return () => cheerListeners.delete(fn);
+  }, []);
 
   if (!s.ready) return <div className="splash"><div className="logo bounce">🔥</div></div>;
   if (s.recovery) return <NewPassword />;
@@ -74,7 +79,7 @@ export default function App() {
 
       <main>
         {tab === 'today' && <Today entries={entries} profile={profile} now={now} goTo={setTab} />}
-        {tab === 'train' && <Train entries={entries} profile={profile} weight={weight} now={now} />}
+        {tab === 'train' && <Train entries={entries} profile={profile} weight={weight} now={now} cheers={s.cheers} nameOf={(id) => s.profiles[id]?.name || 'Kompisen'} />}
         {tab === 'weight' && <Weight entries={entries} profile={profile} now={now} />}
         {tab === 'recipes' && <Recipes now={now} />}
         {tab === 'friends' && <Friends s={s} now={now} />}

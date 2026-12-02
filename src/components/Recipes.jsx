@@ -16,12 +16,12 @@ export default function Recipes({ now }) {
         <h2 className="center-text">Veckans recept · v.{week}</h2>
         <button className="icon-btn" onClick={() => setOpen(null) || setOffset(offset + 1)} aria-label="Nästa vecka">›</button>
       </div>
-      <p className="muted center-text">Gott, mättande och snällt mot kalorierna 🥰</p>
+      <p className="muted center-text">Proteinrikt, mättande och snällt mot kalorierna. Kör! 💪</p>
       {list.map((r, i) => (
         <div className="card recipe" key={r.name}>
           <button className="recipe-head" onClick={() => setOpen(open === i ? null : i)}>
             <span className="recipe-emoji">{r.emoji}</span>
-            <span className="grow"><b>{r.name}</b><br /><span className="muted">{r.kcal} kcal/portion · {r.min} min</span></span>
+            <span className="grow"><b>{r.name}</b><br /><span className="muted">{r.kcal} kcal · {r.protein} g protein{r.protein >= 30 ? ' 💪' : ''} · {r.min} min</span></span>
             <span>{open === i ? '▴' : '▾'}</span>
           </button>
           {open === i && (
@@ -32,7 +32,7 @@ export default function Recipes({ now }) {
               <ol>{r.steps.map((x) => <li key={x}>{x}</li>)}</ol>
               <div className="grid2">
                 {['lunch', 'middag'].map((meal) => (
-                  <button key={meal} className="btn ghost" onClick={() => { actions.add('food', { meal, name: r.name, kcal: r.kcal }); celebrate('Smaklig måltid! 😋'); }}>
+                  <button key={meal} className="btn ghost" onClick={() => { actions.add('food', { meal, name: r.name, kcal: r.kcal, protein: r.protein }); celebrate('Smaklig måltid! 😋'); }}>
                     Ät som {meal}
                   </button>
                 ))}

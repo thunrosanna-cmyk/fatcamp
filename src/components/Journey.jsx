@@ -3,7 +3,7 @@ import { daysBetween, todayStr, GOAL_DATE_DEFAULT } from '../lib/calc';
 import { latestWeight } from '../lib/store';
 
 // Resan mot Aperolen 🍹: en slingrande väg där varje pass tar en framåt
-const W = 320, H = 460, PAD = 40;
+const W = 320, H = 480, PAD = 52;
 const pt = (t) => ({
   x: W / 2 + (W / 2 - PAD) * Math.sin(t * Math.PI * 3),
   y: H - PAD - t * (H - 2 * PAD),

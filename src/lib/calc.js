@@ -66,4 +66,7 @@ export const MET = {
 export const burnKcal = (type, minutes, weightKg) =>
   Math.round((MET[type] ?? 4.5) * weightKg * (minutes / 60));
 
+// Proteinmål: ca 1,6 g per kg målvikt (bra när man bygger muskler och går ner i vikt)
+export const proteinGoal = (p) => Number(p?.proteinGoal) || Math.round(((p?.goalWeight || 65) * 1.6) / 5) * 5;
+
 export const stepsKcal = (steps, weightKg) => Math.round(steps * 0.0005 * weightKg);

@@ -12,6 +12,7 @@ export const supabase = hasBackend
 const KEY = 'fatcamp:v2';
 const LOCAL_ME = 'local';
 const listeners = new Set();
+export const cheerListeners = new Set();
 
 const empty = () => ({
   ready: !hasBackend,
@@ -95,7 +96,10 @@ async function loadRemote(userId) {
       else upsertEntry(fromRow(p.new));
     })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'cheers' }, (p) => {
-      if (!state.cheers.some((c) => c.id === p.new.id)) set({ cheers: [p.new, ...state.cheers] });
+      if (!state.cheers.some((c) => c.id === p.new.id)) {
+        set({ cheers: [p.new, ...state.cheers] });
+        if (p.new.to_user === state.me) cheerListeners.forEach((fn) => fn(p.new));
+      }
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, (p) => {
       if (p.new?.id) set({ profiles: { ...state.profiles, [p.new.id]: { name: p.new.name, ...p.new.data } } });
@@ -186,12 +190,15 @@ export const actions = {
       if (error) fail(error);
     }
   },
-  async cheer(toUser, emoji, message) {
-    const c = { id: uid(), from_user: state.me, to_user: toUser, emoji, message, created_at: new Date().toISOString() };
+  async cheer(toUser, emoji, message, entryId = null) {
+    const c = { id: uid(), from_user: state.me, to_user: toUser, emoji, message, entry_id: entryId, created_at: new Date().toISOString() };
     set({ cheers: [c, ...state.cheers] });
     if (supabase) {
-      const { error } = await supabase.from('cheers').insert({ id: c.id, to_user: toUser, emoji, message });
-      if (error) fail(error);
+      const row = { id: c.id, to_user: toUser, emoji, message };
+      if (entryId) row.entry_id = entryId;
+      let { error } = await supabase.from('cheers').insert(row);
+      if (error && entryId) ({ error } = await supabase.from('cheers').insert({ id: c.id, to_user: toUser, emoji, message: message + ' ' }));
+      if (error) fail(error, 'pepp');
     }
   },
   setSettings(s) { set({ settings: { ...state.settings, ...s } }); },

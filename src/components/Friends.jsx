@@ -45,10 +45,26 @@ export default function Friends({ s, now }) {
             <Bar value={w.goalCount} max={p.workoutGoal || 1} color="var(--orange)" />
             <div className="friend-row"><span>⚖️ {p.shareWeight || id === s.me ? `${d.weight} kg, ` : ''}{lost > 0 ? `−${lost} kg` : 'resan har börjat'}</span><b>{Math.round(Math.max(0, lost) / (total || 1) * 100)}%</b></div>
             <Bar value={Math.max(0, lost)} max={total || 1} color="var(--pink)" />
+            <div className="friend-row"><span>🍗 Protein idag</span><b>{d.protein}/{d.proteinGoal} g</b></div>
             <div className="friend-row"><span>👟 Steg idag</span><b>{d.steps.toLocaleString('sv-SE')}</b></div>
             {d.foods.some((f) => f.data.photo) && (
               <div className="photo-strip">
                 {d.foods.filter((f) => f.data.photo).map((f) => <Thumb key={f.id} path={f.data.photo} className="strip-img" />)}
+              </div>
+            )}
+            {id !== s.me && w.all.length > 0 && (
+              <div className="hf-list">
+                {[...w.all].reverse().slice(0, 4).map((e) => {
+                  const mine = s.cheers.some((c) => c.entry_id === e.id && c.from_user === s.me);
+                  return (
+                    <div key={e.id} className="hf-item">
+                      <span className="grow">🏋️‍♀️ <b>{e.data.note || 'Träning'}</b> <span className="muted small">{new Date(e.date + 'T12:00:00').toLocaleDateString('sv-SE', { weekday: 'short' })} · {e.data.minutes} min</span></span>
+                      <button className={'hf-btn ' + (mine ? 'on' : '')} disabled={mine} onClick={() => { actions.cheer(id, '🙌', `High five för ${e.data.note || 'passet'}!`, e.id); celebrate(`High five till ${p.name}! 🙌`); }}>
+                        {mine ? '🙌 Skickat' : '🙌 High five'}
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             )}
             {id !== s.me && (

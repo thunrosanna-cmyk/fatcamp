@@ -1,5 +1,5 @@
 // Räknar ut dagens läge för en användare
-import { calorieTarget, todayStr, weekStart, stepsKcal } from './calc';
+import { calorieTarget, todayStr, weekStart, stepsKcal, proteinGoal } from './calc';
 import { latestWeight, onDate } from './store';
 import { pepp } from './pepp';
 
@@ -8,12 +8,13 @@ export function dayStats(entries, profile, date = todayStr()) {
   const t = calorieTarget(profile, weight, date);
   const foods = onDate(entries, 'food', date);
   const eaten = foods.reduce((s, e) => s + (Number(e.data.kcal) || 0), 0);
+  const protein = foods.reduce((s, e) => s + (Number(e.data.protein) || 0), 0);
   const workouts = onDate(entries, 'workout', date);
   const steps = onDate(entries, 'steps', date)[0]?.data.steps || 0;
   const stepBonus = stepsKcal(Math.max(0, steps - 5000), weight || 70);
   const burned = workouts.reduce((s, e) => s + (Number(e.data.kcal) || 0), 0) + stepBonus;
   const target = t?.target || 0;
-  return { weight, t, foods, eaten, workouts, steps, stepBonus, burned, target, remaining: target + burned - eaten };
+  return { weight, t, foods, eaten, protein, proteinGoal: proteinGoal(profile), workouts, steps, stepBonus, burned, target, remaining: target + burned - eaten };
 }
 
 export function weekWorkouts(entries, date = todayStr()) {

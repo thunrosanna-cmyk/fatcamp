@@ -37,6 +37,11 @@ export default function Today({ entries, profile, now, goTo }) {
           <div className="ring-big">{Math.abs(Math.round(s.remaining))}</div>
           <div className="ring-small">{over ? 'kcal över, helt okej!' : 'kcal kvar idag'}</div>
         </Ring>
+        <div className="protein-box">
+          <div className="between"><b>🍗 Protein</b><span><b>{s.protein}</b> / {s.proteinGoal} g</span></div>
+          <Bar value={s.protein} max={s.proteinGoal} color="linear-gradient(90deg,var(--purple),var(--teal))" />
+          <div className="muted small">{s.protein >= s.proteinGoal ? 'Proteinmålet klart! Musklerna jublar! 💪🔥' : s.protein === 0 ? 'Protein bygger musklerna. In med det! 🍗' : `${s.proteinGoal - s.protein} g kvar. Kör! 💪`}</div>
+        </div>
         <div className="stats3">
           <div><b>{s.target}</b><span>Mål</span></div>
           <div><b>{s.eaten}</b><span>Ätit</span></div>
@@ -58,7 +63,7 @@ export default function Today({ entries, profile, now, goTo }) {
               <div className="item" key={f.id}>
                 <Thumb path={f.data.photo} />
                 <span className="grow">{f.data.name}</span>
-                <span className="muted">{f.data.kcal} kcal</span>
+                <span className="muted">{f.data.kcal} kcal{f.data.protein ? ` · ${f.data.protein} g P` : ''}</span>
                 <button className="icon-btn small" onClick={() => actions.remove(f.id)} aria-label="Ta bort">✕</button>
               </div>
             ))}
@@ -78,20 +83,21 @@ export default function Today({ entries, profile, now, goTo }) {
 
       </div>
 
-      {adding && <AddFood meal={adding} entries={entries} onClose={() => setAdding(null)} />}
+      {adding && <AddFood meal={adding} entries={entries} proteinLeft={s.proteinGoal - s.protein} onClose={() => setAdding(null)} />}
       {stepsOpen && <StepsModal current={s.steps} date={date} onClose={() => setStepsOpen(false)} />}
     </div>
   );
 }
 
-function AddFood({ meal, entries, onClose }) {
+function AddFood({ meal, entries, proteinLeft, onClose }) {
   const [name, setName] = useState('');
   const [kcal, setKcal] = useState('');
+  const [prot, setProt] = useState('');
   const [q, setQ] = useState('');
   const recents = useMemo(() => {
     const seen = new Map();
     [...entries].reverse().filter((e) => e.kind === 'food').forEach((e) => {
-      if (!seen.has(e.data.name)) seen.set(e.data.name, { name: e.data.name, kcal: e.data.kcal });
+      if (!seen.has(e.data.name)) seen.set(e.data.name, { name: e.data.name, kcal: e.data.kcal, protein: e.data.protein });
     });
     return [...seen.values()].slice(0, 12);
   }, [entries]);
@@ -100,12 +106,13 @@ function AddFood({ meal, entries, onClose }) {
     .slice(0, 30);
 
   const [photo, setPhoto] = useState(null); // { preview, path, busy, guess, error }
-  const log = (n, k) => {
+  const log = (n, k, pr) => {
     const data = { meal, name: n, kcal: Math.round(Number(k)) };
     if (photo?.path) data.photo = photo.path;
-    if (photo?.guess?.protein_g) data.protein = Math.round(photo.guess.protein_g);
+    const p = Math.round(Number(pr)) || 0;
+    if (p > 0) data.protein = p;
     actions.add('food', data);
-    celebrate(photo?.guess?.comment || rnd(FOOD_LOGGED));
+    celebrate(p > 0 && p >= proteinLeft && proteinLeft > 0 ? 'PROTEINMÅLET KLART! Musklerna jublar! 🍗🔥' : photo?.guess?.comment || rnd(FOOD_LOGGED));
     onClose();
   };
   const mealLabel = MEALS.find((m) => m.id === meal)?.label;
@@ -126,6 +133,7 @@ function AddFood({ meal, entries, onClose }) {
         setPhoto({ preview: img.preview, path, busy: false, guess });
         setName(guess.name);
         setKcal(String(Math.round(guess.kcal)));
+        if (guess.protein_g) setProt(String(Math.round(guess.protein_g)));
       }
     } catch (e) {
       setPhoto({ busy: false, error: 'Kunde inte läsa bilden, testa igen! 📸' });
@@ -157,17 +165,18 @@ function AddFood({ meal, entries, onClose }) {
           </div>
         </div>
       )}
-      <form className="row-add" onSubmit={(e) => { e.preventDefault(); if (name && Number(kcal) >= 0 && kcal !== '') log(name, kcal); }}>
+      <form className="row-add" onSubmit={(e) => { e.preventDefault(); if (name && Number(kcal) >= 0 && kcal !== '') log(name, kcal, prot); }}>
         <input placeholder="Vad åt du?" value={name} onChange={(e) => setName(e.target.value)} />
         <NumberInput placeholder="kcal" value={kcal} onChange={setKcal} className="kcal-in" />
+        <NumberInput placeholder="prot g" value={prot} onChange={setProt} className="kcal-in" />
         <button className="btn" disabled={!name || kcal === ''}>Spara</button>
       </form>
       <input className="search" placeholder="🔍 Sök snabbval…" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="muted small-title">{!q && recents.length ? 'Senast ätit' : 'Snabbval'}</div>
       <div className="quick-list">
         {list.map((f) => (
-          <button key={f.name} className="quick" onClick={() => log(f.name, f.kcal)}>
-            <span className="grow">{f.name}</span><span className="muted">{f.kcal} kcal</span>
+          <button key={f.name} className="quick" onClick={() => log(f.name, f.kcal, f.protein)}>
+            <span className="grow">{f.name}{f.protein >= 15 && ' 💪'}</span><span className="muted">{f.kcal} kcal{f.protein ? ` · ${f.protein} g P` : ''}</span>
           </button>
         ))}
       </div>

@@ -274,3 +274,11 @@ code { font-size: 12px; word-break: break-all; }
 .journey-stats { margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .goal-pulse { animation: none; } }
 .update-banner { width: 100%; border: none; background: linear-gradient(135deg, var(--teal), #22c55e); color: #fff; font-weight: 800; padding: 12px; border-radius: 16px; margin-bottom: 10px; animation: pop .4s; }
+.protein-box { width: 100%; margin-top: 14px; background: var(--bg); border-radius: 16px; padding: 10px 14px; text-align: left; }
+.row-add .kcal-in { width: 76px; }
+.hf-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.hf-item { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 14px; padding: 8px 10px; font-size: 14px; }
+.hf-btn { border: none; border-radius: 99px; padding: 8px 12px; font-weight: 800; background: linear-gradient(135deg, var(--orange), var(--pink)); color: #fff; white-space: nowrap; }
+.hf-btn.on { background: var(--bg2); color: var(--muted); }
+.hf-btn:active { transform: scale(1.15); }
+.hf-tag { background: #fff3c4; color: #8a5a00; }
