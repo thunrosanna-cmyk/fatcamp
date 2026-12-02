@@ -98,6 +98,7 @@ function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
   const [note, setNote] = useState('');
   const [counts, setCounts] = useState(true);
   const [day, setDay] = useState(initialDay || date);
+  const [time, setTime] = useState(() => new Date().toTimeString().slice(0, 5));
   const kcal = burnKcal(type, Number(minutes) || 0, weight || 70);
   return (
     <Modal title="Logga aktivitet" onClose={onClose}>
@@ -112,12 +113,13 @@ function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
         <label>Minuter<NumberInput value={minutes} onChange={setMinutes} /></label>
         <label>Datum<input type="date" value={day} max={date} onChange={(e) => setDay(e.target.value)} /></label>
       </div>
+      <label>Tid (ungefär när du tränade)<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
       <label>Anteckning (valfri)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="t.ex. Ben och rumpa 🍑" /></label>
       <label className="check"><input type="checkbox" checked={counts} onChange={(e) => setCounts(e.target.checked)} /> Räknas till veckomålet</label>
       <p className="muted">Ca {kcal} kcal förbränt{MET[type] ? '' : ''}, som du får äta extra idag 🎁</p>
       <SweatyPhoto onChange={(p, busy) => { setPhoto(p); setUploading(busy); }} />
       <button className="btn big" disabled={uploading} onClick={() => {
-        actions.add('workout', { type, minutes: Number(minutes) || 0, note, countsAsGoal: counts, kcal, ...(photo ? { photo } : {}) }, day);
+        actions.add('workout', { type, minutes: Number(minutes) || 0, note, countsAsGoal: counts, kcal, time, ...(photo ? { photo } : {}) }, day);
         celebrate(counts && goalLeft === 1 ? 'VECKOMÅL KLART! Fan vad bra du är! 🏆' : WORKOUT_LOGGED[Math.floor(Math.random() * WORKOUT_LOGGED.length)], counts && goalLeft === 1 ? { fireworks: true } : undefined);
         onClose();
       }}>Spara 💪</button>

@@ -84,6 +84,7 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
   const [photo, setPhoto] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [day, setDay] = useState(todayStr());
+  const [time, setTime] = useState(() => new Date().toTimeString().slice(0, 5));
   useEffect(() => saveProgress(program.id, prog), [program.id, prog]);
 
   // Senast använda vikt per övning
@@ -108,7 +109,7 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
       type: program.home ? 'hemma' : 'gym', minutes, note: program.name, countsAsGoal: true, programId: program.id,
       done: prog.done.length, total: program.exercises.length, weights,
       kcal: burnKcal(program.home ? 'hemma' : 'gym', minutes, weight || 70),
-      ...(photo ? { photo } : {}),
+      ...(photo ? { photo } : {}), time,
     }, day);
     saveProgress(program.id, { date: todayStr(), done: [], weights: {} });
     if (goalLeft === 1) celebrate('VECKOMÅL KLART! Fan vad bra du är! 🏆', { fireworks: true });
@@ -149,7 +150,10 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
         </div>
       )}
       <SweatyPhoto onChange={(p, busy) => { setPhoto(p); setUploading(busy); }} />
-      <label>Datum (glömt logga? välj dagen)<input type="date" value={day} max={todayStr()} onChange={(e) => setDay(e.target.value || todayStr())} /></label>
+      <div className="row2">
+        <label>Datum<input type="date" value={day} max={todayStr()} onChange={(e) => setDay(e.target.value || todayStr())} /></label>
+        <label>Tid<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
+      </div>
       <button className="btn big" onClick={finish} disabled={!prog.done.length || uploading}>
         {prog.done.length === program.exercises.length ? 'Passet klart! Logga det 🏆' : `Logga passet (${prog.done.length}/${program.exercises.length}) 💪`}
       </button>
