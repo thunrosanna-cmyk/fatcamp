@@ -5,9 +5,66 @@ import { createClient } from '@supabase/supabase-js';
 import { todayStr } from './calc';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, hasBackend } from '../config';
 
+// Inloggningen sparas både i localStorage och IndexedDB, så att iPhone inte "glömmer" den
+const idb = (() => {
+  let dbp;
+  const db = () => (dbp ||= new Promise((res, rej) => {
+    const r = indexedDB.open('fatcamp-auth', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  }));
+  const run = (mode, fn) => db().then((d) => new Promise((res, rej) => {
+    const tx = d.transaction('kv', mode);
+    const req = fn(tx.objectStore('kv'));
+    tx.oncomplete = () => res(req?.result);
+    tx.onerror = () => rej(tx.error);
+  })).catch(() => null);
+  return {
+    get: (k) => run('readonly', (s) => s.get(k)),
+    set: (k, v) => run('readwrite', (s) => s.put(v, k)),
+    del: (k) => run('readwrite', (s) => s.delete(k)),
+  };
+})();
+let userSignOut = false;
+const authStorage = {
+  async getItem(k) {
+    let v = null;
+    try { v = localStorage.getItem(k); } catch { /* ignore */ }
+    if (v) return v;
+    v = await idb.get(k);
+    if (v) try { localStorage.setItem(k, v); } catch { /* ignore */ }
+    return v || null;
+  },
+  async setItem(k, v) {
+    try { localStorage.setItem(k, v); } catch { /* ignore */ }
+    await idb.set(k, v);
+  },
+  async removeItem(k) {
+    try { localStorage.removeItem(k); } catch { /* ignore */ }
+    // Behåll reservkopian om det inte var du själv som loggade ut
+    if (userSignOut) await idb.del(k);
+  },
+};
+
 export const supabase = hasBackend
-  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } })
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStorage } })
   : null;
+
+// Sista utvägen: försök logga in igen med den sparade refresh-token
+const AUTH_KEY = `sb-${new URL(SUPABASE_URL || 'http://x').hostname.split('.')[0]}-auth-token`;
+let restoreTried = false;
+async function tryRestore() {
+  if (userSignOut || restoreTried) return null;
+  restoreTried = true;
+  try {
+    const raw = await idb.get(AUTH_KEY);
+    const rt = raw && JSON.parse(raw)?.refresh_token;
+    if (!rt) return null;
+    const { data } = await supabase.auth.refreshSession({ refresh_token: rt });
+    return data?.session || null;
+  } catch { return null; }
+}
 
 const KEY = 'fatcamp:v2';
 const LOCAL_ME = 'local';
@@ -114,13 +171,23 @@ async function loadRemote(userId) {
 export async function initBackend() {
   if (!supabase) return;
   const { data } = await supabase.auth.getSession();
-  if (data.session) {
-    try { await loadRemote(data.session.user.id); } catch (e) { console.error(e); set({ ready: true, me: data.session.user.id }); }
+  const session = data.session || await tryRestore();
+  // Se till att reservkopian finns även för de som loggade in före denna version
+  try { const raw = localStorage.getItem(AUTH_KEY); if (raw) idb.set(AUTH_KEY, raw); } catch { /* ignore */ }
+  if (session) {
+    try { await loadRemote(session.user.id); } catch (e) { console.error(e); set({ ready: true, me: session.user.id }); }
   } else {
     set({ ready: true, me: null });
   }
   supabase.auth.onAuthStateChange((evt, session) => {
-    if (evt === 'SIGNED_OUT') set({ me: null, entries: [], profiles: {}, cheers: [] });
+    if (evt === 'SIGNED_OUT') {
+      if (!userSignOut) {
+        // Utloggad utan att du bad om det: försök återställa tyst
+        tryRestore().then((sess) => { if (!sess) set({ me: null, entries: [], profiles: {}, cheers: [] }); });
+        return;
+      }
+      set({ me: null, entries: [], profiles: {}, cheers: [] });
+    }
     if (evt === 'PASSWORD_RECOVERY') set({ recovery: true });
     if (evt === 'SIGNED_IN' && session && state.me !== session.user.id) loadRemote(session.user.id).catch(fail);
   });
@@ -134,6 +201,8 @@ export const auth = {
   async signUp(email, password, name) {
     const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name } } });
     if (error) throw error;
+    userSignOut = false;
+    try { localStorage.setItem('fatcamp:email', email); } catch { /* ignore */ }
     if (!data.session) throw new Error('Kontot skapat! Logga in nu. (Om det inte går: stäng av "Confirm email" i Supabase.)');
     await supabase.from('profiles').upsert({ id: data.user.id, name, data: {} }, { onConflict: 'id' });
     await loadRemote(data.user.id);
@@ -141,6 +210,8 @@ export const auth = {
   async signIn(email, password) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    userSignOut = false;
+    try { localStorage.setItem('fatcamp:email', email); } catch { /* ignore */ }
     await loadRemote(data.user.id);
   },
   async resetPassword(email) {
@@ -154,6 +225,7 @@ export const auth = {
     set({ recovery: false });
   },
   async signOut() {
+    userSignOut = true;
     await supabase.auth.signOut();
   },
 };

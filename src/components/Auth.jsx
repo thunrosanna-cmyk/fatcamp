@@ -32,7 +32,7 @@ export function NewPassword() {
 export default function Auth() {
   const [mode, setMode] = useState('in');
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => { try { return localStorage.getItem('fatcamp:email') || ''; } catch { return ''; } });
   const [pw, setPw] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
