@@ -209,11 +209,12 @@ async function runReminders(testUser: string | false) {
     if (!subsByUser[uid]) continue;
     const left = Math.max(0, (Number(p.data?.workoutGoal) || 0) - goalDone(uid));
     const first = String(p.name || "").split(" ")[0];
-    if (hour >= 12 && hour <= 14 && !foodToday.has(uid) && await once(uid, "lunch:" + today)) await sendTo(uid, { title: `Tjaooo ${first}! 🍽️`, body: pick(MSG.lunch), tag: "food", url: "./?tab=today" });
-    if (hour >= 20 && hour <= 22 && !foodToday.has(uid) && await once(uid, "evening:" + today)) await sendTo(uid, { title: "T&T Fatcamp 🌙", body: pick(MSG.evening), tag: "food", url: "./?tab=today" });
+    const fam = p.data?.circle === "familj" && !p.data?.goalWeight; // familj: bara träningspepp
+    if (!fam && hour >= 12 && hour <= 14 && !foodToday.has(uid) && await once(uid, "lunch:" + today)) await sendTo(uid, { title: `Tjaooo ${first}! 🍽️`, body: pick(MSG.lunch), tag: "food", url: "./?tab=today" });
+    if (!fam && hour >= 20 && hour <= 22 && !foodToday.has(uid) && await once(uid, "evening:" + today)) await sendTo(uid, { title: "T&T Fatcamp 🌙", body: pick(MSG.evening), tag: "food", url: "./?tab=today" });
     if ((dow === 3 || dow === 5) && hour >= 17 && hour <= 19 && left > 0 && await once(uid, "workout:" + today)) await sendTo(uid, { title: "Träningspepp 💪", body: pick(MSG.workout(left)), tag: "workout", url: "./?tab=train" });
     if (dow === 6 && hour >= 10 && hour <= 12 && left > 0 && await once(uid, "sunday:" + today)) await sendTo(uid, { title: "Söndagspepp ☀️", body: pick(MSG.sunday(left)), tag: "workout", url: "./?tab=train" });
-    if (dow === 0 && hour >= 7 && hour <= 9 && await once(uid, "monday:" + today)) await sendTo(uid, { title: `God morgon ${first}! 🌈`, body: pick(MSG.monday), tag: "week", url: "./?tab=recipes" });
+    if (!fam && dow === 0 && hour >= 7 && hour <= 9 && await once(uid, "monday:" + today)) await sendTo(uid, { title: `God morgon ${first}! 🌈`, body: pick(MSG.monday), tag: "week", url: "./?tab=recipes" });
   }
 
   // Pepp, high fives och chatt från kompisen
@@ -228,7 +229,7 @@ async function runReminders(testUser: string | false) {
   for (const w of workouts || []) {
     await db.from("entries").update({ notified_at: new Date().toISOString() }).eq("id", w.id);
     for (const p of profiles || []) {
-      if (p.id !== w.user_id) await sendTo(p.id, { title: `${nameOf(w.user_id)} har tränat! 💪`, body: "Ge henne en high five och häng på! 🙌", tag: "friend-" + w.id, url: "./?tab=friends" });
+      if (p.id !== w.user_id) await sendTo(p.id, { title: `${nameOf(w.user_id)} har tränat! 💪`, body: "Ge en high five och häng på! 🙌", tag: "friend-" + w.id, url: "./?tab=friends" });
     }
   }
   return { sent, today, hour };

@@ -25,7 +25,7 @@ export function usePrograms(profile) {
   return [...BUILTIN_PROGRAMS.filter((b) => !(profile.hiddenPrograms || []).includes(b.id)), ...custom];
 }
 
-export default function Programs({ profile, entries, weight, goalLeft }) {
+export default function Programs({ profile, entries, weight, goalLeft, gifts = [], made = [], members = {}, me, nameOf = () => '' }) {
   const programs = usePrograms(profile);
   const [open, setOpen] = useState(null);
   const [editing, setEditing] = useState(null);
@@ -40,7 +40,7 @@ export default function Programs({ profile, entries, weight, goalLeft }) {
               <button key={p.id} className="prog" onClick={() => setOpen(p)}>
                 <span className="prog-emoji">{p.emoji || '💪'}</span>
                 <span className="grow">
-                  <b>{p.name}</b><br />
+                  <b>{p.name}</b>{p.from && <span className="tag">från {p.from}</span>}<br />
                   <span className="muted small">
                     {p.exercises.length} övningar · {p.minutes} min
                     {prog.done.length > 0 && ` · ${prog.done.length}/${p.exercises.length} idag`}
@@ -60,7 +60,17 @@ export default function Programs({ profile, entries, weight, goalLeft }) {
         <h3>🏋️‍♀️ Mina gympass</h3>
         <button className="btn ghost small-btn" onClick={() => setEditing({})}>＋ Nytt</button>
       </div>
-      <ProgList list={programs} />
+      <ProgList list={[...gifts, ...programs]} />
+      {made.length > 0 && (
+        <div className="made-list">
+          <div className="muted small">Program du gjort åt andra:</div>
+          {made.map((e) => (
+            <button key={e.id} className="made" onClick={() => setEditing({ ...e.data.program, forId: e.data.for, entryId: e.id })}>
+              {e.data.program.emoji} {e.data.program.name} <span className="muted small">→ {nameOf(e.data.for)}</span> ✏️
+            </button>
+          ))}
+        </div>
+      )}
       <div className="between home-head">
         <h3>🏠 Hemmaträning</h3>
         <span className="muted small">Hantlar + matta</span>
@@ -70,10 +80,10 @@ export default function Programs({ profile, entries, weight, goalLeft }) {
         <RunProgram
           program={open} entries={entries} weight={weight} goalLeft={goalLeft}
           onClose={() => setOpen(null)}
-          onEdit={open.custom ? () => { setEditing(open); setOpen(null); } : null}
+          onEdit={open.custom && !open.from ? () => { setEditing(open); setOpen(null); } : null}
         />
       )}
-      {editing && <EditProgram program={editing} profile={profile} onClose={() => setEditing(null)} />}
+      {editing && <EditProgram program={editing} profile={profile} members={members} me={me} onClose={() => setEditing(null)} />}
     </div>
   );
 }
@@ -179,8 +189,10 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
 
 const emptyEx = () => ({ name: '', sets: '3 × 10', gear: '', tip: '', weight: '' });
 
-function EditProgram({ program, profile, onClose }) {
+function EditProgram({ program, profile, members = {}, me, onClose }) {
   const isNew = !program.id;
+  const [forId, setForId] = useState(program.forId || me);
+  const others = Object.entries(members).filter(([id, m]) => id !== me && (m?.goalWeight || m?.circle === 'familj'));
   const [p, setP] = useState(() => ({
     id: program.id || 'p-' + uid().slice(0, 8), custom: true, emoji: program.emoji || '🔥',
     name: program.name || '', minutes: program.minutes || 45, sub: program.sub || '',
@@ -190,15 +202,24 @@ function EditProgram({ program, profile, onClose }) {
   const setEx = (i, k, v) => setP({ ...p, exercises: p.exercises.map((e, j) => (j === i ? { ...e, [k]: v } : e)) });
   const valid = p.name.trim() && p.exercises.some((e) => e.name.trim());
 
-  const save = () => {
+  const save = async () => {
     const clean = { ...p, minutes: Number(p.minutes) || 45, exercises: p.exercises.filter((e) => e.name.trim()) };
-    const list = (profile.programs || []).filter((x) => x.id !== clean.id);
-    actions.setProfile({ programs: [...list, clean] });
-    celebrate(isNew ? 'Nytt program! Du är ju coach nu! 😎' : 'Sparat! ✨');
+    delete clean.forId; delete clean.entryId; delete clean.from;
+    // Byter mottagare eller sparar om: ta bort gamla kopian först
+    if (program.entryId) await actions.remove(program.entryId);
+    if (!program.entryId) actions.setProfile({ programs: (profile.programs || []).filter((x) => x.id !== clean.id) });
+    if (forId && forId !== me) {
+      actions.add('program', { for: forId, program: clean });
+      celebrate(`Program skickat till ${members[forId]?.name || 'hen'}! Coach-vibbar 😎📋`);
+    } else {
+      actions.setProfile({ programs: [...(profile.programs || []).filter((x) => x.id !== clean.id), clean] });
+      celebrate(isNew ? 'Nytt program! Du är ju coach nu! 😎' : 'Sparat! ✨');
+    }
     onClose();
   };
   const remove = () => {
-    actions.setProfile({ programs: (profile.programs || []).filter((x) => x.id !== p.id) });
+    if (program.entryId) actions.remove(program.entryId);
+    else actions.setProfile({ programs: (profile.programs || []).filter((x) => x.id !== p.id) });
     onClose();
   };
 
@@ -208,6 +229,14 @@ function EditProgram({ program, profile, onClose }) {
         <input className="emoji-in" value={p.emoji} onChange={(e) => setP({ ...p, emoji: e.target.value })} aria-label="Emoji" />
         <input placeholder="Namn, t.ex. Rumpa och mage" value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} />
       </div>
+      {others.length > 0 && (
+        <label>Vem är passet till?
+          <select value={forId} onChange={(e) => setForId(e.target.value)}>
+            <option value={me}>Mig själv</option>
+            {others.map(([id, m]) => <option key={id} value={id}>{m.name || 'Okänd'}</option>)}
+          </select>
+        </label>
+      )}
       <label>Ungefär hur många minuter?<NumberInput value={p.minutes} onChange={(v) => setP({ ...p, minutes: v })} /></label>
       {p.exercises.map((ex, i) => (
         <div key={i} className="ex-edit">

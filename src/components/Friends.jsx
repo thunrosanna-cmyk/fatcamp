@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { forUser, actions } from '../lib/store';
 import { dayStats, weekWorkouts, streak, weekMove } from '../lib/derive';
 import { todayStr } from '../lib/calc';
@@ -16,12 +17,21 @@ const CHEERS = [
   { e: '👑', m: 'Queen behavior!' },
 ];
 
-export default function Friends({ s, now }) {
+export default function Friends({ s, now, family = false }) {
   const date = todayStr(now);
   const ids = Object.keys(s.profiles).filter((id) => s.profiles[id]?.goalWeight);
   const others = ids.filter((id) => id !== s.me);
   const nameOf = (id) => s.profiles[id]?.name || 'Kompisen';
   const myCheers = s.cheers.filter((c) => c.to_user === s.me && c.emoji !== CHAT).slice(0, 10);
+
+  if (family) {
+    return (
+      <div className="page">
+        <FamilyGoals s={s} date={date} />
+        <MyCheers cheers={myCheers} nameOf={nameOf} />
+      </div>
+    );
+  }
 
   return (
     <div className="page">
@@ -86,15 +96,8 @@ export default function Friends({ s, now }) {
       {!others.length && (
         <div className="card"><p>Bjud in kompisen! Skicka länken till appen så hon kan skapa ett konto, så dyker hon upp här. 💌</p></div>
       )}
-      {myCheers.length > 0 && (
-        <div className="card">
-          <h3>Pepp till dig 💌</h3>
-          {myCheers.map((c) => (
-            <div className="item" key={c.id}><span className="big-emoji">{c.emoji}</span><span className="grow"><b>{nameOf(c.from_user)}:</b> {c.message}</span>
-              <span className="muted small">{new Date(c.created_at).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })}</span></div>
-          ))}
-        </div>
-      )}
+      <MyCheers cheers={myCheers} nameOf={nameOf} />
+      <FamilyGoals s={s} date={date} />
       {s.profiles[s.me]?.goalWeight && (
         <details className="card weight-fold">
           <summary>⚖️ Vikt och mått <span className="muted small">(tryck för att visa)</span></summary>
@@ -125,6 +128,85 @@ function Battle({ s, ids, date }) {
         </div>
       ))}
       <p className="muted small center-text">{msg}</p>
+    </div>
+  );
+}
+
+function MyCheers({ cheers, nameOf }) {
+  if (!cheers.length) return null;
+  return (
+    <div className="card">
+      <h3>Pepp till dig 💌</h3>
+      {cheers.map((c) => (
+        <div className="item" key={c.id}><span className="big-emoji">{c.emoji}</span><span className="grow"><b>{nameOf(c.from_user)}:</b> {c.message}</span>
+          <span className="muted small">{new Date(c.created_at).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })}</span></div>
+      ))}
+    </div>
+  );
+}
+
+export const INVITE_URL = 'https://thunrosanna-cmyk.github.io/fatcamp/?join=familj';
+
+const NUDGES = [
+  { e: '🔔', m: 'Dags att träna! Vi väntar på dig 💪', label: '🔔 Puffa' },
+  { e: '🔥', m: 'Fan vad bra du är! 🔥', label: '🔥 Pepp' },
+];
+
+// Mål med vänner & familj: alla som är med och deras veckomål
+function FamilyGoals({ s, date }) {
+  const [copied, setCopied] = useState(false);
+  const ids = Object.keys(s.profiles).filter((id) => s.profiles[id]?.goalWeight || s.profiles[id]?.circle === 'familj');
+  const rows = ids.map((id) => {
+    const p = s.profiles[id];
+    const w = weekWorkouts(forUser(s, id), date);
+    const goal = p.workoutGoal || 3;
+    return { id, p, w, goal, done: w.goalCount >= goal };
+  }).sort((a, b) => (b.w.goalCount / b.goal) - (a.w.goalCount / a.goal));
+  const hit = rows.filter((r) => r.done).length;
+  const invite = async () => {
+    const text = 'Häng med och träna med oss i Fatcamp! 💪 Skapa ett konto här:';
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Fatcamp', text, url: INVITE_URL }); return; }
+    } catch { return; }
+    try { await navigator.clipboard.writeText(INVITE_URL); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* ignore */ }
+  };
+  const dow = (new Date(date + 'T12:00:00').getDay() + 6) % 7;
+
+  return (
+    <div className="card family">
+      <h3>👨‍👩‍👧 Mål med vänner & familj</h3>
+      <p className="muted small">{hit === rows.length && rows.length ? 'ALLA har klarat veckans mål! Ni är sjuka! 🏆' : `${hit} av ${rows.length} har klarat veckans mål. ${7 - dow} dagar kvar, nu fan kör vi!`}</p>
+      {rows.map(({ id, p, w, goal, done }) => {
+        const last = w.all[w.all.length - 1];
+        const mineHf = last && s.cheers.some((c) => c.entry_id === last.id && c.from_user === s.me);
+        return (
+          <div key={id} className={'fam-row ' + (done ? 'done' : '')}>
+            <div className="fam-head">
+              <span className="avatar small-av">{(p.name || '?')[0].toUpperCase()}</span>
+              <b className="grow">{p.name || 'Någon'}{id === s.me ? ' (du)' : ''}</b>
+              <span className="fam-count">{done ? '✅ ' : ''}{w.goalCount}/{goal}</span>
+            </div>
+            <div className="fam-dots">
+              {Array.from({ length: Math.max(goal, w.goalCount) }, (_, i) => <span key={i} className={'fam-dot ' + (i < w.goalCount ? 'on' : '')}>{i < w.goalCount ? '💪' : ''}</span>)}
+            </div>
+            {last && <div className="muted small">Senast: {last.data.note || 'Träning'}, {new Date(last.date + 'T12:00:00').toLocaleDateString('sv-SE', { weekday: 'long' })}</div>}
+            {id !== s.me && (
+              <div className="fam-btns">
+                {last && (
+                  <button className={'hf-btn ' + (mineHf ? 'on' : '')} disabled={mineHf} onClick={() => { actions.cheer(id, '🙌', `High five för ${last.data.note || 'passet'}!`, last.id); celebrate(`High five till ${p.name}! 🙌`); }}>
+                    {mineHf ? '🙌 Skickat' : '🙌 High five'}
+                  </button>
+                )}
+                {NUDGES.map((n) => (
+                  <button key={n.e} className="hf-btn" onClick={() => { actions.cheer(id, n.e, n.m); celebrate(`Skickat till ${p.name}! ${n.e}`); }}>{n.label}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <button className="btn" onClick={invite}>{copied ? '✅ Länken kopierad!' : '💌 Bjud in mamma, syrran, polare…'}</button>
+      <p className="muted small center-text">De får en enkel version: bara träning och veckomål. Ingen vikt, ingen mat.</p>
     </div>
   );
 }

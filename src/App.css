@@ -476,3 +476,18 @@ button.wday:disabled { cursor: default; }
 .ex-done-row { display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: none; font: inherit; color: var(--text); padding: 8px 0; border-top: 1px solid var(--line); text-align: left; cursor: pointer; }
 .ex-done-row .grow { text-decoration: line-through; text-decoration-color: var(--pink); font-weight: 700; opacity: .8; }
 .ex-check.sm { width: 28px; height: 28px; font-size: 14px; background: linear-gradient(135deg, var(--pink), var(--orange)); color: #fff; border-color: transparent; display: grid; place-items: center; }
+
+/* Familj & vänner */
+.goal-pick { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.goal-num { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--line, #eee); background: #fff; font-weight: 800; font-size: 16px; }
+.goal-num.on { background: var(--pink); border-color: var(--pink); color: #fff; }
+.card.family { background: linear-gradient(135deg, #fff4e6, #ffe3f1); }
+.fam-row { background: rgba(255,255,255,.75); border-radius: 14px; padding: 10px 12px; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.fam-row.done { box-shadow: 0 0 0 2px #2ecc71 inset; }
+.fam-head { display: flex; align-items: center; gap: 8px; }
+.small-av { width: 30px; height: 30px; font-size: 14px; }
+.fam-count { font-weight: 800; }
+.fam-dots { display: flex; gap: 6px; flex-wrap: wrap; }
+.fam-dot { width: 28px; height: 28px; border-radius: 50%; background: #eee; display: grid; place-items: center; font-size: 14px; }
+.fam-dot.on { background: #ffd6e8; }
+.fam-btns { display: flex; gap: 6px; flex-wrap: wrap; }

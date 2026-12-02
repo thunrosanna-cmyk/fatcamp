@@ -23,7 +23,7 @@ const TYPES = [
 export const typeInfo = (id) => TYPES.find((t) => t.id === id) || TYPES[TYPES.length - 1];
 const DAYS = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'];
 
-export default function Train({ entries, profile, weight, now, cheers = [], nameOf = () => 'Kompisen' }) {
+export default function Train({ entries, profile, weight, now, cheers = [], nameOf = () => 'Kompisen', gifts = [], made = [], members = {}, me }) {
   const date = todayStr(now);
   const w = weekWorkouts(entries, date);
   const goal = profile.workoutGoal || 0;
@@ -49,7 +49,7 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
         <p className="hero-pepp">{done ? pepp.workoutDone() : goal - w.goalCount === 1 ? 'Ett pass kvar. Kör! 🔥' : pepp.workoutBehind()}</p>
       </div>
 
-      <Programs profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} />
+      <Programs profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} gifts={gifts} made={made} members={members} me={me} nameOf={nameOf} />
 
       <button className="btn big" onClick={() => setOpen(true)}>＋ Logga annan träning eller aktivitet</button>
 

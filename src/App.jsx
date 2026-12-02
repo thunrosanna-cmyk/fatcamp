@@ -13,6 +13,7 @@ import Friends from './components/Friends';
 import Settings from './components/Settings';
 import { Confetti, celebrate } from './components/ui';
 import UpdateBanner from './components/UpdateBanner';
+import FamilyOnboard from './components/FamilyOnboard';
 import './App.css';
 
 const TABS = [
@@ -22,6 +23,15 @@ const TABS = [
   { id: 'recipes', label: 'Recept', emoji: '🍽️' },
   { id: 'friends', label: 'Resan', emoji: '🍹' },
 ];
+
+const FAMILY_TABS = [
+  { id: 'train', label: 'Träning', emoji: '💪' },
+  { id: 'friends', label: 'Familjen', emoji: '👨‍👩‍👧' },
+];
+
+// Inbjudningslänk ?join=familj kommer ihåg sig tills profilen är skapad
+try { if (new URLSearchParams(location.search).get('join') === 'familj') localStorage.setItem('fatcamp:join', 'familj'); } catch { /* ignore */ }
+const joinFamily = () => { try { return localStorage.getItem('fatcamp:join') === 'familj'; } catch { return false; } };
 
 const GREETINGS = [
   'Tjaooo {n}! 😎', 'Yoooo {n}! 🔥', 'Tjena snygging! 💅', 'Läget {n}? 😏', 'Där är du ju, queen! 👑',
@@ -48,13 +58,27 @@ export default function App() {
   if (hasBackend && !s.me) return <Auth />;
 
   const profile = s.profiles[s.me];
-  if (!profile?.goalWeight) {
+  const family = profile?.circle === 'familj' && !profile?.goalWeight;
+  if (!profile?.goalWeight && !family && joinFamily()) {
+    return (
+      <div className="onboard">
+        <FamilyOnboard name={profile?.name || ''} onSave={(name, goal) => {
+          actions.setProfile({ name, workoutGoal: goal, circle: 'familj', startDate: todayStr() });
+          try { localStorage.removeItem('fatcamp:join'); } catch { /* ignore */ }
+          celebrate(`Välkommen ${name}! Nu kör vi! 💪`);
+        }} />
+        <Confetti />
+      </div>
+    );
+  }
+  if (!profile?.goalWeight && !family) {
     return (
       <div className="onboard">
         <ProfileForm
           profile={{ name: profile?.name || '' }}
           saveLabel="Nu kör vi! 🚀"
-          intro={<div className="center-text"><div className="logo">🔥</div><h1 className="brand">Välkommen!</h1><p>Berätta lite om dig så räknar vi ut din plan till målet. Inga pekpinnar, bara pepp! 💖</p></div>}
+          intro={<div className="center-text"><div className="logo">🔥</div><h1 className="brand">Välkommen!</h1><p>Berätta lite om dig så räknar vi ut din plan till målet. Inga pekpinnar, bara pepp! 💖</p>
+            <button type="button" className="btn ghost small" onClick={() => { try { localStorage.setItem('fatcamp:join', 'familj'); } catch { /* ignore */ } setTab('train'); location.reload(); }}>👨‍👩‍👧 Inbjuden av familjen? Bara träning här</button></div>}
           onSave={(p) => {
             actions.setProfile({ ...p, startDate: todayStr() });
             actions.add('weight', { kg: p.startWeight });
@@ -68,6 +92,11 @@ export default function App() {
 
   const entries = mine(s);
   const weight = latestWeight(entries, profile);
+  const nameOf = (id) => s.profiles[id]?.name || 'Kompisen';
+  const gifts = s.entries.filter((e) => e.kind === 'program' && e.data.for === s.me).map((e) => ({ ...e.data.program, from: nameOf(e.userId) }));
+  const made = s.entries.filter((e) => e.kind === 'program' && e.userId === s.me);
+  const tabs = family ? FAMILY_TABS : TABS;
+  const curTab = tabs.some((t) => t.id === tab) || (tab === 'weight' && !family) ? tab : tabs[0].id;
 
   return (
     <div className="app">
@@ -83,16 +112,16 @@ export default function App() {
       <UpdateBanner />
 
       <main>
-        {tab === 'today' && <Today entries={entries} profile={profile} now={now} goTo={setTab} s={s} />}
-        {tab === 'train' && <Train entries={entries} profile={profile} weight={weight} now={now} cheers={s.cheers} nameOf={(id) => s.profiles[id]?.name || 'Kompisen'} />}
-        {(tab === 'rutin' || tab === 'weight') && <Routine entries={entries} profile={profile} now={now} />}
-        {tab === 'recipes' && <Recipes s={s} now={now} />}
-        {tab === 'friends' && <Friends s={s} now={now} />}
+        {curTab === 'today' && <Today entries={entries} profile={profile} now={now} goTo={setTab} s={s} />}
+        {curTab === 'train' && <Train entries={entries} profile={profile} weight={weight} now={now} cheers={s.cheers} nameOf={nameOf} gifts={gifts} made={made} members={s.profiles} me={s.me} />}
+        {(curTab === 'rutin' || curTab === 'weight') && <Routine entries={entries} profile={profile} now={now} />}
+        {curTab === 'recipes' && <Recipes s={s} now={now} />}
+        {curTab === 'friends' && <Friends s={s} now={now} family={family} />}
       </main>
 
       <nav className="tabs">
-        {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
+        {tabs.map((t) => (
+          <button key={t.id} className={curTab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
             <span className="tab-emoji">{t.emoji}</span>{t.label}
           </button>
         ))}

@@ -3,6 +3,7 @@ import { actions, auth, supabase } from '../lib/store';
 import { enablePush, disablePush, pushStatus, isStandalone } from '../lib/push';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, hasBackend } from '../config';
 import ProfileForm from './ProfileForm';
+import FamilyOnboard from './FamilyOnboard';
 import { Modal, celebrate } from './ui';
 
 export default function Settings({ profile, onClose }) {
@@ -73,7 +74,9 @@ export default function Settings({ profile, onClose }) {
 
       <section className="set-sec">
         <h3>🎯 Mina mål</h3>
-        <ProfileForm profile={profile} saveLabel="Spara mål" onSave={(p) => { actions.setProfile(p); celebrate('Sparat! ✨'); }} />
+        {profile.circle === 'familj' && !profile.goalWeight
+          ? <FamilyOnboard intro={false} name={profile.name} goal={profile.workoutGoal} saveLabel="Spara mål" onSave={(name, workoutGoal) => { actions.setProfile({ name, workoutGoal }); celebrate('Sparat! ✨'); }} />
+          : <ProfileForm profile={profile} saveLabel="Spara mål" onSave={(p) => { actions.setProfile(p); celebrate('Sparat! ✨'); }} />}
       </section>
 
       {hasBackend && (
