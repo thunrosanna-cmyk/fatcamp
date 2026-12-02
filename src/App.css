@@ -330,3 +330,11 @@ textarea:focus { outline: none; border-color: var(--pink); }
 .ing-row input, .ing-row select { min-width: 0; padding: 10px 8px; }
 .ing-unit { border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
 .ai-btn { background: linear-gradient(135deg, var(--purple), var(--pink)); color: #fff; }
+.day-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.day-label b { text-transform: capitalize; }
+.day-label { position: relative; flex: 1; text-align: center; font-size: 17px; display: block; }
+.day-label input[type=date] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+.back-today { border: none; width: 100%; text-align: left; font: inherit; background: linear-gradient(135deg, var(--teal), var(--purple)); color: #fff; cursor: pointer; }
+button.wday { border: none; background: none; font: inherit; color: inherit; cursor: pointer; }
+button.wday:disabled { cursor: default; }
+.wday-plus { opacity: .35; font-weight: 800; }

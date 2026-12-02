@@ -54,12 +54,13 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
 
       <div className="card">
         <h3>Veckan</h3>
+        <p className="muted small">Glömt logga? Tryck på dagen 👇</p>
         <div className="week">
           {days.map((d) => (
-            <div key={d.ds} className={'wday ' + (d.ds === date ? 'today ' : '') + (d.future ? 'future' : '')}>
+            <button key={d.ds} className={'wday ' + (d.ds === date ? 'today ' : '') + (d.future ? 'future' : '')} disabled={d.future} onClick={() => setOpen(d.ds)} aria-label={'Logga pass ' + d.label}>
               <span className="muted">{d.label}</span>
-              <div className="wday-icons">{d.items.map((e) => <span key={e.id}>{typeInfo(e.data.type).emoji}</span>)}</div>
-            </div>
+              <div className="wday-icons">{d.items.map((e) => <span key={e.id}>{typeInfo(e.data.type).emoji}</span>)}{!d.future && !d.items.length && <span className="wday-plus">＋</span>}</div>
+            </button>
           ))}
         </div>
       </div>
@@ -83,19 +84,19 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
         </div>
       )}
 
-      {open && <LogWorkout weight={weight} date={date} onClose={() => setOpen(false)} goalLeft={goal - w.goalCount} />}
+      {open && <LogWorkout weight={weight} date={date} initialDay={typeof open === 'string' ? open : date} onClose={() => setOpen(false)} goalLeft={goal - w.goalCount} />}
     </div>
   );
 }
 
-function LogWorkout({ weight, date, onClose, goalLeft }) {
+function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
   const [photo, setPhoto] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [type, setType] = useState('gym');
   const [minutes, setMinutes] = useState('45');
   const [note, setNote] = useState('');
   const [counts, setCounts] = useState(true);
-  const [day, setDay] = useState(date);
+  const [day, setDay] = useState(initialDay || date);
   const kcal = burnKcal(type, Number(minutes) || 0, weight || 70);
   return (
     <Modal title="Logga aktivitet" onClose={onClose}>

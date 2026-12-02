@@ -18,7 +18,11 @@ export function Thumb({ path, className = 'thumb' }) {
 }
 
 export default function Today({ entries, profile, now, goTo, s: all }) {
-  const date = todayStr(now);
+  const today = todayStr(now);
+  const [day, setDay] = useState(null);
+  const date = day && day < today ? day : today;
+  const isToday = date === today;
+  const shift = (n) => { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n); const ds = todayStr(d); setDay(ds >= today ? null : ds); };
   const s = dayStats(entries, profile, date);
   const msgs = headline(entries, profile, now);
   const w = weekWorkouts(entries, date);
@@ -34,10 +38,21 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
 
       <WeekGoal done={w.goalCount} goal={profile.workoutGoal || 0} onClick={() => goTo('train')} now={now} />
 
+      <div className="day-nav">
+        <button className="icon-btn" onClick={() => shift(-1)} aria-label="Dagen före">‹</button>
+        <label className="day-label">
+          <b>{isToday ? 'Idag' : date === todayStr(new Date(new Date(today + 'T12:00:00').getTime() - 86400000)) ? 'Igår' : new Date(date + 'T12:00:00').toLocaleDateString('sv-SE', { weekday: 'long' })}</b>
+          <span className="muted small"> {new Date(date + 'T12:00:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })} 📅</span>
+          <input type="date" value={date} max={today} onChange={(e) => setDay(e.target.value && e.target.value < today ? e.target.value : null)} />
+        </label>
+        <button className="icon-btn" onClick={() => shift(1)} disabled={isToday} aria-label="Dagen efter">›</button>
+      </div>
+      {!isToday && <button className="pepp back-today" onClick={() => setDay(null)}>Du fyller i en tidigare dag. Glömt? Inga problem! Tryck här för att gå tillbaka till idag ↩️</button>}
+
       <div className="card center">
         <Ring value={s.eaten} max={s.target + s.burned} over={over}>
           <div className="ring-big">{Math.abs(Math.round(s.remaining))}</div>
-          <div className="ring-small">{over ? 'kcal över, helt okej!' : 'kcal kvar idag'}</div>
+          <div className="ring-small">{over ? 'kcal över, helt okej!' : isToday ? 'kcal kvar idag' : 'kcal kvar den dagen'}</div>
         </Ring>
         <div className="protein-box">
           <div className="between"><b>🍗 Protein</b><span><b>{s.protein}</b> / {s.proteinGoal} g</span></div>
@@ -77,12 +92,12 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
 
       <Rings entries={entries} profile={profile} date={date} />
 
-      {adding && <AddFood meal={adding} entries={entries} proteinLeft={s.proteinGoal - s.protein} onClose={() => setAdding(null)} />}
+      {adding && <AddFood meal={adding} date={date} entries={entries} proteinLeft={s.proteinGoal - s.protein} onClose={() => setAdding(null)} />}
     </div>
   );
 }
 
-function AddFood({ meal, entries, proteinLeft, onClose }) {
+function AddFood({ meal, date, entries, proteinLeft, onClose }) {
   const [name, setName] = useState('');
   const [kcal, setKcal] = useState('');
   const [prot, setProt] = useState('');
@@ -117,7 +132,7 @@ function AddFood({ meal, entries, proteinLeft, onClose }) {
     if (photo?.path) data.photo = photo.path;
     const p = Math.round(Number(pr)) || 0;
     if (p > 0) data.protein = p;
-    actions.add('food', data);
+    actions.add('food', data, date);
     celebrate(p > 0 && p >= proteinLeft && proteinLeft > 0 ? 'PROTEINMÅLET KLART! Musklerna jublar! 🍗🔥' : photo?.guess?.comment || tg?.guess?.comment || rnd(FOOD_LOGGED));
     onClose();
   };

@@ -95,8 +95,9 @@ const MEASURES = [
   { k: 'thigh', label: 'Lår', emoji: '🦵' },
 ];
 
-function WeighIn({ date, last, lastMeasure, onClose }) {
+function WeighIn({ date: today, last, lastMeasure, onClose }) {
   const [kg, setKg] = useState(String(last || ''));
+  const [date, setDate] = useState(today);
   const [m, setM] = useState({});
   const [showM, setShowM] = useState(false);
   const save = (e) => {
@@ -116,6 +117,7 @@ function WeighIn({ date, last, lastMeasure, onClose }) {
     <Modal title="Ny mätning ⚖️📏" onClose={onClose}>
       <form className="profile-form" onSubmit={save}>
         <label>Vikt (kg, valfritt)<NumberInput value={kg} onChange={setKg} placeholder="kg" /></label>
+        <label>Datum<input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value || today)} /></label>
         {!showM ? (
           <button type="button" className="btn ghost" onClick={() => setShowM(true)}>📏 Lägg till mått (midja, rumpa, lår)</button>
         ) : (
