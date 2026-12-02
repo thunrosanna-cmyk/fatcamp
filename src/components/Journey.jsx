@@ -3,17 +3,26 @@ import { daysBetween, todayStr, GOAL_DATE_DEFAULT } from '../lib/calc';
 import { latestWeight } from '../lib/store';
 
 // Resan mot Aperolen 🍹: en slingrande väg där varje pass tar en framåt
-const W = 320, H = 480, PAD = 52;
+const W = 320, H = 620, PAD = 56;
 const pt = (t) => ({
   x: W / 2 + (W / 2 - PAD) * Math.sin(t * Math.PI * 3),
   y: H - PAD - t * (H - 2 * PAD),
 });
-const STOPS = [
-  { t: 0, e: '🚀', label: 'Start' },
-  { t: 0.25, e: '💪', label: 'Första kvarten' },
-  { t: 0.5, e: '🔥', label: 'Halvvägs' },
-  { t: 0.75, e: '☀️', label: 'Sommaren syns' },
-];
+// Delmål: första dagen varje månad
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+const MONTH_EMOJI = ['🎆', '💘', '🌷', '🐣', '☀️', '🌴', '🏖️', '🍉', '🍂', '🎃', '🕯️', '🎄'];
+function monthStops(start, end) {
+  const total = Math.max(1, daysBetween(start, end));
+  const out = [];
+  let [y, m] = start.split('-').map(Number);
+  for (let k = 1; k < 40; k++) {
+    m += 1; if (m > 12) { m = 1; y += 1; }
+    const d = `${y}-${String(m).padStart(2, '0')}-01`;
+    if (d >= end) break;
+    out.push({ t: daysBetween(start, d) / total, e: MONTH_EMOJI[m - 1], label: MONTHS[m - 1], n: k, date: d });
+  }
+  return out;
+}
 const COLORS = ['var(--pink)', 'var(--purple)', 'var(--teal)', 'var(--orange)'];
 
 function stats(s, id) {
@@ -41,37 +50,89 @@ function common(s, ids, now) {
   const daysLeft = Math.max(0, daysBetween(today, end));
   const weeks = Math.max(1, Math.ceil(total / 7));
   const weekNow = Math.min(weeks, Math.floor(Math.max(0, daysBetween(start, today)) / 7) + 1);
-  return { people, start, end, timePos, daysLeft, weeks, weekNow };
+  return { people, start, end, timePos, daysLeft, weeks, weekNow, today, months: monthStops(start, end) };
 }
 
-// Kompakt start→mål-bana för startsidan
+
+// Gemensam karta: används både på startsidan (vågrät) och i Resan (lodrät)
+function Map({ c, pt, W, H, mini, road }) {
+  const { people, timePos, weeks, weekNow, months, today } = c;
+  const avgPos = people.reduce((a, p) => a + p.pos, 0) / people.length;
+  const line = (to) => Array.from({ length: Math.max(2, Math.round(to * 160) + 1) }, (_, i) => pt(i / 160)).map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
+  const path = line(1);
+  const flag = pt(timePos);
+  const goal = pt(1), st = pt(0);
+  const sz = mini ? 0.62 : 1;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="journey-map" role="img" aria-label="Resan mot målet">
+      <path d={path} className="road" style={{ strokeWidth: road }} />
+      <path d={path} className="road-dash" />
+      <path d={line(avgPos)} className="road-done" style={{ strokeWidth: road * 0.45 }} />
+      {Array.from({ length: weeks - 1 }, (_, i) => {
+        const k = i + 1;
+        const q = pt(k / weeks);
+        return (
+          <g key={'w' + k}>
+            <circle cx={q.x} cy={q.y} r={(k === weekNow ? 6 : 4) * (mini ? 0.6 : 1)} className={'week-dot' + (k < weekNow ? ' past' : '') + (k === weekNow ? ' now' : '')} />
+            {!mini && k % 4 === 0 && <text x={q.x} y={q.y - 9} textAnchor="middle" className="week-label">v{k}</text>}
+          </g>
+        );
+      })}
+      <text x={st.x} y={st.y + 7 * sz} textAnchor="middle" fontSize={22 * sz}>🚀</text>
+      {months.map((m) => {
+        const q = pt(m.t);
+        const reached = m.date <= today;
+        return (
+          <g key={m.date} className={reached ? 'mstone reached' : 'mstone'}>
+            <circle cx={q.x} cy={q.y} r={16 * sz} className="stop" />
+            <text x={q.x} y={q.y + 6 * sz} textAnchor="middle" fontSize={16 * sz}>{m.e}</text>
+            <text x={q.x} y={q.y + (mini ? 22 : 30)} textAnchor="middle" className="map-label small">{mini ? m.label : `Delmål ${m.n} · ${m.label}`}</text>
+          </g>
+        );
+      })}
+      <g className="goal-pulse">
+        <circle cx={goal.x} cy={goal.y} r={26 * sz} className="goal-ring" />
+        <text x={goal.x} y={goal.y + 11 * sz} textAnchor="middle" fontSize={32 * sz}>🍹</text>
+      </g>
+      {!mini && <text x={goal.x} y={goal.y - 32} textAnchor="middle" className="map-label">Aperol · maj 2027</text>}
+      <g>
+        <text x={flag.x} y={flag.y - (mini ? 10 : 16)} fontSize={16 * sz}>🚩</text>
+        {!mini && <text x={flag.x + 18} y={flag.y - 26} className="map-label small">idag</text>}
+      </g>
+      {people.map((p, i) => {
+        const q = pt(p.pos);
+        const sz = mini ? 0.8 : 1;
+        const dx = people.length > 1 ? (i === 0 ? -14 : 14) * sz : 0;
+        const r = 19 * sz;
+        return (
+          <g key={p.id} className="runner">
+            <circle cx={q.x + dx} cy={q.y - r * 0.6} r={r} fill={COLORS[i % COLORS.length]} stroke="#fff" strokeWidth="3" />
+            <text x={q.x + dx} y={q.y - r * 0.6 + 7 * sz} textAnchor="middle" fontSize={20 * sz}>👙</text>
+            <rect x={q.x + dx - 22 * sz} y={q.y + r * 0.45} width={44 * sz} height={15 * sz} rx={7 * sz} fill={COLORS[i % COLORS.length]} />
+            <text x={q.x + dx} y={q.y + r * 0.45 + 11 * sz} textAnchor="middle" className="runner-name" fontSize={10 * sz}>{p.name.split(' ')[0].slice(0, 8)}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+const MW = 340, MH = 130, MPAD = 26;
+const miniPt = (t) => ({ x: MPAD + t * (MW - 2 * MPAD), y: MH / 2 + 4 + (MH / 2 - 30) * Math.sin(t * Math.PI * 4) });
+
+// Kompakt, krokig start→mål-bana för startsidan
 export function JourneyMini({ s, ids, now, onClick }) {
   const c = common(s, ids, now);
   if (!c) return null;
-  const { people, timePos, daysLeft, weeks, weekNow } = c;
+  const next = c.months.find((m) => m.date > c.today);
   return (
     <button className="card journey-mini" onClick={onClick}>
       <div className="between">
         <b>🍹 Resan till Aperolen</b>
-        <span className="muted small">v.{weekNow} av {weeks} · {daysLeft} dagar kvar</span>
+        <span className="muted small">v.{c.weekNow}/{c.weeks} · {c.daysLeft} dgr kvar</span>
       </div>
-      <div className="jm-track">
-        <span className="jm-end jm-start">🚀</span>
-        <div className="jm-line">
-          <div className="jm-time" style={{ width: `${timePos * 100}%` }} />
-          {Array.from({ length: weeks + 1 }, (_, k) => (
-            <span key={k} className={'jm-week' + (k < weekNow ? ' past' : '')} style={{ left: `${(k / weeks) * 100}%` }} />
-          ))}
-          <span className="jm-flag" style={{ left: `${timePos * 100}%` }}>🚩</span>
-          {people.map((p, i) => (
-            <span key={p.id} className="jm-runner" style={{ left: `${p.pos * 100}%`, background: COLORS[i % COLORS.length], top: people.length > 1 ? (i === 0 ? -14 : 8) : -3 }}>
-              {p.name[0].toUpperCase()}
-            </span>
-          ))}
-        </div>
-        <span className="jm-end">🍹</span>
-      </div>
-      <div className="between small muted"><span>Start</span><span>Mål · maj 2027</span></div>
+      <Map c={c} pt={miniPt} W={MW} H={MH} mini road={12} />
+      {next && <div className="muted small center-text">Nästa delmål: {next.e} 1 {next.label}, om {daysBetween(c.today, next.date)} dagar. Kör! 🔥</div>}
     </button>
   );
 }
@@ -84,12 +145,6 @@ export default function Journey({ s, ids, now }) {
   const totalHours = Math.round(people.reduce((a, p) => a + p.minutes, 0) / 60);
   const totalLost = Math.round(people.reduce((a, p) => a + p.lost, 0) * 10) / 10;
   const avgPos = people.reduce((a, p) => a + p.pos, 0) / people.length;
-
-  const path = Array.from({ length: 121 }, (_, i) => pt(i / 120)).map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
-  const donePath = Array.from({ length: Math.max(2, Math.round(avgPos * 120) + 1) }, (_, i) => pt(i / 120)).map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
-  const flag = pt(timePos);
-  const goal = pt(1);
-
   const ahead = avgPos >= timePos;
   const msg = totalDone === 0 ? 'Vägen är lång. Aperolen är kall. Nu fan kör vi! 🍹'
     : avgPos >= 1 ? 'NI ÄR FRAMME! Skål för er! 🍹🎆'
@@ -103,54 +158,11 @@ export default function Journey({ s, ids, now }) {
         <span className="muted small">v.{weekNow} av {weeks} · {daysLeft} dagar kvar</span>
       </div>
       <div className="pepp nudge">{msg}</div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="journey-map" role="img" aria-label="Resan mot målet">
-        <path d={path} className="road" />
-        <path d={path} className="road-dash" />
-        <path d={donePath} className="road-done" />
-        {Array.from({ length: weeks - 1 }, (_, i) => {
-          const k = i + 1;
-          const q = pt(k / weeks);
-          return (
-            <g key={'w' + k}>
-              <circle cx={q.x} cy={q.y} r={k === weekNow ? 6 : 4} className={'week-dot' + (k < weekNow ? ' past' : '') + (k === weekNow ? ' now' : '')} />
-              {k % 4 === 0 && <text x={q.x} y={q.y - 9} textAnchor="middle" className="week-label">v{k}</text>}
-            </g>
-          );
-        })}
-        {STOPS.map((st) => {
-          const q = pt(st.t);
-          return (
-            <g key={st.t}>
-              <circle cx={q.x} cy={q.y} r="15" className="stop" />
-              <text x={q.x} y={q.y + 6} textAnchor="middle" fontSize="16">{st.e}</text>
-            </g>
-          );
-        })}
-        <g className="goal-pulse">
-          <circle cx={goal.x} cy={goal.y} r="26" className="goal-ring" />
-          <text x={goal.x} y={goal.y + 11} textAnchor="middle" fontSize="32">🍹</text>
-        </g>
-        <text x={goal.x} y={goal.y - 32} textAnchor="middle" className="map-label">Aperol · maj 2027</text>
-        <g>
-          <line x1={flag.x} y1={flag.y} x2={flag.x} y2={flag.y - 26} className="flagpole" />
-          <text x={flag.x + 1} y={flag.y - 14} fontSize="16">🚩</text>
-          <text x={flag.x + 18} y={flag.y - 26} className="map-label small">idag</text>
-        </g>
-        {people.map((p, i) => {
-          const q = pt(p.pos);
-          const dx = people.length > 1 ? (i === 0 ? -12 : 12) : 0;
-          return (
-            <g key={p.id} className="runner">
-              <circle cx={q.x + dx} cy={q.y} r="17" fill={COLORS[i % COLORS.length]} stroke="#fff" strokeWidth="3" />
-              <text x={q.x + dx} y={q.y + 6} textAnchor="middle" className="runner-letter">{p.name[0].toUpperCase()}</text>
-            </g>
-          );
-        })}
-      </svg>
+      <Map c={c} pt={pt} W={W} H={H} road={22} />
       <div className="journey-legend">
         {people.map((p, i) => (
           <div key={p.id} className="between">
-            <span><span className="dot" style={{ background: COLORS[i % COLORS.length] }} /> <b>{p.name}{p.id === s.me ? ' (du)' : ''}</b></span>
+            <span><span className="dot" style={{ background: COLORS[i % COLORS.length] }} /> 👙 <b>{p.name}{p.id === s.me ? ' (du)' : ''}</b></span>
             <span className="muted small">{p.done}/{p.planned} pass · {Math.round(p.pos * 100)}%</span>
           </div>
         ))}
@@ -160,7 +172,7 @@ export default function Journey({ s, ids, now }) {
         <div><b>{totalHours} h</b><span>svett</span></div>
         <div><b>−{totalLost}</b><span>kg ihop</span></div>
       </div>
-      <p className="muted small center-text">Varje prick är en vecka. Varje gympass tar er ett steg närmare. Ligg före 🚩 så är ni i fas!</p>
+      <p className="muted small center-text">Varje prick är en vecka, varje stopp ett delmål. Varje gympass tar er framåt. Ligg före 🚩 så är ni i fas!</p>
     </div>
   );
 }
