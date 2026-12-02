@@ -4,7 +4,7 @@ import { todayStr } from '../lib/calc';
 import { Bar, celebrate } from './ui';
 import { Thumb } from './Today';
 import Journey from './Journey';
-import Insights from './Insights';
+import Weight from './Weight';
 import Chat, { CHAT } from './Chat';
 
 const CHEERS = [
@@ -26,7 +26,6 @@ export default function Friends({ s, now }) {
   return (
     <div className="page">
       <Journey s={s} ids={ids} now={now} />
-      {s.profiles[s.me] && <Insights entries={forUser(s, s.me)} profile={s.profiles[s.me]} now={now} />}
       {ids.length > 1 && <Battle s={s} ids={ids} date={date} />}
       <Chat s={s} others={others} />
       <h2 className="center-text">Nu fan kör vi! 🔥</h2>
@@ -95,6 +94,12 @@ export default function Friends({ s, now }) {
               <span className="muted small">{new Date(c.created_at).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })}</span></div>
           ))}
         </div>
+      )}
+      {s.profiles[s.me]?.goalWeight && (
+        <details className="card weight-fold">
+          <summary>⚖️ Vikt och mått <span className="muted small">(tryck för att visa)</span></summary>
+          <Weight entries={forUser(s, s.me)} profile={s.profiles[s.me]} now={now} embedded />
+        </details>
       )}
     </div>
   );

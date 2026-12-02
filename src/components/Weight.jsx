@@ -26,7 +26,7 @@ export function WeightChart({ points, start, goal, startDate, goalDate }) {
   );
 }
 
-export default function Weight({ entries, profile, now }) {
+export default function Weight({ entries, profile, now, embedded }) {
   const date = todayStr(now);
   const ws = sortByDate(entries.filter((e) => e.kind === 'weight'));
   const points = ws.map((e) => ({ id: e.id, date: e.date, kg: e.data.kg }));
@@ -42,7 +42,7 @@ export default function Weight({ entries, profile, now }) {
   const weeksLeft = Math.max(0, Math.round(t.daysLeft / 7));
 
   return (
-    <div className="page">
+    <div className={embedded ? 'page embedded' : 'page'}>
       <div className="card hero">
         <div className="hero-num">{t.kgLeft}<span> kg kvar</span></div>
         <div>{lost > 0 ? `Du har redan tappat ${lost} kg! 🥳` : 'Resan har börjat, och varje dag räknas! ✨'}</div>

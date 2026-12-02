@@ -7,7 +7,7 @@ import Auth, { NewPassword } from './components/Auth';
 import ProfileForm from './components/ProfileForm';
 import Today from './components/Today';
 import Train from './components/Train';
-import Weight from './components/Weight';
+import Routine from './components/Routine';
 import Recipes from './components/Recipes';
 import Friends from './components/Friends';
 import Settings from './components/Settings';
@@ -18,7 +18,7 @@ import './App.css';
 const TABS = [
   { id: 'today', label: 'Idag', emoji: '🏠' },
   { id: 'train', label: 'Träning', emoji: '💪' },
-  { id: 'weight', label: 'Vikt', emoji: '⚖️' },
+  { id: 'rutin', label: 'Rutin', emoji: '💓' },
   { id: 'recipes', label: 'Recept', emoji: '🍽️' },
   { id: 'friends', label: 'Resan', emoji: '🍹' },
 ];
@@ -85,7 +85,7 @@ export default function App() {
       <main>
         {tab === 'today' && <Today entries={entries} profile={profile} now={now} goTo={setTab} s={s} />}
         {tab === 'train' && <Train entries={entries} profile={profile} weight={weight} now={now} cheers={s.cheers} nameOf={(id) => s.profiles[id]?.name || 'Kompisen'} />}
-        {tab === 'weight' && <Weight entries={entries} profile={profile} now={now} />}
+        {(tab === 'rutin' || tab === 'weight') && <Routine entries={entries} profile={profile} now={now} />}
         {tab === 'recipes' && <Recipes s={s} now={now} />}
         {tab === 'friends' && <Friends s={s} now={now} />}
       </main>

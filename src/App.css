@@ -394,3 +394,11 @@ button.wday:disabled { cursor: default; }
 .ins-slot.top { background: var(--pink); color: #fff; }
 .ins-list { margin: 12px 0 6px; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
 .sw.avg { background: var(--orange); height: 2px; }
+.routine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rt { display: flex; flex-direction: column; gap: 2px; padding: 14px; margin: 0; }
+.rt b { font-size: 26px; color: var(--pink); }
+.rt span { font-size: 13px; color: var(--muted); font-weight: 700; }
+.weight-fold summary { font-weight: 900; font-size: 17px; cursor: pointer; list-style: none; }
+.weight-fold summary::-webkit-details-marker { display: none; }
+.page.embedded { padding: 10px 0 0; }
+.page.embedded .card { box-shadow: none; border: 1px solid var(--line); }
