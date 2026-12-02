@@ -1,7 +1,7 @@
 # Fatcamp 🔥
 
 En peppig vikt-, mat- och träningsapp för två kompisar på väg mot maj 2027.
-Webbapp (PWA) som läggs på iPhonens hemskärm.
+Webbapp (PWA) som läggs på iPhonens hemskärm: **https://thunrosanna-cmyk.github.io/fatcamp/**
 
 - **Idag**: kalorimål som räknas ut från nuvikt → målvikt till måldatum, loggning per måltid, steg
 - **Träning**: veckomål för pass, fri loggning av extra aktiviteter
