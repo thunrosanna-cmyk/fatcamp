@@ -1,7 +1,6 @@
 name: Påminnelser
+# Push sköts nu av Supabase (pg_cron + Edge Function). Den här finns kvar för manuell körning.
 on:
-  schedule:
-    - cron: '7 * * * *'
   workflow_dispatch:
     inputs:
       test:

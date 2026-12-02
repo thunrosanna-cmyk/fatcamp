@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { actions, auth } from '../lib/store';
+import { actions, auth, supabase } from '../lib/store';
 import { enablePush, disablePush, pushStatus, isStandalone } from '../lib/push';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, hasBackend } from '../config';
 import ProfileForm from './ProfileForm';
@@ -26,6 +26,17 @@ export default function Settings({ profile, onClose }) {
     try { setToken(await actions.stepsToken()); } catch (e) { setMsg(e.message); }
   };
 
+  const testPush = async () => {
+    setMsg('');
+    const { data, error } = await supabase.functions.invoke('food-photo', { body: { action: 'test-push' } });
+    if (error) {
+      let m = 'Push-funktionen är inte uppsatt i Supabase än (food-photo).';
+      try { const b = await error.context?.json?.(); if (b?.error) m = b.error; } catch { /* ignore */ }
+      setMsg(m + ' 🙈');
+    } else if (data?.error) setMsg(data.error);
+    else celebrate('Testnotis skickad! Kolla mobilen 📲');
+  };
+
   return (
     <Modal title="Inställningar ⚙️" onClose={onClose}>
       <section className="set-sec">
@@ -35,6 +46,7 @@ export default function Settings({ profile, onClose }) {
         <button className="btn" onClick={togglePush} disabled={push === 'unsupported' && isStandalone()}>
           {push === 'on' ? 'Stäng av påminnelser' : 'Slå på påminnelser'}
         </button>
+        {push === 'on' && hasBackend && <button className="btn ghost" onClick={testPush}>📲 Skicka en testnotis</button>}
         {push === 'denied' && <p className="err">Notiser är blockerade. Ändra under iPhone-inställningar → Notiser → Fatcamp.</p>}
         {msg && <p className="err">{msg}</p>}
       </section>
