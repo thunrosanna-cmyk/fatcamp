@@ -3,13 +3,26 @@
 import webpush from 'web-push';
 import { createClient } from '@supabase/supabase-js';
 
-const { SUPABASE_URL, SUPABASE_SERVICE_KEY, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, FORCE_TEST } = process.env;
-if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
-  console.log('Saknar hemligheter, hoppar över.');
+import { readFileSync } from 'node:fs';
+
+// Publika värden läses från .env.production, hemligheten från GitHub-secret
+const envFile = Object.fromEntries(
+  (() => { try { return readFileSync(new URL('../.env.production', import.meta.url), 'utf8'); } catch { return ''; } })()
+    .split('\n').filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()])
+);
+const SUPABASE_URL = process.env.SUPABASE_URL || envFile.VITE_SUPABASE_URL;
+const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || envFile.VITE_VAPID_PUBLIC_KEY;
+const { SUPABASE_SERVICE_KEY, FORCE_TEST } = process.env;
+if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !VAPID_PUBLIC_KEY) {
+  console.log('Saknar inställningar (SUPABASE_SERVICE_KEY?), hoppar över.');
   process.exit(0);
 }
-webpush.setVapidDetails('https://github.com/thunrosanna-cmyk/fatcamp', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
+// Den privata push-nyckeln ligger i en låst tabell som bara servern kan läsa
+const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY
+  || (await db.from('app_secrets').select('value').eq('key', 'vapid_private').single()).data?.value;
+if (!VAPID_PRIVATE_KEY) { console.log('Saknar vapid_private i app_secrets.'); process.exit(0); }
+webpush.setVapidDetails('https://github.com/thunrosanna-cmyk/fatcamp', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 
 // Tid i Stockholm
 const parts = Object.fromEntries(
