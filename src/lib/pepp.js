@@ -67,3 +67,16 @@ export const CONFETTI_WORDS = [
   'Fan vad bra! 🔥', 'WOW!', 'Snygging! 😍', 'Maskin! 💪', 'Ostoppbar!', 'Queen! 👑',
   'Kaxigt! 💅', 'Grymt!', 'Yes queen!', 'Du äger! 🚀',
 ];
+
+export const FOOD_LOGGED = [
+  'Loggat! Fan vad disciplinerad du är! 🔥', 'Ärlig OCH snygg? Orättvist! 😍', 'Kontroll-queen! 👑',
+  'WOW, du är ju proffs på det här! 💅', 'Snyggt! Kroppen tackar dig! 💪', 'Hell yeah, du äger dagen! 🚀',
+];
+export const WORKOUT_LOGGED = [
+  'PASS KLART! Fan vad stark du är! 💪', 'Svettig och snygg! Snygg du kommer bli! 😍', 'Maskin-läge: PÅ! 🔥',
+  'WOW! Gymmet borde betala DIG! 💥', 'Benen darrar, men attityden? Stenhård! 👑',
+];
+export const WATER_GLASS = [
+  'Glas 1! Hydrerad och het! 💧🔥', 'Glas 2! Halvvägs, du glöder! ✨', 'Glas 3! Huden tackar dig, snygging! 😍',
+];
+export const WATER_DONE = 'EN LITER! HELL YEAHHH! 🎆💧';

@@ -3,6 +3,8 @@ import { actions } from '../lib/store';
 import { dayStats, headline, weekWorkouts } from '../lib/derive';
 import { todayStr } from '../lib/calc';
 import { FOODS, MEALS } from '../data/foods';
+import { FOOD_LOGGED, WATER_GLASS, WATER_DONE } from '../lib/pepp';
+const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 import { Modal, Ring, Bar, celebrate, NumberInput } from './ui';
 import { shrink, uploadPhoto, guessFromPhoto, usePhotoUrl } from '../lib/photos';
 import { hasBackend } from '../config';
@@ -62,6 +64,8 @@ export default function Today({ entries, profile, now, goTo }) {
         );
       })}
 
+      <Water entries={entries} date={date} />
+
       <div className="grid2">
         <button className="card tile" onClick={() => setStepsOpen(true)}>
           <div className="tile-emoji">👟</div>
@@ -104,7 +108,7 @@ function AddFood({ meal, entries, onClose }) {
     if (photo?.path) data.photo = photo.path;
     if (photo?.guess?.protein_g) data.protein = Math.round(photo.guess.protein_g);
     actions.add('food', data);
-    celebrate(photo?.guess?.comment || undefined);
+    celebrate(photo?.guess?.comment || rnd(FOOD_LOGGED));
     onClose();
   };
   const mealLabel = MEALS.find((m) => m.id === meal)?.label;
@@ -188,5 +192,36 @@ function StepsModal({ current, date, onClose }) {
         <button className="btn">Spara</button>
       </form>
     </Modal>
+  );
+}
+
+const GLASSES = 4; // 4 x 2,5 dl = 1 liter
+
+function Water({ entries, date }) {
+  const n = entries.find((e) => e.kind === 'water' && e.date === date)?.data.glasses || 0;
+  const tap = (i) => {
+    const next = i < n ? i : i + 1; // tryck på ett fyllt glas för att ångra
+    actions.setDaily('water', date, { glasses: next });
+    if (next > n) {
+      if (next >= GLASSES) celebrate(WATER_DONE, { fireworks: true });
+      else celebrate(WATER_GLASS[Math.min(next - 1, WATER_GLASS.length - 1)]);
+    }
+  };
+  return (
+    <div className={'card water ' + (n >= GLASSES ? 'done' : '')}>
+      <div className="between">
+        <b>💧 Vatten</b>
+        <span className="muted">{(n * 0.25).toLocaleString('sv-SE')} / 1 liter</span>
+      </div>
+      <div className="glasses">
+        {Array.from({ length: GLASSES }, (_, i) => (
+          <button key={i} className={'glass ' + (i < n ? 'full' : '')} onClick={() => tap(i)} aria-label={'Glas ' + (i + 1)}>
+            <span className="glass-fill" />
+            <span className="glass-emoji">{i < n ? '💧' : '＋'}</span>
+          </button>
+        ))}
+      </div>
+      {n >= GLASSES && <p className="water-done">Hell yeah! Dagens liter är klar! 🎆</p>}
+    </div>
   );
 }

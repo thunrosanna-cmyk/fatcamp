@@ -56,14 +56,28 @@ export function Bar({ value, max, color }) {
 
 // Konfetti-explosion
 let burstFn = null;
-export const celebrate = (text) => burstFn?.(text);
+export const celebrate = (text, opts) => burstFn?.(text, opts);
 
 export function Confetti() {
   const [bursts, setBursts] = useState([]);
   useEffect(() => {
-    burstFn = (text) => {
+    burstFn = (text, opts = {}) => {
       const id = Math.random();
       const word = text || CONFETTI_WORDS[Math.floor(Math.random() * CONFETTI_WORDS.length)];
+      if (opts.fireworks) {
+        // Fyrverkerier: flera explosioner över hela skärmen
+        const shots = Array.from({ length: 7 }, (_, k) => ({
+          k, left: 10 + Math.random() * 80, top: 15 + Math.random() * 50, delay: k * 0.28,
+          bits: Array.from({ length: 18 }, (_, i) => {
+            const a = (i / 18) * Math.PI * 2;
+            return { i, x: Math.cos(a) * 130, y: Math.sin(a) * 130, r: 0, e: ['✨', '💥', '🎆', '⭐', '💧', '🎇'][(i + k) % 6] };
+          }),
+        }));
+        setBursts((b) => [...b, { id, word, shots, fireworks: true }]);
+        if (navigator.vibrate) navigator.vibrate([40, 60, 40, 60, 80]);
+        setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 3600);
+        return;
+      }
       const bits = Array.from({ length: 22 }, (_, i) => ({
         i, x: (Math.random() - 0.5) * 320, y: -120 - Math.random() * 260, r: Math.random() * 540,
         e: ['🎉', '✨', '💖', '⭐', '💪', '🌈', '🔥'][i % 7],
@@ -76,7 +90,18 @@ export function Confetti() {
   }, []);
   return (
     <div className="confetti-layer" aria-live="polite">
-      {bursts.map((b) => (
+      {bursts.map((b) => b.fireworks ? (
+        <div key={b.id} className="fireworks">
+          <div className="fw-word">{b.word}</div>
+          {b.shots.map((sh) => (
+            <div key={sh.k} className="fw-shot" style={{ left: sh.left + '%', top: sh.top + '%' }}>
+              {sh.bits.map((p) => (
+                <span key={p.i} className="fw-bit" style={{ '--x': p.x + 'px', '--y': p.y + 'px', animationDelay: sh.delay + 's' }}>{p.e}</span>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : (
         <div key={b.id} className="burst">
           <div className="burst-word">{b.word}</div>
           {b.bits.map((p) => (

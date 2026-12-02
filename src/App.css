@@ -182,7 +182,7 @@ code { font-size: 12px; word-break: break-all; }
 /* Konfetti */
 .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
 .burst { position: absolute; left: 50%; top: 55%; }
-.burst-word { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 30px; font-weight: 900; color: var(--pink); text-shadow: 0 2px 0 #fff, 0 4px 14px rgba(255,79,139,.4); animation: word 1.5s ease forwards; }
+.burst-word { position: absolute; transform: translate(-50%, -50%); width: 86vw; max-width: 500px; text-align: center; line-height: 1.15; font-size: 28px; font-weight: 900; color: var(--pink); text-shadow: 0 2px 0 #fff, 0 4px 14px rgba(255,79,139,.4); animation: word 1.5s ease forwards; }
 .bit { position: absolute; font-size: 22px; animation: fly 1.4s cubic-bezier(.2,.7,.4,1) forwards; }
 @keyframes fly { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
 @keyframes word { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 20% { transform: translate(-50%, -90%) scale(1.15); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -160%) scale(1); opacity: 0; } }
@@ -197,3 +197,21 @@ code { font-size: 12px; word-break: break-all; }
 .thumb.ph, .strip-img.ph { display: grid; place-items: center; background: var(--bg2); }
 .photo-strip { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; }
 .strip-img { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; flex: none; }
+
+/* Vatten */
+.water.done { background: linear-gradient(135deg, #e0f2fe, #ede9fe); color: #1b1220; }
+.glasses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+.glass { position: relative; height: 72px; border: 3px solid #7dd3fc; border-top-width: 2px; border-radius: 8px 8px 18px 18px; background: transparent; overflow: hidden; transition: transform .1s; }
+.glass:active { transform: scale(.92); }
+.glass-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(180deg, #7dd3fc, #38bdf8); transition: height .5s cubic-bezier(.3,1.4,.5,1); }
+.glass.full .glass-fill { height: 85%; }
+.glass-emoji { position: relative; font-size: 22px; font-weight: 900; color: #38bdf8; }
+.water-done { margin: 10px 0 0; font-weight: 900; text-align: center; }
+
+/* Fyrverkerier */
+.fireworks { position: absolute; inset: 0; }
+.fw-word { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: 88vw; max-width: 520px; text-align: center; line-height: 1.1; font-size: 40px; z-index: 2; font-weight: 900; color: #0ea5e9; text-shadow: 0 2px 0 #fff, 0 4px 18px rgba(14,165,233,.5); animation: word 3.4s ease forwards; }
+.fw-shot { position: absolute; }
+.fw-bit { position: absolute; font-size: 22px; opacity: 0; animation: fw 1.3s ease-out forwards; }
+@keyframes fw { 0% { transform: translate(0,0) scale(.3); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fw-bit, .fw-word { animation: none; } }

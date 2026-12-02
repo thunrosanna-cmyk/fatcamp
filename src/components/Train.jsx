@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { actions } from '../lib/store';
 import { weekWorkouts } from '../lib/derive';
 import { burnKcal, todayStr, weekStart, MET } from '../lib/calc';
-import { pepp } from '../lib/pepp';
+import { pepp, WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput } from './ui';
 
 const TYPES = [
@@ -106,7 +106,7 @@ function LogWorkout({ weight, date, onClose, goalLeft }) {
       <p className="muted">Ca {kcal} kcal förbränt{MET[type] ? '' : ''}, som du får äta extra idag 🎁</p>
       <button className="btn big" onClick={() => {
         actions.add('workout', { type, minutes: Number(minutes) || 0, note, countsAsGoal: counts, kcal }, day);
-        celebrate(counts && goalLeft === 1 ? 'VECKOMÅL KLART! Fan vad bra du är! 🏆' : counts ? 'Pass klart! Maskin! 💪' : undefined);
+        celebrate(counts && goalLeft === 1 ? 'VECKOMÅL KLART! Fan vad bra du är! 🏆' : WORKOUT_LOGGED[Math.floor(Math.random() * WORKOUT_LOGGED.length)], counts && goalLeft === 1 ? { fireworks: true } : undefined);
         onClose();
       }}>Spara 💪</button>
     </Modal>
