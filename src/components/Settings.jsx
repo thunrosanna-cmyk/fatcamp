@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react';
+import { actions, auth } from '../lib/store';
+import { enablePush, disablePush, pushStatus, isStandalone } from '../lib/push';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, hasBackend } from '../config';
+import ProfileForm from './ProfileForm';
+import { Modal, celebrate } from './ui';
+
+export default function Settings({ profile, onClose }) {
+  const [push, setPush] = useState('…');
+  const [msg, setMsg] = useState('');
+  const [token, setToken] = useState(null);
+  const [showShortcut, setShowShortcut] = useState(false);
+
+  useEffect(() => { pushStatus().then(setPush); }, []);
+
+  const togglePush = async () => {
+    setMsg('');
+    try {
+      if (push === 'on') { await disablePush(); setPush('off'); }
+      else { await enablePush(); setPush('on'); celebrate('Påminnelser på! 🔔'); }
+    } catch (e) { setMsg(e.message); }
+  };
+
+  const openShortcut = async () => {
+    setShowShortcut(true);
+    try { setToken(await actions.stepsToken()); } catch (e) { setMsg(e.message); }
+  };
+
+  return (
+    <Modal title="Inställningar ⚙️" onClose={onClose}>
+      <section className="set-sec">
+        <h3>🔔 Påminnelser</h3>
+        <p className="muted">Vi peppar dig vid lunch och på kvällen om du inte loggat mat, och mitt i veckan om passen släpar. Plus när kompisen skickar pepp!</p>
+        {!isStandalone() && <p className="hint">Tips: tryck på Dela-knappen i Safari → <b>Lägg till på hemskärmen</b>, och öppna appen därifrån för att kunna slå på notiser.</p>}
+        <button className="btn" onClick={togglePush} disabled={push === 'unsupported' && isStandalone()}>
+          {push === 'on' ? 'Stäng av påminnelser' : 'Slå på påminnelser'}
+        </button>
+        {push === 'denied' && <p className="err">Notiser är blockerade. Ändra under iPhone-inställningar → Notiser → Fatcamp.</p>}
+        {msg && <p className="err">{msg}</p>}
+      </section>
+
+      {hasBackend && (
+        <section className="set-sec">
+          <h3>👟 Automatiska steg från iPhone</h3>
+          {!showShortcut ? <button className="btn ghost" onClick={openShortcut}>Visa hur</button> : (
+            <div className="shortcut">
+              <p>Gör en automation i appen <b>Genvägar</b> som skickar dagens steg varje kväll:</p>
+              <ol>
+                <li>Genvägar → <b>Automation</b> → <b>＋</b> → <b>Tid på dagen</b>, välj 21:30, dagligen, <b>Kör omedelbart</b>.</li>
+                <li>Lägg till åtgärden <b>Hitta hälsoexempel</b>: Typ = Steg, Startdatum = idag, Gruppera efter = Dag. Sedan <b>Beräkna statistik</b> → Summa.</li>
+                <li>Lägg till <b>Hämta innehåll i URL</b> med adressen nedan, Metod = POST, Rubriker: <code>apikey</code> och <code>Content-Type: application/json</code>, Brödtext JSON: <code>token</code> = din nyckel, <code>steps</code> = Statistik-resultatet.</li>
+              </ol>
+              <Copy label="URL" value={`${SUPABASE_URL}/rest/v1/rpc/log_steps`} />
+              <Copy label="apikey" value={SUPABASE_ANON_KEY} />
+              <Copy label="Din hemliga nyckel (token)" value={token || 'hämtar…'} />
+              <p className="muted small">Dela inte din token, den gör att man kan skriva in steg åt dig.</p>
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className="set-sec">
+        <h3>🎯 Mina mål</h3>
+        <ProfileForm profile={profile} saveLabel="Spara mål" onSave={(p) => { actions.setProfile(p); celebrate('Sparat! ✨'); }} />
+      </section>
+
+      {hasBackend && (
+        <section className="set-sec">
+          <button className="btn ghost" onClick={() => { auth.signOut(); onClose(); }}>Logga ut</button>
+        </section>
+      )}
+    </Modal>
+  );
+}
+
+function Copy({ label, value }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <div className="copy">
+      <span className="muted small">{label}</span>
+      <button className="copy-btn" onClick={() => { navigator.clipboard?.writeText(value); setOk(true); setTimeout(() => setOk(false), 1500); }}>
+        <code>{value}</code><span>{ok ? '✅' : '📋'}</span>
+      </button>
+    </div>
+  );
+}

@@ -1,0 +1,134 @@
+import { useMemo, useState } from 'react';
+import { actions } from '../lib/store';
+import { dayStats, headline, weekWorkouts } from '../lib/derive';
+import { todayStr } from '../lib/calc';
+import { FOODS, MEALS } from '../data/foods';
+import { Modal, Ring, Bar, celebrate, NumberInput } from './ui';
+
+export default function Today({ entries, profile, now, goTo }) {
+  const date = todayStr(now);
+  const s = dayStats(entries, profile, date);
+  const msgs = headline(entries, profile, now);
+  const w = weekWorkouts(entries, date);
+  const [adding, setAdding] = useState(null);
+  const [stepsOpen, setStepsOpen] = useState(false);
+  const over = s.remaining < 0;
+
+  return (
+    <div className="page">
+      <div className="pepp-stack">
+        {msgs.map((m, i) => <div key={i} className={'pepp ' + m.tone}>{m.text}</div>)}
+      </div>
+
+      <div className="card center">
+        <Ring value={s.eaten} max={s.target + s.burned} over={over}>
+          <div className="ring-big">{Math.abs(Math.round(s.remaining))}</div>
+          <div className="ring-small">{over ? 'kcal över, helt okej!' : 'kcal kvar idag'}</div>
+        </Ring>
+        <div className="stats3">
+          <div><b>{s.target}</b><span>Mål</span></div>
+          <div><b>{s.eaten}</b><span>Ätit</span></div>
+          <div><b>+{s.burned}</b><span>Rörelse</span></div>
+        </div>
+      </div>
+
+      {MEALS.map((m) => {
+        const items = s.foods.filter((f) => f.data.meal === m.id);
+        const sum = items.reduce((a, f) => a + Number(f.data.kcal || 0), 0);
+        return (
+          <div className="card meal" key={m.id}>
+            <div className="meal-head">
+              <span className="meal-emoji">{m.emoji}</span>
+              <div className="grow"><b>{m.label}</b>{sum > 0 && <span className="muted"> · {sum} kcal</span>}</div>
+              <button className="add-btn" onClick={() => setAdding(m.id)} aria-label={'Lägg till ' + m.label}>＋</button>
+            </div>
+            {items.map((f) => (
+              <div className="item" key={f.id}>
+                <span className="grow">{f.data.name}</span>
+                <span className="muted">{f.data.kcal} kcal</span>
+                <button className="icon-btn small" onClick={() => actions.remove(f.id)} aria-label="Ta bort">✕</button>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+
+      <div className="grid2">
+        <button className="card tile" onClick={() => setStepsOpen(true)}>
+          <div className="tile-emoji">👟</div>
+          <b>{s.steps.toLocaleString('sv-SE')}</b>
+          <span className="muted">steg idag</span>
+          <Bar value={s.steps} max={10000} color="var(--teal)" />
+        </button>
+        <button className="card tile" onClick={() => goTo('train')}>
+          <div className="tile-emoji">🏋️‍♀️</div>
+          <b>{w.goalCount} / {profile.workoutGoal || 0}</b>
+          <span className="muted">pass denna vecka</span>
+          <Bar value={w.goalCount} max={profile.workoutGoal || 1} color="var(--orange)" />
+        </button>
+      </div>
+
+      {adding && <AddFood meal={adding} entries={entries} onClose={() => setAdding(null)} />}
+      {stepsOpen && <StepsModal current={s.steps} date={date} onClose={() => setStepsOpen(false)} />}
+    </div>
+  );
+}
+
+function AddFood({ meal, entries, onClose }) {
+  const [name, setName] = useState('');
+  const [kcal, setKcal] = useState('');
+  const [q, setQ] = useState('');
+  const recents = useMemo(() => {
+    const seen = new Map();
+    [...entries].reverse().filter((e) => e.kind === 'food').forEach((e) => {
+      if (!seen.has(e.data.name)) seen.set(e.data.name, { name: e.data.name, kcal: e.data.kcal });
+    });
+    return [...seen.values()].slice(0, 12);
+  }, [entries]);
+  const list = (q ? [...recents, ...FOODS.filter((f) => !recents.some((r) => r.name === f.name))] : recents.length ? recents : FOODS)
+    .filter((f) => f.name.toLowerCase().includes(q.toLowerCase()))
+    .slice(0, 30);
+
+  const log = (n, k) => {
+    actions.add('food', { meal, name: n, kcal: Math.round(Number(k)) });
+    celebrate();
+    onClose();
+  };
+  const mealLabel = MEALS.find((m) => m.id === meal)?.label;
+
+  return (
+    <Modal title={'Lägg till ' + mealLabel.toLowerCase()} onClose={onClose}>
+      <form className="row-add" onSubmit={(e) => { e.preventDefault(); if (name && Number(kcal) >= 0 && kcal !== '') log(name, kcal); }}>
+        <input placeholder="Vad åt du?" value={name} onChange={(e) => setName(e.target.value)} />
+        <NumberInput placeholder="kcal" value={kcal} onChange={setKcal} className="kcal-in" />
+        <button className="btn" disabled={!name || kcal === ''}>Spara</button>
+      </form>
+      <input className="search" placeholder="🔍 Sök snabbval…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="muted small-title">{!q && recents.length ? 'Senast ätit' : 'Snabbval'}</div>
+      <div className="quick-list">
+        {list.map((f) => (
+          <button key={f.name} className="quick" onClick={() => log(f.name, f.kcal)}>
+            <span className="grow">{f.name}</span><span className="muted">{f.kcal} kcal</span>
+          </button>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+
+function StepsModal({ current, date, onClose }) {
+  const [v, setV] = useState(current ? String(current) : '');
+  return (
+    <Modal title="Dagens steg 👟" onClose={onClose}>
+      <p className="muted">Fyll i från Hälsa-appen, eller ställ in automatisk synk under Inställningar ⚙️.</p>
+      <form className="row-add" onSubmit={(e) => {
+        e.preventDefault();
+        const n = Math.round(Number(v));
+        if (n >= 0) { actions.setDaily('steps', date, { steps: n }); if (n >= 10000) celebrate('10 000 steg! 🎉'); onClose(); }
+      }}>
+        <NumberInput placeholder="Antal steg" value={v} onChange={setV} autoFocus />
+        <button className="btn">Spara</button>
+      </form>
+    </Modal>
+  );
+}

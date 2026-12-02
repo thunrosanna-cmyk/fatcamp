@@ -1,0 +1,92 @@
+import { useEffect, useState } from 'react';
+import { useStore, mine, latestWeight, actions, initBackend, useNow } from './lib/store';
+import { todayStr } from './lib/calc';
+import { registerSW } from './lib/push';
+import { hasBackend } from './config';
+import Auth from './components/Auth';
+import ProfileForm from './components/ProfileForm';
+import Today from './components/Today';
+import Train from './components/Train';
+import Weight from './components/Weight';
+import Recipes from './components/Recipes';
+import Friends from './components/Friends';
+import Settings from './components/Settings';
+import { Confetti, celebrate } from './components/ui';
+import './App.css';
+
+const TABS = [
+  { id: 'today', label: 'Idag', emoji: '🏠' },
+  { id: 'train', label: 'Träning', emoji: '💪' },
+  { id: 'weight', label: 'Vikt', emoji: '⚖️' },
+  { id: 'recipes', label: 'Recept', emoji: '🍽️' },
+  { id: 'friends', label: 'Vi två', emoji: '👯‍♀️' },
+];
+
+export default function App() {
+  const s = useStore();
+  const now = useNow();
+  const [tab, setTab] = useState(() => new URLSearchParams(location.search).get('tab') || 'today');
+  const [settings, setSettings] = useState(false);
+
+  useEffect(() => { initBackend(); registerSW(); }, []);
+
+  if (!s.ready) return <div className="splash"><div className="logo bounce">🔥</div></div>;
+  if (hasBackend && !s.me) return <Auth />;
+
+  const profile = s.profiles[s.me];
+  if (!profile?.goalWeight) {
+    return (
+      <div className="onboard">
+        <ProfileForm
+          profile={{ name: profile?.name || '' }}
+          saveLabel="Nu kör vi! 🚀"
+          intro={<div className="center-text"><div className="logo">🔥</div><h1 className="brand">Välkommen!</h1><p>Berätta lite om dig så räknar vi ut din plan till målet. Inga pekpinnar, bara pepp! 💖</p></div>}
+          onSave={(p) => {
+            actions.setProfile({ ...p, startDate: todayStr() });
+            actions.add('weight', { kg: p.startWeight });
+            celebrate('Resan börjar nu! 🎉');
+          }}
+        />
+        <Confetti />
+      </div>
+    );
+  }
+
+  const entries = mine(s);
+  const weight = latestWeight(entries, profile);
+  const hour = now.getHours();
+  const greet = hour < 10 ? 'God morgon' : hour < 17 ? 'Hej' : 'God kväll';
+
+  return (
+    <div className="app">
+      <header className="top">
+        <div>
+          <div className="muted small">{now.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+          <h1 className="hello">{greet} {profile.name}! ✨</h1>
+        </div>
+        <button className="icon-btn" onClick={() => setSettings(true)} aria-label="Inställningar">⚙️</button>
+      </header>
+
+      {s.error && <div className="toast" onClick={actions.clearError}>{s.error}</div>}
+
+      <main>
+        {tab === 'today' && <Today entries={entries} profile={profile} now={now} goTo={setTab} />}
+        {tab === 'train' && <Train entries={entries} profile={profile} weight={weight} now={now} />}
+        {tab === 'weight' && <Weight entries={entries} profile={profile} now={now} />}
+        {tab === 'recipes' && <Recipes now={now} />}
+        {tab === 'friends' && <Friends s={s} now={now} />}
+      </main>
+
+      <nav className="tabs">
+        {TABS.map((t) => (
+          <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
+            <span className="tab-emoji">{t.emoji}</span>{t.label}
+          </button>
+        ))}
+      </nav>
+
+      {settings && <Settings profile={profile} onClose={() => setSettings(false)} />}
+      <Confetti />
+    </div>
+  );
+}

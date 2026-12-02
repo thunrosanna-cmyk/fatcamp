@@ -1,0 +1,38 @@
+// Snabbval med ungefärliga kalorier per vanlig portion
+export const FOODS = [
+  { name: 'Havregrynsgröt med mjölk', kcal: 280 },
+  { name: 'Yoghurt naturell 2 dl + müsli', kcal: 250 },
+  { name: 'Kvarg naturell 250 g', kcal: 160 },
+  { name: 'Knäckebröd med ost', kcal: 110 },
+  { name: 'Smörgås med ost och skinka', kcal: 250 },
+  { name: 'Ägg, kokt', kcal: 75 },
+  { name: 'Äggröra 2 ägg', kcal: 200 },
+  { name: 'Banan', kcal: 105 },
+  { name: 'Äpple', kcal: 80 },
+  { name: 'Kaffe med mjölk', kcal: 30 },
+  { name: 'Latte', kcal: 130 },
+  { name: 'Kycklingfilé 150 g', kcal: 165 },
+  { name: 'Lax 125 g', kcal: 260 },
+  { name: 'Ris, kokt 2 dl', kcal: 230 },
+  { name: 'Pasta, kokt 2 dl', kcal: 220 },
+  { name: 'Potatis 3 st', kcal: 200 },
+  { name: 'Sallad med dressing', kcal: 120 },
+  { name: 'Köttbullar 10 st', kcal: 400 },
+  { name: 'Pizza (hel)', kcal: 900 },
+  { name: 'Hamburgare med pommes', kcal: 950 },
+  { name: 'Sushi 10 bitar', kcal: 500 },
+  { name: 'Proteinbar', kcal: 200 },
+  { name: 'Chokladbit', kcal: 55 },
+  { name: 'Kanelbulle', kcal: 280 },
+  { name: 'Glas vin', kcal: 120 },
+  { name: 'Öl 50 cl', kcal: 210 },
+  { name: 'Chips, en skål', kcal: 270 },
+  { name: 'Nötter, en handfull', kcal: 180 },
+];
+
+export const MEALS = [
+  { id: 'frukost', label: 'Frukost', emoji: '🥣' },
+  { id: 'lunch', label: 'Lunch', emoji: '🥗' },
+  { id: 'middag', label: 'Middag', emoji: '🍲' },
+  { id: 'mellis', label: 'Mellanmål', emoji: '🍎' },
+];

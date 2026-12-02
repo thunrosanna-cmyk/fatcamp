@@ -1,0 +1,114 @@
+import { useState } from 'react';
+import { actions } from '../lib/store';
+import { weekWorkouts } from '../lib/derive';
+import { burnKcal, todayStr, weekStart, MET } from '../lib/calc';
+import { pepp } from '../lib/pepp';
+import { Modal, celebrate, NumberInput } from './ui';
+
+const TYPES = [
+  { id: 'gym', label: 'Gympass', emoji: '🏋️‍♀️' },
+  { id: 'promenad', label: 'Promenad', emoji: '🚶‍♀️' },
+  { id: 'löpning', label: 'Löpning', emoji: '🏃‍♀️' },
+  { id: 'cykel', label: 'Cykel', emoji: '🚴‍♀️' },
+  { id: 'simning', label: 'Simning', emoji: '🏊‍♀️' },
+  { id: 'yoga', label: 'Yoga', emoji: '🧘‍♀️' },
+  { id: 'dans', label: 'Dans', emoji: '💃' },
+  { id: 'padel', label: 'Padel', emoji: '🎾' },
+  { id: 'annat', label: 'Annat', emoji: '✨' },
+];
+export const typeInfo = (id) => TYPES.find((t) => t.id === id) || TYPES[TYPES.length - 1];
+const DAYS = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'];
+
+export default function Train({ entries, profile, weight, now }) {
+  const date = todayStr(now);
+  const w = weekWorkouts(entries, date);
+  const goal = profile.workoutGoal || 0;
+  const [open, setOpen] = useState(false);
+  const ws = weekStart(date);
+  const days = DAYS.map((label, i) => {
+    const d = new Date(ws + 'T12:00:00'); d.setDate(d.getDate() + i);
+    const ds = todayStr(d);
+    return { label, ds, items: w.all.filter((e) => e.date === ds), future: ds > date };
+  });
+  const done = goal && w.goalCount >= goal;
+
+  return (
+    <div className="page">
+      <div className={'card hero ' + (done ? 'done' : '')}>
+        <div className="hero-num">{w.goalCount}<span>/{goal}</span></div>
+        <div>pass mot veckomålet</div>
+        <div className="goal-dots">
+          {Array.from({ length: Math.max(goal, w.goalCount) }, (_, i) => (
+            <span key={i} className={'gdot ' + (i < w.goalCount ? 'on' : '')}>{i < w.goalCount ? '💪' : ''}</span>
+          ))}
+        </div>
+        <p className="hero-pepp">{done ? pepp.workoutDone() : goal - w.goalCount === 1 ? 'Bara ett pass kvar! Du har det här! 🔥' : pepp.workoutBehind()}</p>
+      </div>
+
+      <button className="btn big" onClick={() => setOpen(true)}>＋ Logga träning eller aktivitet</button>
+
+      <div className="card">
+        <h3>Veckan</h3>
+        <div className="week">
+          {days.map((d) => (
+            <div key={d.ds} className={'wday ' + (d.ds === date ? 'today ' : '') + (d.future ? 'future' : '')}>
+              <span className="muted">{d.label}</span>
+              <div className="wday-icons">{d.items.map((e) => <span key={e.id}>{typeInfo(e.data.type).emoji}</span>)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {w.all.length > 0 && (
+        <div className="card">
+          <h3>Loggat denna vecka</h3>
+          {[...w.all].reverse().map((e) => (
+            <div className="item" key={e.id}>
+              <span>{typeInfo(e.data.type).emoji}</span>
+              <span className="grow">
+                {e.data.note || typeInfo(e.data.type).label} · {e.data.minutes} min
+                {e.data.countsAsGoal && <span className="tag">mål</span>}
+              </span>
+              <span className="muted">{e.data.kcal} kcal</span>
+              <button className="icon-btn small" onClick={() => actions.remove(e.id)} aria-label="Ta bort">✕</button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {open && <LogWorkout weight={weight} date={date} onClose={() => setOpen(false)} goalLeft={goal - w.goalCount} />}
+    </div>
+  );
+}
+
+function LogWorkout({ weight, date, onClose, goalLeft }) {
+  const [type, setType] = useState('gym');
+  const [minutes, setMinutes] = useState('45');
+  const [note, setNote] = useState('');
+  const [counts, setCounts] = useState(true);
+  const [day, setDay] = useState(date);
+  const kcal = burnKcal(type, Number(minutes) || 0, weight || 70);
+  return (
+    <Modal title="Logga aktivitet" onClose={onClose}>
+      <div className="type-grid">
+        {TYPES.map((t) => (
+          <button key={t.id} className={'type ' + (type === t.id ? 'on' : '')} onClick={() => { setType(t.id); setCounts(t.id === 'gym'); }}>
+            <span>{t.emoji}</span>{t.label}
+          </button>
+        ))}
+      </div>
+      <div className="row2">
+        <label>Minuter<NumberInput value={minutes} onChange={setMinutes} /></label>
+        <label>Datum<input type="date" value={day} max={date} onChange={(e) => setDay(e.target.value)} /></label>
+      </div>
+      <label>Anteckning (valfri)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="t.ex. Ben och rumpa 🍑" /></label>
+      <label className="check"><input type="checkbox" checked={counts} onChange={(e) => setCounts(e.target.checked)} /> Räknas till veckomålet</label>
+      <p className="muted">Ca {kcal} kcal förbränt{MET[type] ? '' : ''}, som du får äta extra idag 🎁</p>
+      <button className="btn big" onClick={() => {
+        actions.add('workout', { type, minutes: Number(minutes) || 0, note, countsAsGoal: counts, kcal }, day);
+        celebrate(counts && goalLeft === 1 ? 'VECKOMÅL KLART! 🏆' : counts ? 'Pass loggat! 💪' : 'Snyggt! ✨');
+        onClose();
+      }}>Spara 💪</button>
+    </Modal>
+  );
+}
