@@ -3,7 +3,7 @@ import { useStore, mine, latestWeight, actions, initBackend, useNow } from './li
 import { todayStr } from './lib/calc';
 import { registerSW } from './lib/push';
 import { hasBackend } from './config';
-import Auth from './components/Auth';
+import Auth, { NewPassword } from './components/Auth';
 import ProfileForm from './components/ProfileForm';
 import Today from './components/Today';
 import Train from './components/Train';
@@ -31,6 +31,7 @@ export default function App() {
   useEffect(() => { initBackend(); registerSW(); }, []);
 
   if (!s.ready) return <div className="splash"><div className="logo bounce">🔥</div></div>;
+  if (s.recovery) return <NewPassword />;
   if (hasBackend && !s.me) return <Auth />;
 
   const profile = s.profiles[s.me];

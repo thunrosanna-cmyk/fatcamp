@@ -215,3 +215,28 @@ code { font-size: 12px; word-break: break-all; }
 .fw-bit { position: absolute; font-size: 22px; opacity: 0; animation: fw 1.3s ease-out forwards; }
 @keyframes fw { 0% { transform: translate(0,0) scale(.3); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .fw-bit, .fw-word { animation: none; } }
+
+/* Gympass */
+.small-btn { padding: 8px 12px; font-size: 14px; }
+.prog-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.prog { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--bg); border: none; border-radius: 16px; padding: 12px 14px; }
+.prog:active { background: var(--bg2); }
+.prog-emoji { font-size: 28px; }
+.ex-progress { height: 8px; background: var(--track); border-radius: 99px; overflow: hidden; }
+.ex-progress div { height: 100%; background: linear-gradient(90deg, var(--pink), var(--orange)); transition: width .4s; }
+.ex { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); transition: opacity .2s; }
+.ex.done > .grow > b { text-decoration: line-through; text-decoration-color: var(--pink); }
+.ex-check { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 3px solid var(--pink); background: var(--card); color: var(--pink); font-weight: 900; font-size: 18px; }
+.ex.done .ex-check { background: linear-gradient(135deg, var(--pink), var(--orange)); color: #fff; border-color: transparent; animation: pop .3s; }
+.ex-sets { color: var(--pink); font-weight: 800; font-size: 14px; margin: 2px 0 4px; }
+.ex-weight { font-size: 13px; font-weight: 800; color: var(--teal); margin-top: 4px; }
+.ex-img { width: 100%; max-width: 320px; border-radius: 12px; margin-top: 8px; background: #fff; display: block; }
+.ex-kg { margin-top: 8px; font-size: 12px; }
+.ex-kg input { padding: 8px 12px; }
+.ex-notes { background: var(--bg2); border-radius: 16px; padding: 12px 14px; font-size: 14px; }
+.ex-notes p { margin: 4px 0 0; }
+.ex-edit { display: flex; flex-direction: column; gap: 8px; background: var(--bg); border-radius: 16px; padding: 12px; }
+.emoji-in { width: 64px; flex: none; text-align: center; font-size: 22px; }
+.zoom { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 70; display: grid; place-items: center; padding: 16px; }
+.zoom img { max-width: 100%; border-radius: 12px; background: #fff; }
+.link-btn { background: none; border: none; color: var(--pink); font-weight: 800; padding: 6px; text-decoration: underline; }

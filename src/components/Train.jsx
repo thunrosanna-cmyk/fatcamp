@@ -4,6 +4,7 @@ import { weekWorkouts } from '../lib/derive';
 import { burnKcal, todayStr, weekStart, MET } from '../lib/calc';
 import { pepp, WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput } from './ui';
+import Programs from './Programs';
 
 const TYPES = [
   { id: 'gym', label: 'Gympass', emoji: '🏋️‍♀️' },
@@ -45,7 +46,9 @@ export default function Train({ entries, profile, weight, now }) {
         <p className="hero-pepp">{done ? pepp.workoutDone() : goal - w.goalCount === 1 ? 'Bara ett pass kvar! Du har det här! 🔥' : pepp.workoutBehind()}</p>
       </div>
 
-      <button className="btn big" onClick={() => setOpen(true)}>＋ Logga träning eller aktivitet</button>
+      <Programs profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} />
+
+      <button className="btn big" onClick={() => setOpen(true)}>＋ Logga annan träning eller aktivitet</button>
 
       <div className="card">
         <h3>Veckan</h3>

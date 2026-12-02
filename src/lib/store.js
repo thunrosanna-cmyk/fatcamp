@@ -39,7 +39,7 @@ let state = loadLocal();
 function set(patch) {
   state = { ...state, ...patch };
   try {
-    const { ready, error, ...persist } = state; // eslint-disable-line no-unused-vars
+    const { ready, error, recovery, ...persist } = state; // eslint-disable-line no-unused-vars
     localStorage.setItem(KEY, JSON.stringify(persist));
   } catch { /* full/blocked */ }
   listeners.forEach((l) => l(state));
@@ -113,6 +113,7 @@ export async function initBackend() {
   }
   supabase.auth.onAuthStateChange((evt, session) => {
     if (evt === 'SIGNED_OUT') set({ me: null, entries: [], profiles: {}, cheers: [] });
+    if (evt === 'PASSWORD_RECOVERY') set({ recovery: true });
     if (evt === 'SIGNED_IN' && session && state.me !== session.user.id) loadRemote(session.user.id).catch(fail);
   });
   // Hämta om när appen öppnas igen
@@ -133,6 +134,16 @@ export const auth = {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     await loadRemote(data.user.id);
+  },
+  async resetPassword(email) {
+    const redirectTo = location.origin + location.pathname;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) throw error;
+  },
+  async setNewPassword(password) {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    set({ recovery: false });
   },
   async signOut() {
     await supabase.auth.signOut();
