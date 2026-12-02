@@ -44,7 +44,7 @@ export default function App() {
           onSave={(p) => {
             actions.setProfile({ ...p, startDate: todayStr() });
             actions.add('weight', { kg: p.startWeight });
-            celebrate('Resan börjar nu! 🎉');
+            celebrate('Nu kör vi! Maj, se upp! 🔥');
           }}
         />
         <Confetti />

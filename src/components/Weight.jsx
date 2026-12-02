@@ -92,7 +92,7 @@ function WeighIn({ date, last, onClose }) {
       <form className="row-add" onSubmit={(e) => {
         e.preventDefault();
         const v = Math.round(Number(kg) * 10) / 10;
-        if (v > 30) { actions.add('weight', { kg: v }, date); celebrate(v < last ? 'Neråt! 📉🎉' : 'Bra att du vägde dig! 💖'); onClose(); }
+        if (v > 30) { actions.add('weight', { kg: v }, date); celebrate(v < last ? 'NERÅT! Snygg du kommer bli! 😍' : 'Modigt! Trenden räknas 💖'); onClose(); }
       }}>
         <NumberInput value={kg} onChange={setKg} autoFocus placeholder="kg" />
         <button className="btn">Spara</button>

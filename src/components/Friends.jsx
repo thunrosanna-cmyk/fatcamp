@@ -2,6 +2,7 @@ import { forUser, actions } from '../lib/store';
 import { dayStats, weekWorkouts, streak } from '../lib/derive';
 import { todayStr } from '../lib/calc';
 import { Bar, celebrate } from './ui';
+import { Thumb } from './Today';
 
 const CHEERS = [
   { e: '💪', m: 'Du är grym!' },
@@ -47,6 +48,11 @@ export default function Friends({ s, now }) {
             <div className="friend-row"><span>⚖️ {p.shareWeight || id === s.me ? `${d.weight} kg, ` : ''}{lost > 0 ? `−${lost} kg` : 'resan har börjat'}</span><b>{Math.round(Math.max(0, lost) / (total || 1) * 100)}%</b></div>
             <Bar value={Math.max(0, lost)} max={total || 1} color="var(--pink)" />
             <div className="friend-row"><span>👟 Steg idag</span><b>{d.steps.toLocaleString('sv-SE')}</b></div>
+            {d.foods.some((f) => f.data.photo) && (
+              <div className="photo-strip">
+                {d.foods.filter((f) => f.data.photo).map((f) => <Thumb key={f.id} path={f.data.photo} className="strip-img" />)}
+              </div>
+            )}
             {id !== s.me && (
               <div className="cheer-row">
                 {CHEERS.map((c) => (

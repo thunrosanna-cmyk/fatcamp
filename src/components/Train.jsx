@@ -106,7 +106,7 @@ function LogWorkout({ weight, date, onClose, goalLeft }) {
       <p className="muted">Ca {kcal} kcal förbränt{MET[type] ? '' : ''}, som du får äta extra idag 🎁</p>
       <button className="btn big" onClick={() => {
         actions.add('workout', { type, minutes: Number(minutes) || 0, note, countsAsGoal: counts, kcal }, day);
-        celebrate(counts && goalLeft === 1 ? 'VECKOMÅL KLART! 🏆' : counts ? 'Pass loggat! 💪' : 'Snyggt! ✨');
+        celebrate(counts && goalLeft === 1 ? 'VECKOMÅL KLART! Fan vad bra du är! 🏆' : counts ? 'Pass klart! Maskin! 💪' : undefined);
         onClose();
       }}>Spara 💪</button>
     </Modal>

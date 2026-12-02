@@ -4,6 +4,14 @@ import { dayStats, headline, weekWorkouts } from '../lib/derive';
 import { todayStr } from '../lib/calc';
 import { FOODS, MEALS } from '../data/foods';
 import { Modal, Ring, Bar, celebrate, NumberInput } from './ui';
+import { shrink, uploadPhoto, guessFromPhoto, usePhotoUrl } from '../lib/photos';
+import { hasBackend } from '../config';
+
+export function Thumb({ path, className = 'thumb' }) {
+  const url = usePhotoUrl(path);
+  if (!path) return null;
+  return url ? <img className={className} src={url} alt="" loading="lazy" /> : <span className={className + ' ph'}>📸</span>;
+}
 
 export default function Today({ entries, profile, now, goTo }) {
   const date = todayStr(now);
@@ -44,6 +52,7 @@ export default function Today({ entries, profile, now, goTo }) {
             </div>
             {items.map((f) => (
               <div className="item" key={f.id}>
+                <Thumb path={f.data.photo} />
                 <span className="grow">{f.data.name}</span>
                 <span className="muted">{f.data.kcal} kcal</span>
                 <button className="icon-btn small" onClick={() => actions.remove(f.id)} aria-label="Ta bort">✕</button>
@@ -89,15 +98,64 @@ function AddFood({ meal, entries, onClose }) {
     .filter((f) => f.name.toLowerCase().includes(q.toLowerCase()))
     .slice(0, 30);
 
+  const [photo, setPhoto] = useState(null); // { preview, path, busy, guess, error }
   const log = (n, k) => {
-    actions.add('food', { meal, name: n, kcal: Math.round(Number(k)) });
-    celebrate();
+    const data = { meal, name: n, kcal: Math.round(Number(k)) };
+    if (photo?.path) data.photo = photo.path;
+    if (photo?.guess?.protein_g) data.protein = Math.round(photo.guess.protein_g);
+    actions.add('food', data);
+    celebrate(photo?.guess?.comment || undefined);
     onClose();
   };
   const mealLabel = MEALS.find((m) => m.id === meal)?.label;
 
+  const onPhoto = async (file) => {
+    if (!file) return;
+    setPhoto({ busy: true });
+    try {
+      const img = await shrink(file);
+      setPhoto({ preview: img.preview, busy: true });
+      const [path, guess] = await Promise.all([
+        uploadPhoto(img.blob),
+        guessFromPhoto(img.base64).catch((e) => ({ error: e.message })),
+      ]);
+      if (guess.error) {
+        setPhoto({ preview: img.preview, path, busy: false, error: guess.error });
+      } else {
+        setPhoto({ preview: img.preview, path, busy: false, guess });
+        setName(guess.name);
+        setKcal(String(Math.round(guess.kcal)));
+      }
+    } catch (e) {
+      setPhoto({ busy: false, error: 'Kunde inte läsa bilden, testa igen! 📸' });
+      console.error(e);
+    }
+  };
+
   return (
     <Modal title={'Lägg till ' + mealLabel.toLowerCase()} onClose={onClose}>
+      {hasBackend && (
+        <label className="photo-btn">
+          <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => onPhoto(e.target.files?.[0])} />
+          📸 {photo ? 'Ta en ny bild' : 'Fota maten, så gissar AI:n kalorierna'}
+        </label>
+      )}
+      {photo && (
+        <div className="photo-card">
+          {photo.preview && <img src={photo.preview} alt="Din måltid" />}
+          <div className="grow">
+            {photo.busy && <p className="muted">Kollar in din mat… 🔍✨</p>}
+            {photo.guess && (
+              <>
+                <p><b>{photo.guess.comment}</b></p>
+                <p className="muted small">{photo.guess.items.map((i) => `${i.name} ~${Math.round(i.kcal)}`).join(' · ')}</p>
+                <p className="muted small">Ändra gärna nedan om det inte stämmer, sen Spara.</p>
+              </>
+            )}
+            {photo.error && <p className="err">{photo.error}</p>}
+          </div>
+        </div>
+      )}
       <form className="row-add" onSubmit={(e) => { e.preventDefault(); if (name && Number(kcal) >= 0 && kcal !== '') log(name, kcal); }}>
         <input placeholder="Vad åt du?" value={name} onChange={(e) => setName(e.target.value)} />
         <NumberInput placeholder="kcal" value={kcal} onChange={setKcal} className="kcal-in" />
@@ -124,7 +182,7 @@ function StepsModal({ current, date, onClose }) {
       <form className="row-add" onSubmit={(e) => {
         e.preventDefault();
         const n = Math.round(Number(v));
-        if (n >= 0) { actions.setDaily('steps', date, { steps: n }); if (n >= 10000) celebrate('10 000 steg! 🎉'); onClose(); }
+        if (n >= 0) { actions.setDaily('steps', date, { steps: n }); if (n >= 10000) celebrate('10 000 steg! Benen på dig! 🔥'); onClose(); }
       }}>
         <NumberInput placeholder="Antal steg" value={v} onChange={setV} autoFocus />
         <button className="btn">Spara</button>

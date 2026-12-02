@@ -15,10 +15,12 @@ const NOT_LOGGED = [
   'Kom igen bästa du! Logga det du ätit, även chokladbiten. Ärlighet = superkraft. 🍫💖',
 ];
 const ON_TRACK = [
-  'Du är ju HELT på banan! 🎯 Fortsätt så!',
-  'Snyggt jobbat! Du gör det här så bra. 🌟',
-  'Wow, vilken kontroll! Du är en inspiration. 🙌',
-  'Precis så här bygger man vanor. Stolt över dig! 💖',
+  'Fan vad bra du är! 🔥 Helt på banan!',
+  'WOW. Vilken kontroll! Du är ju sjukt grym. 🙌',
+  'Snygg du kommer bli, och snygg du är redan! 😍',
+  'Kolla in dig! Ingen stoppar dig nu. 💅',
+  'Du är en MASKIN. Fortsätt exakt så här! 🚀',
+  'Maj 2027 vet inte vad som väntar. Du kommer krossa! 💥',
 ];
 const OVER = [
   'Lite över idag? Helt okej! En dag förstör ingenting. Imorgon kör vi igen! 💪',
@@ -33,19 +35,21 @@ const WORKOUT_BEHIND = [
   'Gymmet saknar dig! (Ja, på riktigt.) 😄',
 ];
 const WORKOUT_DONE = [
-  'VECKOMÅLET KLART! 🎉🎉 Du är en maskin!',
-  'Alla pass avklarade! Ta en bild i spegeln och var stolt. 📸💪',
-  'Mål uppnått! Allt härifrån är bonus. 🌈',
+  'VECKOMÅLET KLART! 🎉 Fan vad stark du är!',
+  'Alla pass klara! Gå och titta dig i spegeln, snygging. 📸💪',
+  'Mål uppnått! Du är ju helt ostoppbar. 🔥',
+  'Kaxig? Ja. Förtjänat? JA! Veckan är din. 👑',
 ];
 const WEIGHT_DOWN = [
-  'Neråt! 📉 Hårt arbete lönar sig!',
-  'Kolla in den siffran! Du gör framsteg. 🥳',
+  'NERÅT! 📉 Fan vad bra du är!',
+  'Kolla in den siffran! Snygg du kommer bli! 😍',
+  'Wow wow wow! Kroppen gör precis som du säger. 💪',
 ];
 const WEIGHT_UP = [
   'Vikten svajar, det är helt normalt! Vatten, salt och hormoner. Trenden är det som räknas. 💖',
   'Upp en aning? Helt okej, kroppen är inte en rak linje. Vi kör vidare! 🌊',
 ];
-const STREAK = (n) => `${n} dagar i rad med loggning! 🔥 Du är on fire!`;
+const STREAK = (n) => `${n} dagar i rad! 🔥 Ingen kan stoppa dig nu!`;
 
 export const pepp = {
   morning: (s = daySeed()) => pick(MORNING, s),
@@ -59,4 +63,7 @@ export const pepp = {
   streak: STREAK,
 };
 
-export const CONFETTI_WORDS = ['Grymt!', 'Snyggt!', 'Yes!', 'Kör!', 'Wow!', 'Bra jobbat!', 'Stjärna!'];
+export const CONFETTI_WORDS = [
+  'Fan vad bra! 🔥', 'WOW!', 'Snygging! 😍', 'Maskin! 💪', 'Ostoppbar!', 'Queen! 👑',
+  'Kaxigt! 💅', 'Grymt!', 'Yes queen!', 'Du äger! 🚀',
+];
