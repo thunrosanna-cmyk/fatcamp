@@ -10,6 +10,7 @@ import Programs from './Programs';
 
 const TYPES = [
   { id: 'gym', label: 'Gympass', emoji: '🏋️‍♀️' },
+  { id: 'hemma', label: 'Hemmapass', emoji: '🏠' },
   { id: 'promenad', label: 'Promenad', emoji: '🚶‍♀️' },
   { id: 'löpning', label: 'Löpning', emoji: '🏃‍♀️' },
   { id: 'cykel', label: 'Cykel', emoji: '🚴‍♀️' },
@@ -102,7 +103,7 @@ function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
     <Modal title="Logga aktivitet" onClose={onClose}>
       <div className="type-grid">
         {TYPES.map((t) => (
-          <button key={t.id} className={'type ' + (type === t.id ? 'on' : '')} onClick={() => { setType(t.id); setCounts(t.id === 'gym'); }}>
+          <button key={t.id} className={'type ' + (type === t.id ? 'on' : '')} onClick={() => { setType(t.id); setCounts(t.id === 'gym' || t.id === 'hemma'); }}>
             <span>{t.emoji}</span>{t.label}
           </button>
         ))}

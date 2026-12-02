@@ -346,3 +346,4 @@ button.wday:disabled { cursor: default; }
 .save-food { flex: 1; }
 .food-form .auto-text { min-height: 120px; font-size: 17px; }
 .name-field input { border: 2px solid var(--pink); font-size: 17px; font-weight: 700; }
+.home-head { margin-top: 16px; }

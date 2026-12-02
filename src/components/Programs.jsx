@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { actions, uid } from '../lib/store';
-import { BUILTIN_PROGRAMS } from '../data/programs';
+import { BUILTIN_PROGRAMS, HOME_PROGRAMS } from '../data/programs';
 import { burnKcal, todayStr } from '../lib/calc';
 import { WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput } from './ui';
@@ -29,32 +29,41 @@ export default function Programs({ profile, entries, weight, goalLeft }) {
   const [editing, setEditing] = useState(null);
   const lastDone = (p) => [...entries].reverse().find((e) => e.kind === 'workout' && e.data.programId === p.id)?.date;
 
+  const ProgList = ({ list }) => (
+        <div className="prog-list">
+          {list.map((p) => {
+            const prog = loadProgress(p.id);
+            const ld = lastDone(p);
+            return (
+              <button key={p.id} className="prog" onClick={() => setOpen(p)}>
+                <span className="prog-emoji">{p.emoji || '💪'}</span>
+                <span className="grow">
+                  <b>{p.name}</b><br />
+                  <span className="muted small">
+                    {p.exercises.length} övningar · {p.minutes} min
+                    {prog.done.length > 0 && ` · ${prog.done.length}/${p.exercises.length} idag`}
+                    {ld && ` · senast ${new Date(ld + 'T12:00:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })}`}
+                  </span>
+                </span>
+                <span className="muted">›</span>
+              </button>
+            );
+          })}
+        </div>
+  );
+
   return (
     <div className="card">
       <div className="between">
         <h3>🏋️‍♀️ Mina gympass</h3>
         <button className="btn ghost small-btn" onClick={() => setEditing({})}>＋ Nytt</button>
       </div>
-      <div className="prog-list">
-        {programs.map((p) => {
-          const prog = loadProgress(p.id);
-          const ld = lastDone(p);
-          return (
-            <button key={p.id} className="prog" onClick={() => setOpen(p)}>
-              <span className="prog-emoji">{p.emoji || '💪'}</span>
-              <span className="grow">
-                <b>{p.name}</b><br />
-                <span className="muted small">
-                  {p.exercises.length} övningar · {p.minutes} min
-                  {prog.done.length > 0 && ` · ${prog.done.length}/${p.exercises.length} idag`}
-                  {ld && ` · senast ${new Date(ld + 'T12:00:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' })}`}
-                </span>
-              </span>
-              <span className="muted">›</span>
-            </button>
-          );
-        })}
+      <ProgList list={programs} />
+      <div className="between home-head">
+        <h3>🏠 Hemmaträning</h3>
+        <span className="muted small">Hantlar + matta</span>
       </div>
+      <ProgList list={HOME_PROGRAMS} />
       {open && (
         <RunProgram
           program={open} entries={entries} weight={weight} goalLeft={goalLeft}
@@ -94,9 +103,9 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
     program.exercises.forEach((ex, i) => { if (prog.weights[i]) weights[ex.name] = prog.weights[i]; });
     const minutes = program.minutes || 45;
     actions.add('workout', {
-      type: 'gym', minutes, note: program.name, countsAsGoal: true, programId: program.id,
+      type: program.home ? 'hemma' : 'gym', minutes, note: program.name, countsAsGoal: true, programId: program.id,
       done: prog.done.length, total: program.exercises.length, weights,
-      kcal: burnKcal('gym', minutes, weight || 70),
+      kcal: burnKcal(program.home ? 'hemma' : 'gym', minutes, weight || 70),
       ...(photo ? { photo } : {}),
     }, day);
     saveProgress(program.id, { date: todayStr(), done: [], weights: {} });
@@ -120,10 +129,12 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
               {ex.tip && <div className="small">{ex.tip}</div>}
               {ex.weight && <div className="ex-weight">{ex.weight}</div>}
               {ex.img && <img className="ex-img" src={ex.img} alt={ex.name} loading="lazy" onClick={() => setZoom(ex.img)} />}
-              <label className="ex-kg">
-                <span>Min vikt idag{lastWeights[ex.name] ? ` (förra: ${lastWeights[ex.name]})` : ''}</span>
-                <input value={prog.weights[i] || ''} placeholder="t.ex. 17,5 kg" onChange={(e) => setW(i, e.target.value)} />
-              </label>
+              {(!program.home || (ex.weight && ex.weight !== 'Kroppsvikt')) && (
+                <label className="ex-kg">
+                  <span>Min vikt idag{lastWeights[ex.name] ? ` (förra: ${lastWeights[ex.name]})` : ''}</span>
+                  <input value={prog.weights[i] || ''} placeholder={program.home ? 't.ex. 6 kg' : 't.ex. 17,5 kg'} onChange={(e) => setW(i, e.target.value)} />
+                </label>
+              )}
             </div>
           </div>
         );
