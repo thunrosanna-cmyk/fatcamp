@@ -406,3 +406,19 @@ button.wday:disabled { cursor: default; }
 .fs-badge { position: absolute; right: -8px; top: -8px; font-size: 13px; background: var(--orange); border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; border: 2px solid #fff; }
 .fs-title { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .fs-legend { font-size: 11px; opacity: .85; white-space: nowrap; }
+.food-hype { background: linear-gradient(135deg, #22c55e, var(--teal)); color: #fff; border: none; }
+.food-hype h3 { color: #fff; }
+.food-hype .muted { color: rgba(255,255,255,.85); }
+.fh-pct { font-size: 28px; font-weight: 900; }
+.fh-days { display: flex; justify-content: space-between; gap: 4px; margin: 10px 0; }
+.fh-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.fh-day span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 16px; border: 2px dashed rgba(255,255,255,.6); }
+.fh-day.ok span { background: #fff; color: #16a34a; border: none; }
+.fh-day.over span { background: rgba(255,255,255,.3); border: none; }
+.fh-day.today span { border-style: solid; border-color: #fff; }
+.fh-day small { font-size: 11px; font-weight: 800; text-transform: uppercase; }
+.fh-hype { font-size: 18px; font-weight: 900; margin: 6px 0 10px; }
+.fh-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; background: rgba(255,255,255,.18); border-radius: 14px; padding: 10px 4px; }
+.fh-stats b { display: block; font-size: 22px; }
+.fh-stats span { font-size: 12px; font-weight: 700; }
+.fh-day.off span { background: rgba(255,255,255,.85); border: none; }
