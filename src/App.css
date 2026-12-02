@@ -402,3 +402,7 @@ button.wday:disabled { cursor: default; }
 .weight-fold summary::-webkit-details-marker { display: none; }
 .page.embedded { padding: 10px 0 0; }
 .page.embedded .card { box-shadow: none; border: 1px solid var(--line); }
+.fs-star { position: relative; }
+.fs-badge { position: absolute; right: -8px; top: -8px; font-size: 13px; background: var(--orange); border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; border: 2px solid #fff; }
+.fs-title { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.fs-legend { font-size: 11px; opacity: .85; white-space: nowrap; }
