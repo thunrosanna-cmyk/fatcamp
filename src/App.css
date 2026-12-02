@@ -338,3 +338,9 @@ textarea:focus { outline: none; border-color: var(--pink); }
 button.wday { border: none; background: none; font: inherit; color: inherit; cursor: pointer; }
 button.wday:disabled { cursor: default; }
 .wday-plus { opacity: .35; font-weight: 800; }
+.food-form { display: flex; flex-direction: column; gap: 8px; }
+.auto-text { width: 100%; min-height: 64px; resize: none; overflow: hidden; font: inherit; font-size: 16px; line-height: 1.4; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--text); box-sizing: border-box; }
+.edit-btn { font-size: 18px; padding-right: 4px; }
+.small-label { font-size: 12px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.food-form .row-add { align-items: flex-end; }
+.save-food { flex: 1; }

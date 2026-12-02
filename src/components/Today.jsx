@@ -97,8 +97,18 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
   );
 }
 
+// Textruta som växer med texten
+export function AutoText({ value, onChange, placeholder, rows = 2 }) {
+  const grow = (el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; } };
+  return (
+    <textarea className="auto-text" rows={rows} placeholder={placeholder} value={value}
+      ref={grow} onChange={(e) => { onChange(e.target.value); grow(e.target); }} />
+  );
+}
+
 function AddFood({ meal, date, entries, proteinLeft, onClose }) {
   const [name, setName] = useState('');
+  const [dish, setDish] = useState(''); // kort namn från AI:n, går att ändra
   const [kcal, setKcal] = useState('');
   const [prot, setProt] = useState('');
   const [q, setQ] = useState('');
@@ -122,7 +132,7 @@ function AddFood({ meal, date, entries, proteinLeft, onClose }) {
     try {
       const guess = await guessFromText(text);
       setTg({ guess });
-      setName(guess.name || text);
+      setDish(guess.name || '');
       setKcal(String(Math.round(guess.kcal)));
       if (guess.protein_g) setProt(String(Math.round(guess.protein_g)));
     } catch (e) { setTg({ error: e.message }); }
@@ -152,7 +162,7 @@ function AddFood({ meal, date, entries, proteinLeft, onClose }) {
         setPhoto({ preview: img.preview, path, busy: false, error: guess.error });
       } else {
         setPhoto({ preview: img.preview, path, busy: false, guess });
-        setName(guess.name);
+        setDish(guess.name);
         setKcal(String(Math.round(guess.kcal)));
         if (guess.protein_g) setProt(String(Math.round(guess.protein_g)));
       }
@@ -186,15 +196,23 @@ function AddFood({ meal, date, entries, proteinLeft, onClose }) {
           </div>
         </div>
       )}
-      <form className="row-add" onSubmit={(e) => { e.preventDefault(); if (name && kcal === '' && hasBackend) guessText(); else if (name && Number(kcal) >= 0 && kcal !== '') log(name, kcal, prot); }}>
-        <input placeholder={hasBackend ? 'Skriv vad du åt, t.ex. 2 ägg och en ostmacka' : 'Vad åt du?'} value={name} onChange={(e) => setName(e.target.value)} />
-        <NumberInput placeholder="kcal" value={kcal} onChange={setKcal} className="kcal-in" />
-        <NumberInput placeholder="prot g" value={prot} onChange={setProt} className="kcal-in" />
-        {hasBackend && kcal === ''
-          ? <button className="btn" disabled={!name.trim() || tg?.busy}>{tg?.busy ? '…' : '✨ Gissa'}</button>
-          : <button className="btn" disabled={!name || kcal === ''}>Spara</button>}
+      <form className="food-form" onSubmit={(e) => { e.preventDefault(); const n = (dish || name).trim(); if (n && kcal !== '' && Number(kcal) >= 0) log(n, kcal, prot); }}>
+        <AutoText placeholder={hasBackend ? 'Skriv vad du åt, så mycket du vill. T.ex. 2 ägg, en ostmacka med skinka och en kaffe med mjölk' : 'Vad åt du?'} value={name} onChange={setName} />
+        {hasBackend && (
+          <button type="button" className="btn ai-btn" disabled={!name.trim() || tg?.busy} onClick={guessText}>
+            {tg?.busy ? 'Räknar… 🧮' : tg?.guess ? '✨ Gissa igen (efter ändringar)' : '✨ Gissa kcal och protein'}
+          </button>
+        )}
+        {dish !== '' || tg?.guess ? (
+          <label className="small-label">Namn i dagboken<input value={dish} onChange={(e) => setDish(e.target.value)} placeholder="t.ex. Ägg och ostmacka" /></label>
+        ) : null}
+        <div className="row-add">
+          <label className="small-label">kcal<NumberInput placeholder="kcal" value={kcal} onChange={setKcal} className="kcal-in" /></label>
+          <label className="small-label">Protein g<NumberInput placeholder="g" value={prot} onChange={setProt} className="kcal-in" /></label>
+          <button className="btn save-food" disabled={!(dish || name).trim() || kcal === ''}>Spara ✅</button>
+        </div>
       </form>
-      {hasBackend && !tg && kcal === '' && <p className="muted small">Skriv vad du åt och tryck ✨ Gissa, så fyller AI:n i kcal och protein åt dig.</p>}
+      {hasBackend && !tg && kcal === '' && <p className="muted small">Skriv vad du åt och tryck ✨ Gissa. AI:n fyller i, du kan ändra allt innan du trycker Spara.</p>}
       {tg && (
         <div className="photo-card">
           <div className="grow">
@@ -203,7 +221,7 @@ function AddFood({ meal, date, entries, proteinLeft, onClose }) {
               <>
                 <p><b>{tg.guess.comment}</b></p>
                 <p className="muted small">{tg.guess.items.map((i) => `${i.name} ~${Math.round(i.kcal)}`).join(' · ')}</p>
-                <p className="muted small">Ändra om det inte stämmer, sen Spara.</p>
+                <p className="muted small">Inget är sparat än. Ändra namn, kcal eller protein om det inte stämmer, eller ändra texten och gissa igen. Sen Spara ✅</p>
               </>
             )}
             {tg.error && <p className="err">{tg.error}</p>}

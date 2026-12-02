@@ -5,8 +5,9 @@ import { actions } from '../lib/store';
 import { Modal, celebrate, NumberInput } from './ui';
 import { recipeAI, shrink } from '../lib/photos';
 import { hasBackend } from '../config';
+import { AutoText } from './Today';
 
-function RecipeCard({ r, open, onToggle, footer, fav, onFav }) {
+function RecipeCard({ r, open, onToggle, footer, fav, onFav, onEdit }) {
   return (
     <div className="card recipe">
       <div className="recipe-row">
@@ -18,6 +19,7 @@ function RecipeCard({ r, open, onToggle, footer, fav, onFav }) {
         </span>
         <span>{open ? '▴' : '▾'}</span>
       </button>
+      {onEdit && <button className="fav-btn edit-btn" onClick={onEdit} aria-label="Ändra receptet">✏️</button>}
       {onFav && <button className={'fav-btn' + (fav ? ' on' : '')} onClick={onFav} aria-label={fav ? 'Ta bort favorit' : 'Spara som favorit'}>{fav ? '❤️' : '🤍'}</button>}
       </div>
       {open && (
@@ -59,8 +61,8 @@ export default function Recipes({ s, now }) {
     ...RECIPES.map((r) => ({ key: 'b' + r.name, r })),
   ];
   const favList = favs.map((n) => all.find((x) => x.r.name === n)).filter(Boolean);
-  const card = (key, r, footer) => (
-    <RecipeCard key={key} r={r} open={open === key} onToggle={() => setOpen(open === key ? null : key)} footer={footer} fav={isFav(r)} onFav={() => toggleFav(r)} />
+  const card = (key, r, footer, onEdit) => (
+    <RecipeCard key={key} r={r} open={open === key} onToggle={() => setOpen(open === key ? null : key)} footer={footer} fav={isFav(r)} onFav={() => toggleFav(r)} onEdit={onEdit} />
   );
 
   return (
@@ -74,7 +76,7 @@ export default function Recipes({ s, now }) {
         <button className="btn small-btn" onClick={() => setEditing({})}>＋ Lägg till</button>
       </div>
       {ours.length === 0 && <div className="card"><p className="muted">Har du ett grymt nyttigt recept? Lägg till det så ser ni båda det här. T.ex. Linneas dundersallad 🥗💥</p></div>}
-      {ours.map((e) => card(e.id, { ...e.data, by: nameOf(e.userId) }, e.userId === s.me && <button className="btn ghost" onClick={() => setEditing(e)}>Ändra receptet</button>))}
+      {ours.map((e) => card(e.id, { ...e.data, by: nameOf(e.userId) }, e.userId === s.me && <button className="btn ghost" onClick={() => setEditing(e)}>✏️ Ändra eller byt namn</button>, e.userId === s.me ? () => setEditing(e) : null))}
 
       <div className="between" style={{ marginTop: 8 }}>
         <button className="icon-btn" onClick={() => setOffset(offset - 1)} aria-label="Förra veckan">‹</button>
@@ -205,7 +207,7 @@ function EditRecipe({ entry, onClose }) {
         <label>Protein (g)<NumberInput value={r.protein} onChange={f('protein')} /></label>
         <span />
       </div>
-      <label>Gör så här (ett steg per rad)<textarea rows={4} value={r.steps} onChange={(e) => f('steps')(e.target.value)} placeholder={'Strimla kålen\nBlanda allt med dressingen'} /></label>
+      <label>Gör så här (ett steg per rad)<AutoText rows={4} value={r.steps} onChange={f('steps')} placeholder={'Strimla kålen\nBlanda allt med dressingen'} /></label>
       <button className="btn big" disabled={!valid} onClick={save}>Spara receptet 🥗</button>
       {entry.id && <button className="btn ghost" onClick={() => { actions.remove(entry.id); onClose(); }}>Ta bort receptet</button>}
     </Modal>
