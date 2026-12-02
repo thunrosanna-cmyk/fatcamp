@@ -451,3 +451,18 @@ button.wday:disabled { cursor: default; }
 .insights .ins-wd-bar div { background: linear-gradient(0deg, #fde047, #fff); }
 .insights .ins-slot { background: rgba(255,255,255,.22); color: #fff; }
 .insights .ins-slot.top { background: #fff; color: #db2777; }
+.habits { background: linear-gradient(135deg, #6366f1, #a855f7 55%, #ec4899); color: #fff; border: none; }
+.habits h3 { color: #fff; }
+.hb-count { font-size: 24px; font-weight: 900; }
+.hb-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.25); overflow: hidden; margin: 8px 0 12px; }
+.hb-bar div { height: 100%; background: #fde047; border-radius: 4px; transition: width .4s ease; }
+.hb-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.hb-item { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.15); border-radius: 14px; padding: 8px 10px; font-weight: 700; cursor: pointer; }
+.hb-item small { opacity: .7; font-weight: 600; }
+.hb-item.done { background: rgba(255,255,255,.3); }
+.hb-item.done .grow { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .9; }
+.hb-check { width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid #fff; background: transparent; color: #a21caf; font-weight: 900; font-size: 16px; flex: none; display: grid; place-items: center; cursor: pointer; }
+.hb-item.done .hb-check { background: #fff; animation: pop .3s ease; }
+.habits .icon-btn { background: rgba(255,255,255,.2); color: #fff; }
+.habits .btn.ghost { background: rgba(255,255,255,.22); color: #fff; }
+.habits input { background: rgba(255,255,255,.95); }

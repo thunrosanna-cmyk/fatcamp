@@ -6,11 +6,12 @@ function dayScore(entries, profile, date) {
   if (entries.some((e) => e.kind === 'dayoff' && e.date === date)) return { score: 0, off: true };
   const s = dayStats(entries, profile, date);
   const water = entries.find((e) => e.kind === 'water' && e.date === date)?.data.glasses || 0;
+  const man = entries.find((e) => e.kind === 'habits' && e.date === date)?.data.done || [];
   let score = 0;
-  if (s.foods.length) score += 40;
-  if (s.foods.length && s.remaining >= -100) score += 20;
-  if (s.workouts.length || s.steps >= (Number(profile.stepGoal) || 10000)) score += 25;
-  score += Math.min(15, Math.round((water / 4) * 15));
+  if (s.foods.length || man.includes('mat')) score += 40;
+  if ((s.foods.length && s.remaining >= -100) || man.includes('kcal')) score += 20;
+  if (s.workouts.length || s.steps >= (Number(profile.stepGoal) || 10000) || man.includes('rorelse')) score += 25;
+  score += man.includes('vatten') ? 15 : Math.min(15, Math.round((water / 4) * 15));
   return { score, off: false };
 }
 

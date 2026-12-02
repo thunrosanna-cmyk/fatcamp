@@ -1,6 +1,9 @@
 import Insights from './Insights';
 import { streak, dayStats } from '../lib/derive';
 import { todayStr } from '../lib/calc';
+import { useState } from 'react';
+import { actions } from '../lib/store';
+import { celebrate } from './ui';
 
 // Puls & rutin: fokus på hur bra allt går, inte på vågen
 export default function Routine({ entries, profile, now }) {
@@ -18,6 +21,7 @@ export default function Routine({ entries, profile, now }) {
     <div className="page">
       <h2 className="center-text">💓 Puls & rutin</h2>
       <p className="muted center-text">Det är vanorna som gör jobbet. Så här bra går det! 🔥</p>
+      <Habits entries={entries} profile={profile} today={today} />
       <FoodHype entries={entries} profile={profile} today={today} />
       <div className="routine-grid">
         <div className="card rt"><b>{st}</b><span>dagar i rad 🔥</span></div>
@@ -83,6 +87,76 @@ function FoodHype({ entries, profile, today }) {
         <div><b>{run}</b><span>dagar i rad 🔥</span></div>
       </div>
       <p className="muted small">✓ inom kalorierna · 💪 inom kalorierna + proteinmålet · ↑ över (helt okej, nästa dag kör vi!)</p>
+    </div>
+  );
+}
+
+// Dagens rutiner: bockas av automatiskt när du loggat, eller för hand
+const AUTO = [
+  { id: 'mat', e: '🍽️', label: 'Logga maten' },
+  { id: 'kcal', e: '🎯', label: 'Inom kalorierna' },
+  { id: 'protein', e: '🍗', label: 'Proteinmålet' },
+  { id: 'vatten', e: '💧', label: '1 liter vatten' },
+  { id: 'rorelse', e: '💪', label: 'Träning eller stegmål' },
+];
+const DONE_PEP = ['Alla rutiner klara! Fan vad bra du är! 🏆', 'Full pott idag. Ostoppbar! 👑', 'Allt avbockat. Snygg du kommer bli! 😍'];
+const TICK_PEP = ['Check! 🔥', 'Snyggt! ✅', 'En till! 💪', 'Kör! 💥'];
+
+export function habitStatus(entries, profile, date) {
+  const s = dayStats(entries, profile, date);
+  const water = entries.find((e) => e.kind === 'water' && e.date === date)?.data.glasses || 0;
+  const manual = entries.find((e) => e.kind === 'habits' && e.date === date)?.data.done || [];
+  const auto = {
+    mat: s.foods.length > 0,
+    kcal: s.foods.length > 0 && s.remaining >= -100,
+    protein: s.protein >= s.proteinGoal,
+    vatten: water >= 4,
+    rorelse: s.workouts.length > 0 || s.steps >= (Number(profile.stepGoal) || 10000),
+  };
+  const own = (profile.habits || []).map((h) => ({ id: 'own:' + h, e: '✨', label: h }));
+  const items = [...AUTO, ...own].map((h) => ({ ...h, auto: !!auto[h.id], done: !!auto[h.id] || manual.includes(h.id) }));
+  return { items, manual };
+}
+
+function Habits({ entries, profile, today }) {
+  const { items, manual } = habitStatus(entries, profile, today);
+  const [adding, setAdding] = useState(false);
+  const [txt, setTxt] = useState('');
+  const n = items.filter((x) => x.done).length;
+  const toggle = (h) => {
+    if (h.auto) { celebrate('Den här bockas av automatiskt när du loggat 😉'); return; }
+    const on = !manual.includes(h.id);
+    const next = on ? [...manual, h.id] : manual.filter((x) => x !== h.id);
+    actions.setDaily('habits', today, { done: next });
+    if (on) celebrate(n + 1 === items.length ? DONE_PEP[Math.floor(Math.random() * DONE_PEP.length)] : TICK_PEP[Math.floor(Math.random() * TICK_PEP.length)], n + 1 === items.length ? { fireworks: true } : undefined);
+  };
+  const addOwn = (e) => {
+    e.preventDefault();
+    const v = txt.trim();
+    if (!v || (profile.habits || []).includes(v)) return;
+    actions.setProfile({ habits: [...(profile.habits || []), v] });
+    setTxt(''); setAdding(false);
+  };
+  const removeOwn = (label) => actions.setProfile({ habits: (profile.habits || []).filter((x) => x !== label) });
+  return (
+    <div className="card habits">
+      <div className="between"><h3>✅ Dagens rutiner</h3><span className="hb-count">{n}/{items.length}</span></div>
+      <div className="hb-bar"><div style={{ width: `${(n / items.length) * 100}%` }} /></div>
+      <div className="hb-list">
+        {items.map((h) => (
+          <div key={h.id} className={'hb-item' + (h.done ? ' done' : '')}>
+            <button className="hb-check" onClick={() => toggle(h)} aria-label={h.label}>{h.done ? '✓' : ''}</button>
+            <span className="grow" onClick={() => toggle(h)}>{h.e} {h.label}{h.auto && <small> · auto</small>}</span>
+            {h.id.startsWith('own:') && <button className="icon-btn small" onClick={() => removeOwn(h.label)} aria-label="Ta bort rutin">✕</button>}
+          </div>
+        ))}
+      </div>
+      {adding ? (
+        <form className="row-add" onSubmit={addOwn}>
+          <input autoFocus placeholder="t.ex. Stretcha 10 min, Vitaminer, 8 h sömn" value={txt} onChange={(e) => setTxt(e.target.value)} />
+          <button className="btn">Lägg till</button>
+        </form>
+      ) : <button className="btn ghost small-btn" onClick={() => setAdding(true)}>＋ Egen rutin</button>}
     </div>
   );
 }
