@@ -1,5 +1,5 @@
 // Service worker: push-notiser och enkel offline-cache
-const CACHE = 'fatcamp-v2';
+const CACHE = 'fatcamp-v3';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(

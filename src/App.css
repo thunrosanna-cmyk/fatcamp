@@ -344,3 +344,5 @@ button.wday:disabled { cursor: default; }
 .small-label { font-size: 12px; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
 .food-form .row-add { align-items: flex-end; }
 .save-food { flex: 1; }
+.food-form .auto-text { min-height: 120px; font-size: 17px; }
+.name-field input { border: 2px solid var(--pink); font-size: 17px; font-weight: 700; }

@@ -197,14 +197,14 @@ function AddFood({ meal, date, entries, proteinLeft, onClose }) {
         </div>
       )}
       <form className="food-form" onSubmit={(e) => { e.preventDefault(); const n = (dish || name).trim(); if (n && kcal !== '' && Number(kcal) >= 0) log(n, kcal, prot); }}>
-        <AutoText placeholder={hasBackend ? 'Skriv vad du åt, så mycket du vill. T.ex. 2 ägg, en ostmacka med skinka och en kaffe med mjölk' : 'Vad åt du?'} value={name} onChange={setName} />
+        <AutoText placeholder={hasBackend ? 'Skriv vad du åt, så mycket du vill. T.ex. 2 ägg, en ostmacka med skinka och en kaffe med mjölk' : 'Vad åt du?'} value={name} onChange={setName} rows={4} />
         {hasBackend && (
           <button type="button" className="btn ai-btn" disabled={!name.trim() || tg?.busy} onClick={guessText}>
             {tg?.busy ? 'Räknar… 🧮' : tg?.guess ? '✨ Gissa igen (efter ändringar)' : '✨ Gissa kcal och protein'}
           </button>
         )}
         {dish !== '' || tg?.guess ? (
-          <label className="small-label">Namn i dagboken<input value={dish} onChange={(e) => setDish(e.target.value)} placeholder="t.ex. Ägg och ostmacka" /></label>
+          <label className="small-label name-field">✏️ Namn i dagboken (ändra om du vill)<input value={dish} onChange={(e) => setDish(e.target.value)} placeholder="t.ex. Kesoscones" /></label>
         ) : null}
         <div className="row-add">
           <label className="small-label">kcal<NumberInput placeholder="kcal" value={kcal} onChange={setKcal} className="kcal-in" /></label>
