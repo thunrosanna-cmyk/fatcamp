@@ -284,3 +284,7 @@ code { font-size: 12px; word-break: break-all; }
 .hf-tag { background: #fff3c4; color: #8a5a00; }
 textarea { font: inherit; color: var(--text); background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; width: 100%; font-size: 16px; resize: vertical; }
 textarea:focus { outline: none; border-color: var(--pink); }
+.recipe-row { display: flex; align-items: center; }
+.recipe-row .recipe-head { flex: 1; min-width: 0; }
+.fav-btn { background: none; border: none; font-size: 24px; padding: 12px 14px 12px 0; line-height: 1; }
+.fav-btn.on { animation: pop .3s ease; }

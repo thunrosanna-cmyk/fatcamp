@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { isoWeek, todayStr } from '../lib/calc';
-import { recipesForWeek } from '../data/recipes';
+import { recipesForWeek, RECIPES } from '../data/recipes';
 import { actions } from '../lib/store';
 import { Modal, celebrate, NumberInput } from './ui';
 
-function RecipeCard({ r, open, onToggle, footer }) {
+function RecipeCard({ r, open, onToggle, footer, fav, onFav }) {
   return (
     <div className="card recipe">
+      <div className="recipe-row">
       <button className="recipe-head" onClick={onToggle}>
         <span className="recipe-emoji">{r.emoji || '🥗'}</span>
         <span className="grow"><b>{r.name}</b><br />
@@ -15,6 +16,8 @@ function RecipeCard({ r, open, onToggle, footer }) {
         </span>
         <span>{open ? '▴' : '▾'}</span>
       </button>
+      {onFav && <button className={'fav-btn' + (fav ? ' on' : '')} onClick={onFav} aria-label={fav ? 'Ta bort favorit' : 'Spara som favorit'}>{fav ? '❤️' : '🤍'}</button>}
+      </div>
       {open && (
         <div className="recipe-body">
           {r.ing?.length > 0 && <><h4>Du behöver</h4><ul>{r.ing.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
@@ -41,21 +44,34 @@ export default function Recipes({ s, now }) {
   const [editing, setEditing] = useState(null);
   const ours = (s?.entries || []).filter((e) => e.kind === 'recipe').sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   const nameOf = (id) => s?.profiles?.[id]?.name || 'Kompisen';
+  const favs = s?.profiles?.[s?.me]?.favorites || [];
+  const isFav = (r) => favs.includes(r.name);
+  const toggleFav = (r) => {
+    const on = !isFav(r);
+    actions.setProfile({ favorites: on ? [...favs, r.name] : favs.filter((n) => n !== r.name) });
+    if (on) celebrate('Sparad som favorit! ❤️ Bra val!');
+  };
+  const all = [
+    ...ours.map((e) => ({ key: e.id, r: { ...e.data, by: nameOf(e.userId) } })),
+    ...RECIPES.map((r) => ({ key: 'b' + r.name, r })),
+  ];
+  const favList = favs.map((n) => all.find((x) => x.r.name === n)).filter(Boolean);
+  const card = (key, r, footer) => (
+    <RecipeCard key={key} r={r} open={open === key} onToggle={() => setOpen(open === key ? null : key)} footer={footer} fav={isFav(r)} onFav={() => toggleFav(r)} />
+  );
 
   return (
     <div className="page">
+      {favList.length > 0 && <>
+        <h2>❤️ Mina favoriter</h2>
+        {favList.map((x) => card('f' + x.key, x.r))}
+      </>}
       <div className="between">
         <h2>🥗 Våra recept</h2>
         <button className="btn small-btn" onClick={() => setEditing({})}>＋ Lägg till</button>
       </div>
       {ours.length === 0 && <div className="card"><p className="muted">Har du ett grymt nyttigt recept? Lägg till det så ser ni båda det här. T.ex. Linneas dundersallad 🥗💥</p></div>}
-      {ours.map((e) => (
-        <RecipeCard
-          key={e.id} r={{ ...e.data, by: nameOf(e.userId) }} open={open === e.id}
-          onToggle={() => setOpen(open === e.id ? null : e.id)}
-          footer={e.userId === s.me && <button className="btn ghost" onClick={() => setEditing(e)}>Ändra receptet</button>}
-        />
-      ))}
+      {ours.map((e) => card(e.id, { ...e.data, by: nameOf(e.userId) }, e.userId === s.me && <button className="btn ghost" onClick={() => setEditing(e)}>Ändra receptet</button>))}
 
       <div className="between" style={{ marginTop: 8 }}>
         <button className="icon-btn" onClick={() => setOffset(offset - 1)} aria-label="Förra veckan">‹</button>
@@ -63,9 +79,7 @@ export default function Recipes({ s, now }) {
         <button className="icon-btn" onClick={() => setOffset(offset + 1)} aria-label="Nästa vecka">›</button>
       </div>
       <p className="muted center-text">Proteinrikt, mättande och snällt mot kalorierna. Kör! 💪</p>
-      {list.map((r, i) => (
-        <RecipeCard key={r.name} r={r} open={open === 'w' + i} onToggle={() => setOpen(open === 'w' + i ? null : 'w' + i)} />
-      ))}
+      {list.map((r, i) => card('w' + i, r))}
 
       {editing && <EditRecipe entry={editing} onClose={() => setEditing(null)} />}
     </div>
