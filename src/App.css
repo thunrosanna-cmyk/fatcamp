@@ -355,3 +355,15 @@ button.wday:disabled { cursor: default; }
 .mv-far { stroke: var(--pink); stroke-opacity: .4; stroke-width: 5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .mv-head { fill: var(--pink); }
 .mv-db { fill: #3b3346; stroke: #fff; stroke-width: 1; }
+.weekgoal { cursor: pointer; }
+.food-stars { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.25); }
+.fs-title { font-size: 13px; font-weight: 800; opacity: .95; margin-bottom: 8px; }
+.fs-row { display: flex; justify-content: space-between; gap: 4px; }
+.fs-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; color: inherit; font: inherit; padding: 0; cursor: pointer; }
+.fs-star { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; border: 2px dashed rgba(255,255,255,.6); }
+.fs-day.on .fs-star { border: none; background: rgba(255,255,255,.95); box-shadow: 0 2px 8px rgba(0,0,0,.15); animation: pop .3s ease; }
+.fs-day.miss .fs-star { border-style: solid; border-color: rgba(255,255,255,.9); background: rgba(0,0,0,.12); font-weight: 900; }
+.fs-day.today .fs-star { border-style: solid; border-color: #fff; animation: pulse 1.8s ease-in-out infinite; }
+.fs-day.future { opacity: .45; cursor: default; }
+.fs-day.sel .fs-star { outline: 3px solid #fff; outline-offset: 2px; }
+.fs-l { font-size: 11px; font-weight: 800; }

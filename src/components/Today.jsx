@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { actions } from '../lib/store';
 import { dayStats, headline, weekWorkouts } from '../lib/derive';
-import { todayStr } from '../lib/calc';
+import { todayStr, weekStart } from '../lib/calc';
 import { FOODS, MEALS } from '../data/foods';
 import { FOOD_LOGGED, WATER_GLASS, WATER_DONE, pepp } from '../lib/pepp';
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
@@ -36,7 +36,7 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
         {msgs.map((m, i) => <div key={i} className={'pepp ' + m.tone}>{m.text}</div>)}
       </div>
 
-      <WeekGoal done={w.goalCount} goal={profile.workoutGoal || 0} onClick={() => goTo('train')} now={now} />
+      <WeekGoal done={w.goalCount} goal={profile.workoutGoal || 0} onClick={() => goTo('train')} now={now} entries={entries} today={today} selected={date} onDay={(ds) => setDay(ds >= today ? null : ds)} />
 
       <div className="day-nav">
         <button className="icon-btn" onClick={() => shift(-1)} aria-label="Dagen före">‹</button>
@@ -272,8 +272,30 @@ function Water({ entries, date }) {
   );
 }
 
-function WeekGoal({ done, goal, onClick, now }) {
-  if (!goal) return null;
+const WD = ['M', 'T', 'O', 'T', 'F', 'L', 'S'];
+function WeekGoal({ done, goal, onClick, now, entries, today, selected, onDay }) {
+  const ws = weekStart(today);
+  const foodDays = new Set(entries.filter((e) => e.kind === 'food' && e.date >= ws).map((e) => e.date));
+  const days = WD.map((l, i) => { const d = new Date(ws + 'T12:00:00'); d.setDate(d.getDate() + i); return { l, ds: todayStr(d) }; });
+  const missed = days.filter((d) => d.ds < today && !foodDays.has(d.ds)).length;
+  const stars = (
+    <div className="food-stars">
+      <div className="fs-title">{missed ? `Mat loggad · ${missed} dag${missed > 1 ? 'ar' : ''} saknas, tryck och fyll i!` : 'Mat loggad varje dag. Snyggt! ⭐'}</div>
+      <div className="fs-row">
+        {days.map((d) => {
+          const on = foodDays.has(d.ds);
+          const cls = on ? 'on' : d.ds > today ? 'future' : d.ds === today ? 'today' : 'miss';
+          return (
+            <button key={d.ds} className={'fs-day ' + cls + (d.ds === selected ? ' sel' : '')} disabled={d.ds > today} onClick={(e) => { e.stopPropagation(); onDay(d.ds); }} aria-label={'Mat ' + d.ds}>
+              <span className="fs-star">{on ? '⭐' : d.ds < today ? '·' : ''}</span>
+              <span className="fs-l">{d.l}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+  if (!goal) return <div className="card weekgoal">{stars}</div>;
   const left = Math.max(0, goal - done);
   const dow = (now.getDay() + 6) % 7;
   const daysLeft = 7 - dow;
@@ -283,7 +305,7 @@ function WeekGoal({ done, goal, onClick, now }) {
     : left >= daysLeft ? `${left} pass kvar, ${daysLeft} dagar. Upp och kör! 💥`
     : `${done} klara, ${left} kvar. Kör hårt! 🔥`;
   return (
-    <button className={'card weekgoal ' + (left === 0 ? 'done' : '')} onClick={onClick}>
+    <div className={'card weekgoal ' + (left === 0 ? 'done' : '')} onClick={onClick} role="button">
       <div className="between">
         <b>🏋️‍♀️ Veckans pass</b>
         <span className="wg-count">{done}/{goal}</span>
@@ -294,6 +316,7 @@ function WeekGoal({ done, goal, onClick, now }) {
         ))}
       </div>
       <div className="wg-msg">{msg}</div>
-    </button>
+      {stars}
+    </div>
   );
 }
