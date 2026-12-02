@@ -81,7 +81,7 @@ export default function App() {
         {tab === 'today' && <Today entries={entries} profile={profile} now={now} goTo={setTab} />}
         {tab === 'train' && <Train entries={entries} profile={profile} weight={weight} now={now} cheers={s.cheers} nameOf={(id) => s.profiles[id]?.name || 'Kompisen'} />}
         {tab === 'weight' && <Weight entries={entries} profile={profile} now={now} />}
-        {tab === 'recipes' && <Recipes now={now} />}
+        {tab === 'recipes' && <Recipes s={s} now={now} />}
         {tab === 'friends' && <Friends s={s} now={now} />}
       </main>
 

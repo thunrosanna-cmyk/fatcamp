@@ -282,3 +282,5 @@ code { font-size: 12px; word-break: break-all; }
 .hf-btn.on { background: var(--bg2); color: var(--muted); }
 .hf-btn:active { transform: scale(1.15); }
 .hf-tag { background: #fff3c4; color: #8a5a00; }
+textarea { font: inherit; color: var(--text); background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; width: 100%; font-size: 16px; resize: vertical; }
+textarea:focus { outline: none; border-color: var(--pink); }

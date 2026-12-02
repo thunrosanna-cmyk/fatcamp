@@ -27,7 +27,7 @@ self.addEventListener('push', (e) => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch { data = { body: e.data?.text() }; }
   e.waitUntil(
-    self.registration.showNotification(data.title || 'Fatcamp 🔥', {
+    self.registration.showNotification(data.title || 'T&T Fatcamp 🔥', {
       body: data.body || 'Dags för lite pepp!',
       icon: 'icon-192.png',
       badge: 'icon-192.png',

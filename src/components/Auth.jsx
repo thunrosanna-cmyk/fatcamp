@@ -63,7 +63,7 @@ export default function Auth() {
   return (
     <div className="auth">
       <div className="logo">🔥</div>
-      <h1 className="brand">Fatcamp</h1>
+      <h1 className="brand">Thun och Taubes<br />Fatcamp</h1>
       <p className="tagline">Inga ursäkter. Nu fan kör vi! 🔥</p>
       <form className="card" onSubmit={submit}>
         <div className="seg">

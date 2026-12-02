@@ -86,7 +86,7 @@ const subsByUser = {};
 const nameOf = (id) => profiles.find((p) => p.id === id)?.name || 'Kompisen';
 
 if (FORCE_TEST) {
-  for (const uid of Object.keys(subsByUser)) await sendTo(uid, { title: 'Fatcamp 🔥', body: 'Testnotis! Påminnelserna funkar 🎉', tag: 'test' }, subsByUser);
+  for (const uid of Object.keys(subsByUser)) await sendTo(uid, { title: 'T&T Fatcamp 🔥', body: 'Testnotis! Påminnelserna funkar 🎉', tag: 'test' }, subsByUser);
   process.exit(0);
 }
 
@@ -104,7 +104,7 @@ for (const p of profiles) {
     await sendTo(uid, { title: `Hej ${p.name}! 🍽️`, body: pick(MSG.lunch), tag: 'food', url: './?tab=today' }, subsByUser);
   }
   if (hour >= 20 && hour <= 22 && !foodToday.has(uid) && (await once(uid, 'evening:' + today))) {
-    await sendTo(uid, { title: 'Fatcamp 🌙', body: pick(MSG.evening), tag: 'food', url: './?tab=today' }, subsByUser);
+    await sendTo(uid, { title: 'T&T Fatcamp 🌙', body: pick(MSG.evening), tag: 'food', url: './?tab=today' }, subsByUser);
   }
   if ((dow === 3 || dow === 5) && hour >= 17 && hour <= 19 && left > 0 && (await once(uid, 'workout:' + today))) {
     await sendTo(uid, { title: 'Träningspepp 💪', body: pick(MSG.workout(left)), tag: 'workout', url: './?tab=train' }, subsByUser);
