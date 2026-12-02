@@ -55,9 +55,10 @@ function upsertEntry(e) {
   set({ entries: [...rest, e] });
 }
 
-function fail(err) {
+function fail(err, what = '') {
   console.error(err);
-  set({ error: 'Hoppsan, kunde inte spara just nu. Kolla nätet så försöker vi igen! 📶' });
+  const detail = [what, err?.code, err?.message].filter(Boolean).join(' · ');
+  set({ error: 'Hoppsan, kunde inte spara just nu! 📶' + (detail ? ` (${detail})` : '') });
 }
 
 // ---------- Supabase-synk ----------
@@ -148,7 +149,7 @@ export const actions = {
     if (supabase) {
       const { name = '', ...data } = next;
       const { error } = await supabase.from('profiles').upsert({ id: me, name, data, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-      if (error) fail(error);
+      if (error) fail(error, 'profil');
     }
   },
   async add(kind, data, date = todayStr()) {
@@ -156,7 +157,7 @@ export const actions = {
     upsertEntry(e);
     if (supabase) {
       const { error } = await supabase.from('entries').insert({ id: e.id, kind, date, data });
-      if (error) fail(error);
+      if (error) fail(error, kind);
     }
     return e;
   },
