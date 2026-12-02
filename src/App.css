@@ -347,3 +347,11 @@ button.wday:disabled { cursor: default; }
 .food-form .auto-text { min-height: 120px; font-size: 17px; }
 .name-field input { border: 2px solid var(--pink); font-size: 17px; font-weight: 700; }
 .home-head { margin-top: 16px; }
+.move-anim { width: 100%; max-width: 200px; display: block; margin: 8px auto 4px; background: var(--bg2); border-radius: 16px; }
+.mv-floor { stroke: var(--line); stroke-width: 1.5; }
+.mv-mat { fill: var(--purple); opacity: .25; }
+.mv-chair { stroke: var(--muted, #999); stroke-width: 3; fill: none; stroke-linecap: round; }
+.mv-body { stroke: var(--pink); stroke-width: 5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mv-far { stroke: var(--pink); stroke-opacity: .4; stroke-width: 5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mv-head { fill: var(--pink); }
+.mv-db { fill: #3b3346; stroke: #fff; stroke-width: 1; }

@@ -5,6 +5,8 @@ import { burnKcal, todayStr } from '../lib/calc';
 import { WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput } from './ui';
 import SweatyPhoto from './SweatyPhoto';
+import MoveAnim from './MoveAnim';
+import { moveFor } from '../data/moves';
 
 const TICK_PEPP = ['Snyggt! ✅', 'En till avbockad! 🔥', 'Stark! 💪', 'Kör kör kör! 🚀', 'Maskin! 💥'];
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
@@ -129,6 +131,7 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
               {ex.tip && <div className="small">{ex.tip}</div>}
               {ex.weight && <div className="ex-weight">{ex.weight}</div>}
               {ex.img && <img className="ex-img" src={ex.img} alt={ex.name} loading="lazy" onClick={() => setZoom(ex.img)} />}
+              {!ex.img && moveFor(ex.name) && <MoveAnim move={moveFor(ex.name)} />}
               {(!program.home || (ex.weight && ex.weight !== 'Kroppsvikt')) && (
                 <label className="ex-kg">
                   <span>Min vikt idag{lastWeights[ex.name] ? ` (förra: ${lastWeights[ex.name]})` : ''}</span>
