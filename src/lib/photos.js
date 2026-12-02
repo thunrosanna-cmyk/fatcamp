@@ -35,6 +35,17 @@ export async function uploadPhoto(blob) {
   return path;
 }
 
+export async function recipeAI(body) {
+  if (!supabase) throw new Error('AI kräver att appen är kopplad.');
+  const { data, error } = await supabase.functions.invoke('food-photo', { body: { action: 'recipe', ...body } });
+  if (error) {
+    let msg = 'AI:n svarar inte än. Den behöver sättas upp i Supabase (API-nyckel + funktionen food-photo).';
+    try { const b = await error.context?.json?.(); if (b?.error) msg = b.error + ' 🙈'; } catch { /* ignore */ }
+    throw new Error(msg);
+  }
+  return data;
+}
+
 export async function guessFromText(text) {
   if (!supabase) throw new Error('AI-gissning kräver att appen är kopplad.');
   const { data, error } = await supabase.functions.invoke('food-photo', { body: { text } });

@@ -22,6 +22,28 @@ const Guess = z.object({
   comment: z.string(),
 });
 
+const Ing = z.object({ amount: z.string(), unit: z.string(), name: z.string() });
+const RecipeOut = z.object({
+  name: z.string(),
+  emoji: z.string(),
+  portions: z.number(),
+  minutes: z.number(),
+  kcal_per_portion: z.number(),
+  protein_per_portion: z.number(),
+  ingredients: z.array(Ing),
+  dressing: z.array(Ing),
+  steps: z.array(z.string()),
+  comment: z.string(),
+});
+const RECIPE_SYSTEM = `Du är en peppig kostcoach i appen Fatcamp och hjälper till med recept på svenska.
+Du får antingen ett foto (av ett recept, en kokbokssida, en skärmdump eller en färdig rätt) eller en ingredienslista.
+- Läs av eller uppskatta: name, emoji (en passande), portions (antal portioner, gissa 2 om okänt), minutes (tillagningstid).
+- ingredients och dressing: dela upp varje ingrediens i amount (t.ex. "4", "1/2", "" om okänt), unit (en av: st, näve, dl, msk, tsk, krm, g, kg, ml, l, klyfta, burk, paket, nypa, eller "" ) och name. Lägg allt som hör till dressing/sås i dressing.
+- Om du fick en ingredienslista: behåll användarens ingredienser och mängder, gissa rimliga mängder där de saknas.
+- kcal_per_portion och protein_per_portion: beräkna från ingredienserna inklusive dressing, delat på portions. Avrunda kcal till närmaste 10.
+- steps: korta steg. Om inga steg finns, skriv 2–4 rimliga steg.
+- comment: en kort, kaxig peppande mening (max 12 ord), t.ex. "Proteinbomb! Snygg du kommer bli! 🔥".`;
+
 let _client: Anthropic | null = null;
 const ai = () => (_client ||= new Anthropic()); // läser ANTHROPIC_API_KEY
 
@@ -53,11 +75,40 @@ Deno.serve(async (req) => {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer /i, "");
   const { data: who } = await db.auth.getUser(token);
   if (!who?.user) return Response.json({ error: "Logga in igen" }, { status: 401, headers: cors });
+  if (body.action === "recipe") return recipe(body);
   if (body.action === "test-push") {
     try { return Response.json(await runReminders(who.user.id), { headers: cors }); } catch (e) { console.error(e); return Response.json({ error: String(e) }, { status: 500, headers: cors }); }
   }
   return guess(body);
 });
+
+async function recipe(body: Record<string, unknown>) {
+  if (!Deno.env.get("ANTHROPIC_API_KEY")) return Response.json({ error: "AI-nyckeln är inte inlagd än (ANTHROPIC_API_KEY)" }, { status: 500, headers: cors });
+  const { image, mediaType = "image/jpeg", text = "" } = body as { image?: string; mediaType?: string; text?: string };
+  if (!image && !String(text).trim()) return Response.json({ error: "Ingen bild eller ingredienser" }, { status: 400, headers: cors });
+  if (image && image.length > 7_000_000) return Response.json({ error: "För stor bild" }, { status: 400, headers: cors });
+  try {
+    const content = image
+      ? [
+        { type: "image" as const, source: { type: "base64" as const, media_type: mediaType as "image/jpeg", data: image } },
+        { type: "text" as const, text: "Gör ett recept av det här." + (text ? ` Användarens anteckning: ${String(text).slice(0, 1500)}` : "") },
+      ]
+      : [{ type: "text" as const, text: `Räkna kcal och protein per portion för det här receptet:\n${String(text).slice(0, 3000)}` }];
+    const response = await ai().messages.parse({
+      model: "claude-opus-5-5",
+      max_tokens: 16000,
+      output_config: { effort: "low", format: zodOutputFormat(RecipeOut) },
+      system: RECIPE_SYSTEM,
+      messages: [{ role: "user", content }],
+    });
+    if (response.stop_reason === "refusal" || !response.parsed_output) return Response.json({ error: "Kunde inte läsa receptet" }, { status: 422, headers: cors });
+    return Response.json(response.parsed_output, { headers: cors });
+  } catch (e) {
+    console.error(e);
+    if (e instanceof Anthropic.APIError) return Response.json({ error: `AI-fel (${e.status})` }, { status: 502, headers: cors });
+    return Response.json({ error: "Något gick fel" }, { status: 500, headers: cors });
+  }
+}
 
 async function guess(body: Record<string, unknown>) {
   if (!Deno.env.get("ANTHROPIC_API_KEY")) return Response.json({ error: "AI-nyckeln är inte inlagd än (ANTHROPIC_API_KEY)" }, { status: 500, headers: cors });

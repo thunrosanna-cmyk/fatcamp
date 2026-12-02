@@ -325,3 +325,8 @@ textarea:focus { outline: none; border-color: var(--pink); }
 .battle-row .bar { grid-column: 1 / -1; }
 .battle-name { font-weight: 800; }
 .battle-kcal { text-align: right; }
+.ing-rows { display: flex; flex-direction: column; gap: 6px; }
+.ing-row { display: grid; grid-template-columns: 62px 78px 1fr 32px; gap: 6px; align-items: center; }
+.ing-row input, .ing-row select { min-width: 0; padding: 10px 8px; }
+.ing-unit { border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
+.ai-btn { background: linear-gradient(135deg, var(--purple), var(--pink)); color: #fff; }

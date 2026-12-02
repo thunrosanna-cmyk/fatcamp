@@ -3,6 +3,8 @@ import { isoWeek, todayStr } from '../lib/calc';
 import { recipesForWeek, RECIPES } from '../data/recipes';
 import { actions } from '../lib/store';
 import { Modal, celebrate, NumberInput } from './ui';
+import { recipeAI, shrink } from '../lib/photos';
+import { hasBackend } from '../config';
 
 function RecipeCard({ r, open, onToggle, footer, fav, onFav }) {
   return (
@@ -20,7 +22,8 @@ function RecipeCard({ r, open, onToggle, footer, fav, onFav }) {
       </div>
       {open && (
         <div className="recipe-body">
-          {r.ing?.length > 0 && <><h4>Du behöver</h4><ul>{r.ing.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
+          {r.ing?.length > 0 && <><h4>Du behöver{r.portions ? ` (${r.portions} portioner)` : ''}</h4><ul>{r.ing.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
+          {r.dressing?.length > 0 && <><h4>Dressing</h4><ul>{r.dressing.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
           {r.steps?.length > 0 && <><h4>Gör så här</h4><ol>{r.steps.map((x, i) => <li key={i}>{x}</li>)}</ol></>}
           <div className="grid2">
             {['lunch', 'middag'].map((meal) => (
@@ -86,17 +89,89 @@ export default function Recipes({ s, now }) {
   );
 }
 
+const UNITS = ['', 'st', 'näve', 'dl', 'msk', 'tsk', 'krm', 'g', 'kg', 'ml', 'l', 'klyfta', 'burk', 'paket', 'nypa'];
+const fmtIng = (x) => [x.amount, x.unit, x.name].map((s) => String(s || '').trim()).filter(Boolean).join(' ');
+// Gamla recept har ingredienser som text: "4 st morot" → { amount, unit, name }
+function parseIng(line) {
+  const m = String(line).trim().match(/^([\d.,/½¼¾]+)?\s*([a-zåäö]+)?\s+(.*)$/i);
+  if (m && m[1] && UNITS.includes((m[2] || '').toLowerCase())) return { amount: m[1], unit: m[2].toLowerCase(), name: m[3] };
+  if (m && m[1]) return { amount: m[1], unit: '', name: `${m[2] || ''} ${m[3]}`.trim() };
+  return { amount: '', unit: '', name: String(line).trim() };
+}
+const blank = () => ({ amount: '', unit: '', name: '' });
+
+function IngRows({ rows, setRows, placeholder }) {
+  const upd = (i, k, v) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  return (
+    <div className="ing-rows">
+      {rows.map((r, i) => (
+        <div key={i} className="ing-row">
+          <input className="ing-amt" inputMode="decimal" placeholder="Antal" value={r.amount} onChange={(e) => upd(i, 'amount', e.target.value)} />
+          <select className="ing-unit" value={r.unit} onChange={(e) => upd(i, 'unit', e.target.value)} aria-label="Enhet">
+            {UNITS.map((u) => <option key={u} value={u}>{u || '–'}</option>)}
+          </select>
+          <input className="ing-name" placeholder={i === 0 ? placeholder : ''} value={r.name} onChange={(e) => upd(i, 'name', e.target.value)} />
+          <button type="button" className="icon-btn small" onClick={() => setRows(rows.length > 1 ? rows.filter((_, j) => j !== i) : [blank()])} aria-label="Ta bort">✕</button>
+        </div>
+      ))}
+      <button type="button" className="btn ghost small-btn" onClick={() => setRows([...rows, blank()])}>＋ Lägg till rad</button>
+    </div>
+  );
+}
+
 function EditRecipe({ entry, onClose }) {
   const d = entry.data || {};
   const [r, setR] = useState({
-    emoji: d.emoji || '🥗', name: d.name || '', kcal: d.kcal ?? '', protein: d.protein ?? '', min: d.min ?? '',
-    ing: (d.ing || []).join('\n'), steps: (d.steps || []).join('\n'),
+    emoji: d.emoji || '🥗', name: d.name || '', kcal: d.kcal ?? '', protein: d.protein ?? '', min: d.min ?? '', portions: d.portions ?? '2',
+    steps: (d.steps || []).join('\n'),
   });
-  const f = (k) => (v) => setR({ ...r, [k]: v });
+  const [ing, setIng] = useState(() => (d.ingRows?.length ? d.ingRows : (d.ing || []).map(parseIng)).concat(d.ing?.length || d.ingRows?.length ? [] : [blank()]));
+  const [dress, setDress] = useState(() => (d.dressRows?.length ? d.dressRows : (d.dressing || []).map(parseIng)).concat(d.dressing?.length || d.dressRows?.length ? [] : [blank()]));
+  const [ai, setAi] = useState(null); // { busy, msg, error }
+  const f = (k) => (v) => setR((x) => ({ ...x, [k]: v }));
   const valid = r.name.trim() && Number(r.kcal) > 0;
-  const lines = (t) => t.split('\n').map((x) => x.trim()).filter(Boolean);
+  const lines = (txt) => txt.split('\n').map((x) => x.trim()).filter(Boolean);
+  const clean = (rows) => rows.filter((x) => x.name.trim());
+
+  const fill = (res, all) => {
+    setR((x) => ({
+      ...x,
+      kcal: String(Math.round(res.kcal_per_portion)), protein: String(Math.round(res.protein_per_portion)),
+      ...(all ? { name: x.name || res.name, emoji: res.emoji || x.emoji, min: String(Math.round(res.minutes || 0) || x.min), portions: String(res.portions || x.portions), steps: x.steps || (res.steps || []).join('\n') } : {}),
+    }));
+    if (all) {
+      if (res.ingredients?.length) setIng(res.ingredients);
+      if (res.dressing?.length) setDress(res.dressing);
+    }
+  };
+  const calc = async () => {
+    const list = [...clean(ing).map(fmtIng), ...(clean(dress).length ? ['Dressing:', ...clean(dress).map(fmtIng)] : [])];
+    if (!list.length) { setAi({ error: 'Skriv in några ingredienser först! 🥕' }); return; }
+    setAi({ busy: true, msg: 'Räknar på receptet… 🧮✨' });
+    try {
+      const res = await recipeAI({ text: `${r.name || 'Recept'}, ${r.portions || 2} portioner\n${list.join('\n')}` });
+      fill(res, false);
+      setAi({ msg: res.comment });
+    } catch (e) { setAi({ error: e.message }); }
+  };
+  const photo = async (file) => {
+    if (!file) return;
+    setAi({ busy: true, msg: 'Läser receptet… 📖✨' });
+    try {
+      const img = await shrink(file, 1400);
+      const res = await recipeAI({ image: img.base64, mediaType: 'image/jpeg' });
+      fill(res, true);
+      setAi({ msg: `${res.comment} Kolla att allt stämmer, sen Spara!` });
+    } catch (e) { setAi({ error: e.message || 'Kunde inte läsa bilden 📸' }); }
+  };
+
   const save = async () => {
-    const data = { emoji: r.emoji || '🥗', name: r.name.trim(), kcal: Math.round(Number(r.kcal)), protein: Math.round(Number(r.protein)) || 0, min: Math.round(Number(r.min)) || 0, ing: lines(r.ing), steps: lines(r.steps) };
+    const ingRows = clean(ing), dressRows = clean(dress);
+    const data = {
+      emoji: r.emoji || '🥗', name: r.name.trim(), kcal: Math.round(Number(r.kcal)), protein: Math.round(Number(r.protein)) || 0, min: Math.round(Number(r.min)) || 0,
+      portions: Math.round(Number(r.portions)) || 0,
+      ing: ingRows.map(fmtIng), ingRows, dressing: dressRows.map(fmtIng), dressRows, steps: lines(r.steps),
+    };
     if (entry.id) await actions.remove(entry.id);
     actions.add('recipe', data);
     celebrate(entry.id ? 'Sparat! ✨' : 'Nytt recept! Masterchef-vibbar! 👩‍🍳🔥');
@@ -104,17 +179,33 @@ function EditRecipe({ entry, onClose }) {
   };
   return (
     <Modal title={entry.id ? 'Ändra recept' : 'Nytt recept'} onClose={onClose}>
+      {hasBackend && (
+        <label className="photo-btn">
+          <input type="file" accept="image/*" hidden onChange={(e) => photo(e.target.files?.[0])} />
+          📸 Fota receptet eller rätten, så fyller AI:n i
+        </label>
+      )}
       <div className="row-add">
         <input className="emoji-in" value={r.emoji} onChange={(e) => f('emoji')(e.target.value)} aria-label="Emoji" />
         <input placeholder="Namn, t.ex. Linneas dundersallad" value={r.name} onChange={(e) => f('name')(e.target.value)} />
       </div>
+      <h4>Ingredienser</h4>
+      <IngRows rows={ing} setRows={setIng} placeholder="t.ex. Morot" />
+      <h4>Dressing (valfritt)</h4>
+      <IngRows rows={dress} setRows={setDress} placeholder="t.ex. Olivolja" />
+      <div className="row3">
+        <label>Portioner<NumberInput value={r.portions} onChange={f('portions')} /></label>
+        <label>Minuter<NumberInput value={r.min} onChange={f('min')} /></label>
+        <span />
+      </div>
+      {hasBackend && <button type="button" className="btn ai-btn" disabled={ai?.busy} onClick={calc}>✨ Räkna kcal och protein åt mig</button>}
+      {ai && <p className={ai.error ? 'err' : 'muted'}>{ai.error || ai.msg}</p>}
       <div className="row3">
         <label>kcal/portion<NumberInput value={r.kcal} onChange={f('kcal')} /></label>
         <label>Protein (g)<NumberInput value={r.protein} onChange={f('protein')} /></label>
-        <label>Minuter<NumberInput value={r.min} onChange={f('min')} /></label>
+        <span />
       </div>
-      <label>Ingredienser (en per rad)<textarea rows={5} value={r.ing} onChange={(e) => f('ing')(e.target.value)} placeholder={'200 g kyckling\nSpenat\nFeta'} /></label>
-      <label>Gör så här (ett steg per rad)<textarea rows={4} value={r.steps} onChange={(e) => f('steps')(e.target.value)} placeholder={'Stek kycklingen\nBlanda allt'} /></label>
+      <label>Gör så här (ett steg per rad)<textarea rows={4} value={r.steps} onChange={(e) => f('steps')(e.target.value)} placeholder={'Strimla kålen\nBlanda allt med dressingen'} /></label>
       <button className="btn big" disabled={!valid} onClick={save}>Spara receptet 🥗</button>
       {entry.id && <button className="btn ghost" onClick={() => { actions.remove(entry.id); onClose(); }}>Ta bort receptet</button>}
     </Modal>
