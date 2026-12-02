@@ -59,6 +59,21 @@ export const HOME_PROGRAMS = [
     notes: ['Jobba 40 sek, vila 20 sek, nästa övning. Kör hela listan 2 gånger.', 'Ta i! Det är bara 15 minuter 🔥'],
   },
   {
+    id: 'hem15-ben', home: true, name: 'Ben och rumpa 15', emoji: '🦵', minutes: 15,
+    sub: '15 min · hantlar + matta · 2 varv',
+    exercises: [
+      { name: 'Uppvärmning: höga knän + bensvingar', sets: '2 min', gear: 'Ingen utrustning', tip: 'Väck benen och höfterna.', weight: '' },
+      { name: 'Goblet squat', sets: '2 varv × 15', gear: 'En hantel', tip: 'Sitt djupt, tryck upp genom hälarna.', weight: 'Testa 8–10 kg' },
+      { name: 'Rumänska marklyft', sets: '2 varv × 12', gear: 'Två hantlar', tip: 'Höften bakåt, känn sträcket bak i låren. Rak rygg!', weight: 'Testa 6–8 kg per hantel' },
+      { name: 'Bakåtutfall, växelvis', sets: '2 varv × 10 per ben', gear: 'Två hantlar', tip: 'Stort kliv bakåt, tryck upp genom främre hälen.', weight: 'Testa 4 kg per hantel' },
+      { name: 'Sumo squat med paus nere', sets: '2 varv × 12', gear: 'En hantel', tip: 'Brett ben, håll 2 sek längst ner. Det ska bränna 🔥', weight: 'Testa 8–10 kg' },
+      { name: 'Höftlyft med hantel', sets: '2 varv × 15', gear: 'Matta + hantel', tip: 'Kläm rumpan i toppen och håll 1 sek 🍑', weight: 'Testa 8–10 kg' },
+      { name: 'Höftlyft på ett ben', sets: '2 varv × 10 per ben', gear: 'Matta', tip: 'Håll höften rak, lyft genom hälen.', weight: 'Kroppsvikt' },
+      { name: 'Stretch: lår och rumpa', sets: '1 min', gear: 'Matta', tip: 'Andas lugnt. Du är grym!', weight: '' },
+    ],
+    notes: ['Kör övningarna i rad, vila 30 sek mellan och 1 min mellan varven.', 'Benen ska skaka efteråt. Då har du gjort rätt 😅'],
+  },
+  {
     id: 'hem30-styrka', home: true, name: 'Helkroppsstyrka 30', emoji: '💪', minutes: 30,
     sub: '30 min · hantlar + matta · 3 set per övning',
     exercises: [
