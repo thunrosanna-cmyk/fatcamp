@@ -466,3 +466,13 @@ button.wday:disabled { cursor: default; }
 .habits .icon-btn { background: rgba(255,255,255,.2); color: #fff; }
 .habits .btn.ghost { background: rgba(255,255,255,.22); color: #fff; }
 .habits input { background: rgba(255,255,255,.95); }
+.ex-sticky { position: sticky; top: -1px; z-index: 3; background: var(--card); padding: 8px 0 10px; margin-bottom: 4px; }
+.ex-count { font-weight: 900; color: var(--pink); font-size: 18px; }
+.ex { scroll-margin-top: 70px; }
+.ex.current { background: var(--bg2); border-radius: 18px; padding: 14px 12px; border: 2px solid var(--pink); margin: 6px 0; }
+.ex:not(.current) { opacity: .75; }
+.ex-next { width: 100%; margin-top: 12px; font-size: 18px; padding: 16px; background: linear-gradient(135deg, var(--pink), var(--orange)); color: #fff; }
+.ex:not(.current) .ex-next { background: var(--bg2); color: var(--pink); font-size: 15px; padding: 12px; }
+.ex-done-row { display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: none; font: inherit; color: var(--text); padding: 8px 0; border-top: 1px solid var(--line); text-align: left; cursor: pointer; }
+.ex-done-row .grow { text-decoration: line-through; text-decoration-color: var(--pink); font-weight: 700; opacity: .8; }
+.ex-check.sm { width: 28px; height: 28px; font-size: 14px; background: linear-gradient(135deg, var(--pink), var(--orange)); color: #fff; border-color: transparent; display: grid; place-items: center; }

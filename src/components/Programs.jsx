@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { actions, uid } from '../lib/store';
 import { BUILTIN_PROGRAMS, HOME_PROGRAMS } from '../data/programs';
 import { burnKcal, todayStr } from '../lib/calc';
@@ -91,9 +91,13 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
   const lastWeights = {};
   entries.filter((e) => e.kind === 'workout' && e.data.programId === program.id).forEach((e) => Object.assign(lastWeights, e.data.weights || {}));
 
+  const refs = useRef([]);
+  const current = program.exercises.findIndex((_, i) => !prog.done.includes(i));
   const toggle = (i) => {
     const done = prog.done.includes(i) ? prog.done.filter((x) => x !== i) : [...prog.done, i];
     setProg({ ...prog, done });
+    const next = program.exercises.findIndex((_, j) => !done.includes(j));
+    if (done.length > prog.done.length && next >= 0) setTimeout(() => refs.current[next]?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
     if (done.length > prog.done.length) {
       if (done.length === program.exercises.length) celebrate('Alla övningar klara! Logga passet! 🏆');
       else celebrate(rnd(TICK_PEPP));
@@ -120,12 +124,21 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
   return (
     <Modal title={`${program.emoji || '💪'} ${program.name}`} onClose={onClose}>
       {program.sub && <p className="muted small">{program.sub}</p>}
-      <div className="ex-progress"><div style={{ width: (prog.done.length / program.exercises.length) * 100 + '%' }} /></div>
+      <div className="ex-sticky">
+        <div className="between"><b>{prog.done.length === program.exercises.length ? 'Alla klara! 🏆' : `Övning ${Math.min(current + 1, program.exercises.length)} av ${program.exercises.length}`}</b><span className="ex-count">{prog.done.length}/{program.exercises.length} ✓</span></div>
+        <div className="ex-progress"><div style={{ width: (prog.done.length / program.exercises.length) * 100 + '%' }} /></div>
+      </div>
       {program.exercises.map((ex, i) => {
         const done = prog.done.includes(i);
+        const isCur = i === current;
+        if (done) return (
+          <button key={i} className="ex-done-row" onClick={() => toggle(i)} aria-label={'Ångra ' + ex.name}>
+            <span className="ex-check sm">✓</span><span className="grow">{ex.name}</span><span className="muted small">ångra</span>
+          </button>
+        );
         return (
-          <div key={i} className={'ex ' + (done ? 'done' : '')}>
-            <button className="ex-check" onClick={() => toggle(i)} aria-label={(done ? 'Ångra ' : 'Bocka av ') + ex.name}>{done ? '✓' : i + 1}</button>
+          <div key={i} ref={(el) => (refs.current[i] = el)} className={'ex ' + (isCur ? 'current' : '')}>
+            <button className="ex-check" onClick={() => toggle(i)} aria-label={'Bocka av ' + ex.name}>{i + 1}</button>
             <div className="grow">
               <b>{ex.name}</b>
               <div className="ex-sets">{[ex.sets, ex.gear].filter(Boolean).join(' · ')}</div>
@@ -139,6 +152,7 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
                   <input value={prog.weights[i] || ''} placeholder={program.home ? 't.ex. 6 kg' : 't.ex. 17,5 kg'} onChange={(e) => setW(i, e.target.value)} />
                 </label>
               )}
+              <button className="btn ex-next" onClick={() => toggle(i)}>✓ Klar{i < program.exercises.length - 1 ? '! Nästa →' : '! Sista! 🏆'}</button>
             </div>
           </div>
         );
