@@ -26,7 +26,7 @@ export default function Friends({ s, now }) {
 
   return (
     <div className="page">
-      <h2 className="center-text">Bästa duon på gymmet 👯‍♀️🔥</h2>
+      <h2 className="center-text">Nu fan kör vi! 🔥</h2>
       {ids.map((id) => {
         const p = s.profiles[id];
         const ent = forUser(s, id);

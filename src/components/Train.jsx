@@ -43,7 +43,7 @@ export default function Train({ entries, profile, weight, now }) {
             <span key={i} className={'gdot ' + (i < w.goalCount ? 'on' : '')}>{i < w.goalCount ? '💪' : ''}</span>
           ))}
         </div>
-        <p className="hero-pepp">{done ? pepp.workoutDone() : goal - w.goalCount === 1 ? 'Bara ett pass kvar! Du har det här! 🔥' : pepp.workoutBehind()}</p>
+        <p className="hero-pepp">{done ? pepp.workoutDone() : goal - w.goalCount === 1 ? 'Ett pass kvar. Kör! 🔥' : pepp.workoutBehind()}</p>
       </div>
 
       <Programs profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} />

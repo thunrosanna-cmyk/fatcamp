@@ -64,7 +64,7 @@ export default function Auth() {
     <div className="auth">
       <div className="logo">🔥</div>
       <h1 className="brand">Fatcamp</h1>
-      <p className="tagline">Snyggaste versionen av dig är på väg. Häng med eller flytta på dig! 💅🔥</p>
+      <p className="tagline">Inga ursäkter. Nu fan kör vi! 🔥</p>
       <form className="card" onSubmit={submit}>
         <div className="seg">
           <button type="button" className={mode === 'in' ? 'on' : ''} onClick={() => setMode('in')}>Logga in</button>

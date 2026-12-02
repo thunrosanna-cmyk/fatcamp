@@ -3,53 +3,53 @@ const pick = (arr, seed) => arr[Math.abs(seed) % arr.length];
 const daySeed = () => Math.floor(Date.now() / 86400000);
 
 const MORNING = [
-  'God morgon, superstjärna! ☀️ Idag är en ny chans att vara grym.',
-  'Ny dag, nya möjligheter! Du fixar det här. 💪',
-  'Rise and shine, queen! 👑 Kroppen tackar dig för varje litet val.',
-  'Kaffe i handen, mål i sikte. Kör! ☕✨',
+  'Ny dag. Nu fan kör vi! ☀️🔥',
+  'Upp och hoppa. Dagen är din! 💪',
+  'Kaffe. Fokus. Kör! ☕',
+  'Ingen snooze på målen. Kör! ⏰🔥',
 ];
 const NOT_LOGGED = [
-  'Hallå där! 👋 Inget loggat än idag. Det tar 30 sekunder, och du är värd det!',
-  'Psst! Maten väntar på att bli registrerad. Ingen dom, bara pepp! 🥗',
-  'Du har inte loggat något än, men det är aldrig för sent! Vi kör! 🚀',
-  'Kom igen bästa du! Logga det du ätit, även chokladbiten. Ärlighet = superkraft. 🍫💖',
+  'Inget loggat än. In med det, nu! 🥗',
+  'Logga maten. 30 sek. Kör! ⏱️',
+  'Hallå! Vad har du ätit? In med det! 🔥',
+  'Chokladbiten räknas också. Logga och kör! 🍫',
 ];
 const ON_TRACK = [
-  'Fan vad bra du är! 🔥 Helt på banan!',
-  'WOW. Vilken kontroll! Du är ju sjukt grym. 🙌',
-  'Snygg du kommer bli, och snygg du är redan! 😍',
-  'Kolla in dig! Ingen stoppar dig nu. 💅',
-  'Du är en MASKIN. Fortsätt exakt så här! 🚀',
-  'Maj 2027 vet inte vad som väntar. Du kommer krossa! 💥',
+  'Fan vad bra du är! 🔥',
+  'Helt på banan. Kör hårt! 💪',
+  'Snygg du kommer bli! 😍',
+  'Ingen stoppar dig nu. 💅',
+  'MASKIN! Fortsätt! 🚀',
+  'Maj, se upp. Hon kommer! 💥',
 ];
 const OVER = [
-  'Lite över idag? Helt okej! En dag förstör ingenting. Imorgon kör vi igen! 💪',
-  'Livet ska levas! 🎉 Det är veckan som räknas, inte en dag.',
-  'Du loggade ändå, och DET är det viktiga. Ärlighet vinner! 🏆',
-  'Över målet, men du är fortfarande en stjärna. Kanske en promenad ikväll? 🚶‍♀️✨',
+  'Lite över? Skit i det. Imorgon kör vi! 💪',
+  'En dag är ingenting. Veckan räknas. Kör! 🔥',
+  'Du loggade ändå. Det är styrka! 🏆',
+  'Över idag? Ta en promenad och kör vidare! 🚶\u200d♀️',
 ];
 const WORKOUT_BEHIND = [
-  'Veckan är inte slut än! Ett pass i taget, du hinner! 🏋️‍♀️',
-  'Kroppen längtar efter att röra på sig. Även 20 minuter räknas! 💃',
-  'Du är starkare än du tror! Dags för ett pass? 💥',
-  'Gymmet saknar dig! (Ja, på riktigt.) 😄',
+  'Veckan är inte slut. Upp och kör! 🏋️\u200d♀️',
+  'Gymmet väntar. Nu fan kör vi! 🔥',
+  'Inga ursäkter idag. Kör! 💥',
+  '20 minuter räcker. Gå nu! 💪',
 ];
 const WORKOUT_DONE = [
-  'VECKOMÅLET KLART! 🎉 Fan vad stark du är!',
-  'Alla pass klara! Gå och titta dig i spegeln, snygging. 📸💪',
-  'Mål uppnått! Du är ju helt ostoppbar. 🔥',
-  'Kaxig? Ja. Förtjänat? JA! Veckan är din. 👑',
+  'VECKOMÅLET KLART! Fan vad stark du är! 🔥',
+  'Alla pass klara. Kolla spegeln, snygging! 📸',
+  'Ostoppbar. Punkt. 👑',
+  'Veckan är din. Allt nu är bonus! 💥',
 ];
 const WEIGHT_DOWN = [
-  'NERÅT! 📉 Fan vad bra du är!',
-  'Kolla in den siffran! Snygg du kommer bli! 😍',
-  'Wow wow wow! Kroppen gör precis som du säger. 💪',
+  'NERÅT! Fan vad bra! 📉🔥',
+  'Snygg du kommer bli! 😍',
+  'Siffran rör sig. Kör vidare! 💪',
 ];
 const WEIGHT_UP = [
-  'Vikten svajar, det är helt normalt! Vatten, salt och hormoner. Trenden är det som räknas. 💖',
-  'Upp en aning? Helt okej, kroppen är inte en rak linje. Vi kör vidare! 🌊',
+  'Vågen svajar. Skit i den, trenden räknas. Kör! 💪',
+  'Vatten och salt, inget annat. Kör vidare! 🔥',
 ];
-const STREAK = (n) => `${n} dagar i rad! 🔥 Ingen kan stoppa dig nu!`;
+const STREAK = (n) => `${n} dagar i rad! Nu fan kör vi! 🔥`;
 
 export const pepp = {
   morning: (s = daySeed()) => pick(MORNING, s),
