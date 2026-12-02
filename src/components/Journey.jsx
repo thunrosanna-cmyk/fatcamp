@@ -30,14 +30,56 @@ function stats(s, id) {
   return { id, name: p.name || '?', start, end, planned, done, minutes, lost, pos: Math.min(1, done / planned) };
 }
 
-export default function Journey({ s, ids, now }) {
+function common(s, ids, now) {
   const people = ids.map((id) => stats(s, id));
   if (!people.length) return null;
   const today = todayStr(now);
   const start = people.map((p) => p.start).sort()[0];
   const end = people.map((p) => p.end).sort().reverse()[0];
-  const timePos = Math.min(1, Math.max(0, daysBetween(start, today) / Math.max(1, daysBetween(start, end))));
+  const total = Math.max(1, daysBetween(start, end));
+  const timePos = Math.min(1, Math.max(0, daysBetween(start, today) / total));
   const daysLeft = Math.max(0, daysBetween(today, end));
+  const weeks = Math.max(1, Math.ceil(total / 7));
+  const weekNow = Math.min(weeks, Math.floor(Math.max(0, daysBetween(start, today)) / 7) + 1);
+  return { people, start, end, timePos, daysLeft, weeks, weekNow };
+}
+
+// Kompakt start→mål-bana för startsidan
+export function JourneyMini({ s, ids, now, onClick }) {
+  const c = common(s, ids, now);
+  if (!c) return null;
+  const { people, timePos, daysLeft, weeks, weekNow } = c;
+  return (
+    <button className="card journey-mini" onClick={onClick}>
+      <div className="between">
+        <b>🍹 Resan till Aperolen</b>
+        <span className="muted small">v.{weekNow} av {weeks} · {daysLeft} dagar kvar</span>
+      </div>
+      <div className="jm-track">
+        <span className="jm-end jm-start">🚀</span>
+        <div className="jm-line">
+          <div className="jm-time" style={{ width: `${timePos * 100}%` }} />
+          {Array.from({ length: weeks + 1 }, (_, k) => (
+            <span key={k} className={'jm-week' + (k < weekNow ? ' past' : '')} style={{ left: `${(k / weeks) * 100}%` }} />
+          ))}
+          <span className="jm-flag" style={{ left: `${timePos * 100}%` }}>🚩</span>
+          {people.map((p, i) => (
+            <span key={p.id} className="jm-runner" style={{ left: `${p.pos * 100}%`, background: COLORS[i % COLORS.length], top: people.length > 1 ? (i === 0 ? -14 : 8) : -3 }}>
+              {p.name[0].toUpperCase()}
+            </span>
+          ))}
+        </div>
+        <span className="jm-end">🍹</span>
+      </div>
+      <div className="between small muted"><span>Start</span><span>Mål · maj 2027</span></div>
+    </button>
+  );
+}
+
+export default function Journey({ s, ids, now }) {
+  const c = common(s, ids, now);
+  if (!c) return null;
+  const { people, timePos, daysLeft, weeks, weekNow } = c;
   const totalDone = people.reduce((a, p) => a + p.done, 0);
   const totalHours = Math.round(people.reduce((a, p) => a + p.minutes, 0) / 60);
   const totalLost = Math.round(people.reduce((a, p) => a + p.lost, 0) * 10) / 10;
@@ -58,13 +100,23 @@ export default function Journey({ s, ids, now }) {
     <div className="card journey">
       <div className="between">
         <h3>🍹 Resan till Aperolen</h3>
-        <span className="muted small">{daysLeft} dagar kvar</span>
+        <span className="muted small">v.{weekNow} av {weeks} · {daysLeft} dagar kvar</span>
       </div>
       <div className="pepp nudge">{msg}</div>
       <svg viewBox={`0 0 ${W} ${H}`} className="journey-map" role="img" aria-label="Resan mot målet">
         <path d={path} className="road" />
         <path d={path} className="road-dash" />
         <path d={donePath} className="road-done" />
+        {Array.from({ length: weeks - 1 }, (_, i) => {
+          const k = i + 1;
+          const q = pt(k / weeks);
+          return (
+            <g key={'w' + k}>
+              <circle cx={q.x} cy={q.y} r={k === weekNow ? 6 : 4} className={'week-dot' + (k < weekNow ? ' past' : '') + (k === weekNow ? ' now' : '')} />
+              {k % 4 === 0 && <text x={q.x} y={q.y - 9} textAnchor="middle" className="week-label">v{k}</text>}
+            </g>
+          );
+        })}
         {STOPS.map((st) => {
           const q = pt(st.t);
           return (
@@ -108,7 +160,7 @@ export default function Journey({ s, ids, now }) {
         <div><b>{totalHours} h</b><span>svett</span></div>
         <div><b>−{totalLost}</b><span>kg ihop</span></div>
       </div>
-      <p className="muted small center-text">Varje gympass tar er ett steg närmare. Ligg före 🚩 så är ni i fas!</p>
+      <p className="muted small center-text">Varje prick är en vecka. Varje gympass tar er ett steg närmare. Ligg före 🚩 så är ni i fas!</p>
     </div>
   );
 }

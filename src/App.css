@@ -288,3 +288,16 @@ textarea:focus { outline: none; border-color: var(--pink); }
 .recipe-row .recipe-head { flex: 1; min-width: 0; }
 .fav-btn { background: none; border: none; font-size: 24px; padding: 12px 14px 12px 0; line-height: 1; }
 .fav-btn.on { animation: pop .3s ease; }
+.week-dot { fill: var(--card); stroke: var(--muted, #aaa); stroke-width: 1.5; }
+.week-dot.past { fill: var(--pink); stroke: #fff; }
+.week-dot.now { fill: var(--orange); stroke: #fff; stroke-width: 2; }
+.week-label { font-size: 9px; fill: var(--muted, #999); font-weight: 700; }
+.journey-mini { display: block; width: 100%; text-align: left; border: none; font: inherit; color: inherit; cursor: pointer; }
+.jm-track { display: flex; align-items: center; gap: 8px; margin: 18px 0 6px; }
+.jm-end { font-size: 24px; line-height: 1; }
+.jm-line { position: relative; flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.jm-time { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, var(--pink), var(--orange)); }
+.jm-week { position: absolute; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--card); }
+.jm-week.past { background: #fff; }
+.jm-flag { position: absolute; top: -20px; transform: translateX(-3px); font-size: 14px; }
+.jm-runner { position: absolute; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; border: 2px solid #fff; color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.2); }

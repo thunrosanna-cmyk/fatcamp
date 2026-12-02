@@ -8,6 +8,7 @@ const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 import { Modal, Ring, Bar, celebrate, NumberInput } from './ui';
 import { shrink, uploadPhoto, guessFromPhoto, usePhotoUrl } from '../lib/photos';
 import { hasBackend } from '../config';
+import { JourneyMini } from './Journey';
 
 export function Thumb({ path, className = 'thumb' }) {
   const url = usePhotoUrl(path);
@@ -15,7 +16,7 @@ export function Thumb({ path, className = 'thumb' }) {
   return url ? <img className={className} src={url} alt="" loading="lazy" /> : <span className={className + ' ph'}>📸</span>;
 }
 
-export default function Today({ entries, profile, now, goTo }) {
+export default function Today({ entries, profile, now, goTo, s: all }) {
   const date = todayStr(now);
   const s = dayStats(entries, profile, date);
   const msgs = headline(entries, profile, now);
@@ -26,6 +27,7 @@ export default function Today({ entries, profile, now, goTo }) {
 
   return (
     <div className="page">
+      {all && <JourneyMini s={all} ids={Object.keys(all.profiles).filter((id) => all.profiles[id]?.goalWeight)} now={now} onClick={() => goTo('friends')} />}
       <div className="pepp-stack">
         {msgs.map((m, i) => <div key={i} className={'pepp ' + m.tone}>{m.text}</div>)}
       </div>
