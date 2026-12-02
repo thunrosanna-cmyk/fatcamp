@@ -3,6 +3,7 @@ import { dayStats, weekWorkouts, streak } from '../lib/derive';
 import { todayStr } from '../lib/calc';
 import { Bar, celebrate } from './ui';
 import { Thumb } from './Today';
+import Journey from './Journey';
 
 const CHEERS = [
   { e: '💪', m: 'Du är grym!' },
@@ -20,12 +21,9 @@ export default function Friends({ s, now }) {
   const nameOf = (id) => s.profiles[id]?.name || 'Kompisen';
   const myCheers = s.cheers.filter((c) => c.to_user === s.me).slice(0, 10);
 
-  if (s.me === 'local') {
-    return <div className="page"><div className="card"><p>Här ser ni varandras framsteg när appen är kopplad till er gemensamma databas. Snart! 👯‍♀️</p></div></div>;
-  }
-
   return (
     <div className="page">
+      <Journey s={s} ids={ids} now={now} />
       <h2 className="center-text">Nu fan kör vi! 🔥</h2>
       {ids.map((id) => {
         const p = s.profiles[id];

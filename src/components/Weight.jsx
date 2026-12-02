@@ -36,6 +36,8 @@ export default function Weight({ entries, profile, now }) {
   const total = profile.startWeight - profile.goalWeight;
   const t = calorieTarget(profile, current, date);
   const [open, setOpen] = useState(false);
+  const lastMeasure = {};
+  sortByDate(entries.filter((e) => e.kind === 'measure')).forEach((e) => Object.assign(lastMeasure, e.data));
   const firstDate = profile.startDate || points[0]?.date || date;
   const weeksLeft = Math.max(0, Math.round(t.daysLeft / 7));
 
@@ -57,7 +59,9 @@ export default function Weight({ entries, profile, now }) {
         <div className={'pepp ' + (current < prev ? 'win' : 'love')}>{current < prev ? pepp.weightDown() : pepp.weightUp()}</div>
       )}
 
-      <button className="btn big" onClick={() => setOpen(true)}>＋ Ny vägning</button>
+      <button className="btn big" onClick={() => setOpen(true)}>＋ Ny vägning eller mått</button>
+
+      <Measures entries={entries} profile={profile} />
 
       <div className="card">
         <h3>Kurvan</h3>
@@ -80,23 +84,81 @@ export default function Weight({ entries, profile, now }) {
         </div>
       )}
 
-      {open && <WeighIn date={date} last={current} onClose={() => setOpen(false)} />}
+      {open && <WeighIn date={date} last={current} lastMeasure={lastMeasure} onClose={() => setOpen(false)} />}
     </div>
   );
 }
 
-function WeighIn({ date, last, onClose }) {
+const MEASURES = [
+  { k: 'waist', label: 'Midja', emoji: '⏳' },
+  { k: 'hip', label: 'Rumpa', emoji: '🍑' },
+  { k: 'thigh', label: 'Lår', emoji: '🦵' },
+];
+
+function WeighIn({ date, last, lastMeasure, onClose }) {
   const [kg, setKg] = useState(String(last || ''));
+  const [m, setM] = useState({});
+  const [showM, setShowM] = useState(false);
+  const save = (e) => {
+    e.preventDefault();
+    const v = Math.round(Number(kg) * 10) / 10;
+    const meas = {};
+    MEASURES.forEach(({ k }) => { const n = Math.round(Number(m[k]) * 10) / 10; if (n > 10) meas[k] = n; });
+    const hasM = Object.keys(meas).length > 0;
+    if (!(v > 30) && !hasM) return;
+    if (v > 30) actions.add('weight', { kg: v }, date);
+    if (hasM) actions.add('measure', meas, date);
+    const shrunk = hasM && MEASURES.some(({ k }) => meas[k] && lastMeasure[k] && meas[k] < lastMeasure[k]);
+    celebrate(shrunk ? 'Centimetrarna rasar! Fan vad bra! 📏🔥' : v > 30 && v < last ? 'NERÅT! Snygg du kommer bli! 😍' : 'Inmätt. Nu fan kör vi! 💪');
+    onClose();
+  };
   return (
-    <Modal title="Ny vägning ⚖️" onClose={onClose}>
-      <form className="row-add" onSubmit={(e) => {
-        e.preventDefault();
-        const v = Math.round(Number(kg) * 10) / 10;
-        if (v > 30) { actions.add('weight', { kg: v }, date); celebrate(v < last ? 'NERÅT! Snygg du kommer bli! 😍' : 'Modigt! Trenden räknas 💖'); onClose(); }
-      }}>
-        <NumberInput value={kg} onChange={setKg} autoFocus placeholder="kg" />
-        <button className="btn">Spara</button>
+    <Modal title="Ny mätning ⚖️📏" onClose={onClose}>
+      <form className="profile-form" onSubmit={save}>
+        <label>Vikt (kg, valfritt)<NumberInput value={kg} onChange={setKg} placeholder="kg" /></label>
+        {!showM ? (
+          <button type="button" className="btn ghost" onClick={() => setShowM(true)}>📏 Lägg till mått (midja, rumpa, lår)</button>
+        ) : (
+          <div className="row3">
+            {MEASURES.map(({ k, label, emoji }) => (
+              <label key={k}>{emoji} {label} (cm)
+                <NumberInput value={m[k] || ''} onChange={(v) => setM({ ...m, [k]: v })} placeholder={lastMeasure[k] ? String(lastMeasure[k]) : 'cm'} />
+              </label>
+            ))}
+          </div>
+        )}
+        <button className="btn big">Spara 💪</button>
       </form>
     </Modal>
+  );
+}
+
+function Measures({ entries, profile }) {
+  const list = sortByDate(entries.filter((e) => e.kind === 'measure'));
+  if (!list.length) return null;
+  const first = {}, latest = {};
+  list.forEach((e) => MEASURES.forEach(({ k }) => {
+    if (e.data[k]) { if (first[k] == null) first[k] = e.data[k]; latest[k] = e.data[k]; }
+  }));
+  const total = MEASURES.reduce((s, { k }) => s + (first[k] && latest[k] ? first[k] - latest[k] : 0), 0);
+  return (
+    <div className="card">
+      <h3>📏 Mått</h3>
+      {total > 0 && <div className="pepp win">−{Math.round(total * 10) / 10} cm totalt! Fan vad bra! 🔥</div>}
+      {MEASURES.filter(({ k }) => latest[k]).map(({ k, label, emoji }) => {
+        const diff = Math.round((first[k] - latest[k]) * 10) / 10;
+        const goal = Number(profile['goal_' + k]) || 0;
+        return (
+          <div key={k} className="measure-row">
+            <div className="between">
+              <span>{emoji} <b>{label}</b></span>
+              <span><b>{latest[k]} cm</b> {diff > 0 && <span className="tag">−{diff}</span>}{goal ? <span className="muted small"> · mål {goal}</span> : null}</span>
+            </div>
+            {goal > 0 && first[k] > goal && <Bar value={first[k] - latest[k]} max={first[k] - goal} color="var(--purple)" />}
+          </div>
+        );
+      })}
+      <p className="muted small">Sätt mål för måtten under ⚙️ → Mina mål.</p>
+    </div>
   );
 }

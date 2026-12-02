@@ -250,3 +250,27 @@ code { font-size: 12px; word-break: break-all; }
 .wg-dot.on { border: none; background: rgba(255,255,255,.95); animation: pop .4s; }
 .wg-msg { font-weight: 800; font-size: 16px; }
 .tile.wide { width: 100%; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.measure-row { padding: 8px 0; border-top: 1px solid var(--line); }
+.goal-measures summary { font-weight: 800; cursor: pointer; padding: 6px 0; }
+.goal-measures .row3 { margin-top: 8px; }
+
+/* Resan */
+.journey-map { width: 100%; height: auto; margin: 6px 0; }
+.road { fill: none; stroke: var(--track); stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; }
+.road-dash { fill: none; stroke: var(--card); stroke-width: 2; stroke-dasharray: 6 8; }
+.road-done { fill: none; stroke: url(#ringgrad); stroke: var(--pink); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.stop { fill: var(--card); stroke: var(--line); stroke-width: 2; }
+.goal-ring { fill: #fff3e0; stroke: var(--orange); stroke-width: 3; }
+.goal-pulse { animation: pulse 1.8s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes pulse { 50% { transform: scale(1.1); } }
+.map-label { fill: var(--text); font-size: 13px; font-weight: 900; }
+.map-label.small { font-size: 11px; fill: var(--muted); }
+.flagpole { stroke: var(--muted); stroke-width: 2; }
+.runner-letter { fill: #fff; font-size: 15px; font-weight: 900; }
+.runner { filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
+.journey-legend { display: flex; flex-direction: column; gap: 6px; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: middle; }
+.journey-stats { margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .goal-pulse { animation: none; } }
+.update-banner { width: 100%; border: none; background: linear-gradient(135deg, var(--teal), #22c55e); color: #fff; font-weight: 800; padding: 12px; border-radius: 16px; margin-bottom: 10px; animation: pop .4s; }

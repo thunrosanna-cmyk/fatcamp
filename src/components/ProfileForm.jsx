@@ -43,6 +43,14 @@ export default function ProfileForm({ profile, onSave, intro, saveLabel = 'Spara
           {ACTIVITY.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
         </select>
       </label>
+      <details className="goal-measures">
+        <summary>📏 Mål för mått (valfritt)</summary>
+        <div className="row3">
+          <label>Midja<NumberInput value={p.goal_waist || ''} onChange={f('goal_waist')} placeholder="cm" /></label>
+          <label>Rumpa<NumberInput value={p.goal_hip || ''} onChange={f('goal_hip')} placeholder="cm" /></label>
+          <label>Lår<NumberInput value={p.goal_thigh || ''} onChange={f('goal_thigh')} placeholder="cm" /></label>
+        </div>
+      </details>
       <label className="check">
         <input type="checkbox" checked={p.shareWeight} onChange={(e) => f('shareWeight')(e.target.checked)} />
         Visa min exakta vikt för kompisen (annars syns bara kilo kvar och framsteg)

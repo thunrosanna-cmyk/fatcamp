@@ -12,6 +12,7 @@ import Recipes from './components/Recipes';
 import Friends from './components/Friends';
 import Settings from './components/Settings';
 import { Confetti, celebrate } from './components/ui';
+import UpdateBanner from './components/UpdateBanner';
 import './App.css';
 
 const TABS = [
@@ -19,7 +20,7 @@ const TABS = [
   { id: 'train', label: 'Träning', emoji: '💪' },
   { id: 'weight', label: 'Vikt', emoji: '⚖️' },
   { id: 'recipes', label: 'Recept', emoji: '🍽️' },
-  { id: 'friends', label: 'Vi två', emoji: '👯‍♀️' },
+  { id: 'friends', label: 'Resan', emoji: '🍹' },
 ];
 
 export default function App() {
@@ -69,6 +70,7 @@ export default function App() {
       </header>
 
       {s.error && <div className="toast" onClick={actions.clearError}>{s.error}</div>}
+      <UpdateBanner />
 
       <main>
         {tab === 'today' && <Today entries={entries} profile={profile} now={now} goTo={setTab} />}
