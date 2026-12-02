@@ -6,7 +6,7 @@ import { FOODS, MEALS } from '../data/foods';
 import { FOOD_LOGGED, WATER_GLASS, WATER_DONE, pepp } from '../lib/pepp';
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 import { Modal, Ring, Bar, celebrate, NumberInput } from './ui';
-import { shrink, uploadPhoto, guessFromPhoto, usePhotoUrl } from '../lib/photos';
+import { shrink, uploadPhoto, guessFromPhoto, guessFromText, usePhotoUrl } from '../lib/photos';
 import { hasBackend } from '../config';
 import { JourneyMini } from './Journey';
 import Rings from './Rings';
@@ -99,13 +99,26 @@ function AddFood({ meal, entries, proteinLeft, onClose }) {
     .slice(0, 30);
 
   const [photo, setPhoto] = useState(null); // { preview, path, busy, guess, error }
+  const [tg, setTg] = useState(null); // textgissning { busy, guess, error }
+  const guessText = async () => {
+    const text = name.trim();
+    if (!text) return;
+    setTg({ busy: true });
+    try {
+      const guess = await guessFromText(text);
+      setTg({ guess });
+      setName(guess.name || text);
+      setKcal(String(Math.round(guess.kcal)));
+      if (guess.protein_g) setProt(String(Math.round(guess.protein_g)));
+    } catch (e) { setTg({ error: e.message }); }
+  };
   const log = (n, k, pr) => {
     const data = { meal, name: n, kcal: Math.round(Number(k)) };
     if (photo?.path) data.photo = photo.path;
     const p = Math.round(Number(pr)) || 0;
     if (p > 0) data.protein = p;
     actions.add('food', data);
-    celebrate(p > 0 && p >= proteinLeft && proteinLeft > 0 ? 'PROTEINMÅLET KLART! Musklerna jublar! 🍗🔥' : photo?.guess?.comment || rnd(FOOD_LOGGED));
+    celebrate(p > 0 && p >= proteinLeft && proteinLeft > 0 ? 'PROTEINMÅLET KLART! Musklerna jublar! 🍗🔥' : photo?.guess?.comment || tg?.guess?.comment || rnd(FOOD_LOGGED));
     onClose();
   };
   const mealLabel = MEALS.find((m) => m.id === meal)?.label;
@@ -158,12 +171,30 @@ function AddFood({ meal, entries, proteinLeft, onClose }) {
           </div>
         </div>
       )}
-      <form className="row-add" onSubmit={(e) => { e.preventDefault(); if (name && Number(kcal) >= 0 && kcal !== '') log(name, kcal, prot); }}>
-        <input placeholder="Vad åt du?" value={name} onChange={(e) => setName(e.target.value)} />
+      <form className="row-add" onSubmit={(e) => { e.preventDefault(); if (name && kcal === '' && hasBackend) guessText(); else if (name && Number(kcal) >= 0 && kcal !== '') log(name, kcal, prot); }}>
+        <input placeholder={hasBackend ? 'Skriv vad du åt, t.ex. 2 ägg och en ostmacka' : 'Vad åt du?'} value={name} onChange={(e) => setName(e.target.value)} />
         <NumberInput placeholder="kcal" value={kcal} onChange={setKcal} className="kcal-in" />
         <NumberInput placeholder="prot g" value={prot} onChange={setProt} className="kcal-in" />
-        <button className="btn" disabled={!name || kcal === ''}>Spara</button>
+        {hasBackend && kcal === ''
+          ? <button className="btn" disabled={!name.trim() || tg?.busy}>{tg?.busy ? '…' : '✨ Gissa'}</button>
+          : <button className="btn" disabled={!name || kcal === ''}>Spara</button>}
       </form>
+      {hasBackend && !tg && kcal === '' && <p className="muted small">Skriv vad du åt och tryck ✨ Gissa, så fyller AI:n i kcal och protein åt dig.</p>}
+      {tg && (
+        <div className="photo-card">
+          <div className="grow">
+            {tg.busy && <p className="muted">Räknar på din mat… 🧮✨</p>}
+            {tg.guess && (
+              <>
+                <p><b>{tg.guess.comment}</b></p>
+                <p className="muted small">{tg.guess.items.map((i) => `${i.name} ~${Math.round(i.kcal)}`).join(' · ')}</p>
+                <p className="muted small">Ändra om det inte stämmer, sen Spara.</p>
+              </>
+            )}
+            {tg.error && <p className="err">{tg.error}</p>}
+          </div>
+        </div>
+      )}
       <input className="search" placeholder="🔍 Sök snabbval…" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="muted small-title">{!q && recents.length ? 'Senast ätit' : 'Snabbval'}</div>
       <div className="quick-list">
