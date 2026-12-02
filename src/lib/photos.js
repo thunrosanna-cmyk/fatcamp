@@ -48,8 +48,9 @@ export async function guessFromPhoto(base64) {
 
 const urlCache = new Map();
 export function usePhotoUrl(path) {
-  const [url, setUrl] = useState(() => urlCache.get(path)?.url || null);
+  const [url, setUrl] = useState(() => (path?.startsWith('data:') ? path : urlCache.get(path)?.url || null));
   useEffect(() => {
+    if (path?.startsWith('data:')) { setUrl(path); return; }
     if (!path || !supabase) return;
     const hit = urlCache.get(path);
     if (hit && hit.exp > Date.now()) { setUrl(hit.url); return; }

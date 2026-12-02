@@ -1,6 +1,9 @@
 import { forUser } from '../lib/store';
 import { daysBetween, todayStr, GOAL_DATE_DEFAULT } from '../lib/calc';
 import { latestWeight } from '../lib/store';
+import { usePhotoUrl } from '../lib/photos';
+import { useState } from 'react';
+import FacePicker from './FacePicker';
 
 // Resan mot Aperolen 🍹: en slingrande väg där varje pass tar en framåt
 const W = 320, H = 620, PAD = 56;
@@ -36,7 +39,9 @@ function stats(s, id) {
   const done = workouts.filter((e) => e.data.countsAsGoal).length;
   const minutes = workouts.reduce((a, e) => a + (Number(e.data.minutes) || 0), 0);
   const lost = Math.max(0, Math.round((p.startWeight - latestWeight(ent, p)) * 10) / 10);
-  return { id, name: p.name || '?', start, end, planned, done, minutes, lost, pos: Math.min(1, done / planned) };
+  const first = (p.name || '').trim().split(/\s+/)[0].toLowerCase();
+  const face = p.avatar || Object.values(s.profiles).map((q) => q?.faces?.[id]).find(Boolean) || s.faces?.[first] || null;
+  return { id, face, name: p.name || '?', start, end, planned, done, minutes, lost, pos: Math.min(1, done / planned) };
 }
 
 function common(s, ids, now) {
@@ -101,24 +106,48 @@ function Map({ c, pt, W, H, mini, road }) {
       </g>
       {people.map((p, i) => {
         const q = pt(p.pos);
-        const sz = mini ? 0.8 : 1;
-        const dx = people.length > 1 ? (i === 0 ? -14 : 14) * sz : 0;
-        const r = 19 * sz;
-        return (
-          <g key={p.id} className="runner">
-            <circle cx={q.x + dx} cy={q.y - r * 0.6} r={r} fill={COLORS[i % COLORS.length]} stroke="#fff" strokeWidth="3" />
-            <text x={q.x + dx} y={q.y - r * 0.6 + 7 * sz} textAnchor="middle" fontSize={20 * sz}>👙</text>
-            <rect x={q.x + dx - 22 * sz} y={q.y + r * 0.45} width={44 * sz} height={15 * sz} rx={7 * sz} fill={COLORS[i % COLORS.length]} />
-            <text x={q.x + dx} y={q.y + r * 0.45 + 11 * sz} textAnchor="middle" className="runner-name" fontSize={10 * sz}>{p.name.split(' ')[0].slice(0, 8)}</text>
-          </g>
-        );
+        const k = mini ? 0.62 : 1;
+        const dx = people.length > 1 ? (i === 0 ? -15 : 15) * k : 0;
+        return <Figure key={p.id} p={p} x={q.x + dx} y={q.y + 6 * k} k={k} color={COLORS[i % COLORS.length]} uid={p.id + (mini ? 'm' : '')} />;
       })}
     </svg>
   );
 }
 
-const MW = 340, MH = 130, MPAD = 26;
-const miniPt = (t) => ({ x: MPAD + t * (MW - 2 * MPAD), y: MH / 2 + 4 + (MH / 2 - 30) * Math.sin(t * Math.PI * 4) });
+// Liten spelfigur: eget ansikte på en tecknad bikinikropp. (x, y) = fötterna
+const SKIN = '#f4c7a5';
+function Figure({ p, x, y, k, color, uid }) {
+  const url = usePhotoUrl(p.face);
+  const clip = 'fc-' + uid.replace(/[^a-z0-9]/gi, '');
+  return (
+    <g className="runner" transform={`translate(${x} ${y}) scale(${k})`}>
+      {/* ben */}
+      <path d="M-4,-17 L-5,0 M4,-17 L5,0" stroke={SKIN} strokeWidth="5" strokeLinecap="round" />
+      {/* armar */}
+      <path d="M-8,-33 Q-15,-25 -13,-17 M8,-33 Q15,-25 13,-17" stroke={SKIN} strokeWidth="4" fill="none" strokeLinecap="round" />
+      {/* kropp */}
+      <path d="M-8,-35 Q0,-38 8,-35 L7,-18 Q0,-15 -7,-18 Z" fill={SKIN} />
+      {/* bikini */}
+      <path d="M-7,-22 L7,-22 L5,-16 Q0,-13 -5,-16 Z" fill={color} />
+      <circle cx="-3.6" cy="-30" r="3.6" fill={color} />
+      <circle cx="3.6" cy="-30" r="3.6" fill={color} />
+      <path d="M-7,-30 L7,-30 M-3.6,-33 L-5,-37 M3.6,-33 L5,-37" stroke={color} strokeWidth="1.2" />
+      {/* huvud */}
+      <defs><clipPath id={clip}><circle cx="0" cy="-49" r="13" /></clipPath></defs>
+      <circle cx="0" cy="-49" r="14.5" fill="#fff" />
+      {url
+        ? <image href={url} x="-13" y="-62" width="26" height="26" clipPath={`url(#${clip})`} preserveAspectRatio="xMidYMid slice" />
+        : <><circle cx="0" cy="-49" r="13" fill={SKIN} /><text x="0" y="-44" textAnchor="middle" fontSize="14">😎</text></>}
+      <circle cx="0" cy="-49" r="13.5" fill="none" stroke={color} strokeWidth="2.5" />
+      {/* namnskylt */}
+      <rect x="-20" y="3" width="40" height="13" rx="6.5" fill={color} />
+      <text x="0" y="12.5" textAnchor="middle" className="runner-name" fontSize="9">{p.name.split(' ')[0].slice(0, 8)}</text>
+    </g>
+  );
+}
+
+const MW = 340, MH = 150, MPAD = 26;
+const miniPt = (t) => ({ x: MPAD + t * (MW - 2 * MPAD), y: MH / 2 + 14 + (MH / 2 - 40) * Math.sin(t * Math.PI * 4) });
 
 // Kompakt, krokig start→mål-bana för startsidan
 export function JourneyMini({ s, ids, now, onClick }) {
@@ -138,6 +167,7 @@ export function JourneyMini({ s, ids, now, onClick }) {
 }
 
 export default function Journey({ s, ids, now }) {
+  const [faceFor, setFaceFor] = useState(null);
   const c = common(s, ids, now);
   if (!c) return null;
   const { people, timePos, daysLeft, weeks, weekNow } = c;
@@ -164,6 +194,7 @@ export default function Journey({ s, ids, now }) {
           <div key={p.id} className="between">
             <span><span className="dot" style={{ background: COLORS[i % COLORS.length] }} /> 👙 <b>{p.name}{p.id === s.me ? ' (du)' : ''}</b></span>
             <span className="muted small">{p.done}/{p.planned} pass · {Math.round(p.pos * 100)}%</span>
+            <button className="face-btn" onClick={() => setFaceFor(p)}>📸 {p.face ? 'Byt' : 'Ansikte'}</button>
           </div>
         ))}
       </div>
@@ -172,6 +203,7 @@ export default function Journey({ s, ids, now }) {
         <div><b>{totalHours} h</b><span>svett</span></div>
         <div><b>−{totalLost}</b><span>kg ihop</span></div>
       </div>
+      {faceFor && <FacePicker target={faceFor.id} name={faceFor.id === s.me ? null : faceFor.name} onClose={() => setFaceFor(null)} />}
       <p className="muted small center-text">Varje prick är en vecka, varje stopp ett delmål. Varje gympass tar er framåt. Ligg före 🚩 så är ni i fas!</p>
     </div>
   );

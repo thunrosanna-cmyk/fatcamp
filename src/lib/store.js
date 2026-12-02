@@ -87,6 +87,10 @@ async function loadRemote(userId) {
   const profiles = {};
   profRes.data.forEach((p) => { profiles[p.id] = { name: p.name, ...p.data }; });
   set({ me: userId, profiles, entries: entries.map(fromRow), cheers, ready: true, error: null });
+  // Förinlagda ansikten till spelfigurerna (tabellen kan saknas, då struntar vi i det)
+  supabase.from('faces').select('key,img').then(({ data }) => {
+    if (data?.length) set({ faces: Object.fromEntries(data.map((f) => [f.key, f.img])) });
+  });
 
   channel?.unsubscribe();
   channel = supabase

@@ -26,7 +26,7 @@ export default function SweatyPhoto({ onChange }) {
     <div className="sweaty">
       <label className="photo-btn sweaty-btn">
         <input type="file" accept="image/*" capture="user" hidden onChange={(e) => pick(e.target.files?.[0])} />
-        💦 {st?.preview ? 'Ta en ny' : 'Svettig selfie (gärna ful!)'}
+        💦 {st?.preview ? 'Ta en ny' : 'Svettig selfie. Fulast vinner! 😂'}
       </label>
       {st && (
         <div className="photo-card">
