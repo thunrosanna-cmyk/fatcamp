@@ -3,7 +3,7 @@ import { actions } from '../lib/store';
 import { dayStats, headline, weekWorkouts } from '../lib/derive';
 import { todayStr } from '../lib/calc';
 import { FOODS, MEALS } from '../data/foods';
-import { FOOD_LOGGED, WATER_GLASS, WATER_DONE } from '../lib/pepp';
+import { FOOD_LOGGED, WATER_GLASS, WATER_DONE, pepp } from '../lib/pepp';
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 import { Modal, Ring, Bar, celebrate, NumberInput } from './ui';
 import { shrink, uploadPhoto, guessFromPhoto, usePhotoUrl } from '../lib/photos';
@@ -29,6 +29,8 @@ export default function Today({ entries, profile, now, goTo }) {
       <div className="pepp-stack">
         {msgs.map((m, i) => <div key={i} className={'pepp ' + m.tone}>{m.text}</div>)}
       </div>
+
+      <WeekGoal done={w.goalCount} goal={profile.workoutGoal || 0} onClick={() => goTo('train')} now={now} />
 
       <div className="card center">
         <Ring value={s.eaten} max={s.target + s.burned} over={over}>
@@ -66,19 +68,14 @@ export default function Today({ entries, profile, now, goTo }) {
 
       <Water entries={entries} date={date} />
 
-      <div className="grid2">
-        <button className="card tile" onClick={() => setStepsOpen(true)}>
+      <div>
+        <button className="card tile wide" onClick={() => setStepsOpen(true)}>
           <div className="tile-emoji">👟</div>
           <b>{s.steps.toLocaleString('sv-SE')}</b>
           <span className="muted">steg idag</span>
           <Bar value={s.steps} max={10000} color="var(--teal)" />
         </button>
-        <button className="card tile" onClick={() => goTo('train')}>
-          <div className="tile-emoji">🏋️‍♀️</div>
-          <b>{w.goalCount} / {profile.workoutGoal || 0}</b>
-          <span className="muted">pass denna vecka</span>
-          <Bar value={w.goalCount} max={profile.workoutGoal || 1} color="var(--orange)" />
-        </button>
+
       </div>
 
       {adding && <AddFood meal={adding} entries={entries} onClose={() => setAdding(null)} />}
@@ -223,5 +220,31 @@ function Water({ entries, date }) {
       </div>
       {n >= GLASSES && <p className="water-done">Hell yeah! Dagens liter är klar! 🎆</p>}
     </div>
+  );
+}
+
+function WeekGoal({ done, goal, onClick, now }) {
+  if (!goal) return null;
+  const left = Math.max(0, goal - done);
+  const dow = (now.getDay() + 6) % 7;
+  const daysLeft = 7 - dow;
+  const msg = left === 0 ? pepp.workoutDone()
+    : left === 1 ? 'Ett pass kvar. Kör! 🔥'
+    : done === 0 && left < daysLeft ? `${goal} pass den här veckan. Nu fan kör vi! 💪`
+    : left >= daysLeft ? `${left} pass kvar, ${daysLeft} dagar. Upp och kör! 💥`
+    : `${done} klara, ${left} kvar. Kör hårt! 🔥`;
+  return (
+    <button className={'card weekgoal ' + (left === 0 ? 'done' : '')} onClick={onClick}>
+      <div className="between">
+        <b>🏋️‍♀️ Veckans pass</b>
+        <span className="wg-count">{done}/{goal}</span>
+      </div>
+      <div className="wg-dots">
+        {Array.from({ length: Math.max(goal, done) }, (_, i) => (
+          <span key={i} className={'wg-dot ' + (i < done ? 'on' : '')}>{i < done ? '💪' : ''}</span>
+        ))}
+      </div>
+      <div className="wg-msg">{msg}</div>
+    </button>
   );
 }
