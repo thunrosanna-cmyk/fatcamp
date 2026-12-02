@@ -422,3 +422,32 @@ button.wday:disabled { cursor: default; }
 .fh-stats b { display: block; font-size: 22px; }
 .fh-stats span { font-size: 12px; font-weight: 700; }
 .fh-day.off span { background: rgba(255,255,255,.85); border: none; }
+/* Rutin: färgglada kort */
+.rt { border: none; color: #fff; }
+.rt b { color: #fff; }
+.rt span { color: rgba(255,255,255,.92); }
+.routine-grid .rt:nth-child(1) { background: linear-gradient(135deg, #ff7a18, #ff3d77); }
+.routine-grid .rt:nth-child(2) { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+.routine-grid .rt:nth-child(3) { background: linear-gradient(135deg, #06b6d4, #3b82f6); }
+.routine-grid .rt:nth-child(4) { background: linear-gradient(135deg, #f59e0b, #f97316); }
+.routine-grid .rt:nth-child(5) { background: linear-gradient(135deg, #22d3ee, #14b8a6); }
+.routine-grid .rt:nth-child(6) { background: linear-gradient(135deg, #f472b6, #a855f7); }
+.insights { background: linear-gradient(160deg, #a855f7, #ec4899 60%, #fb923c); color: #fff; border: none; }
+.insights h3, .insights .ins-list { color: #fff; }
+.insights .muted, .insights .ins-avg { color: rgba(255,255,255,.88); }
+.insights .ins-avg b { color: #fff; }
+.insights .ins-grid { stroke: rgba(255,255,255,.35); }
+.insights .ins-bar { fill: #fff; opacity: .55; }
+.insights .ins-bar.today { opacity: .3; }
+.insights .ins-bar.off { fill: #fff; opacity: .2; }
+.insights .ins-line { stroke: #fde047; }
+.insights .ins-avgline { stroke: #fff; }
+.insights .ins-lbl { fill: rgba(255,255,255,.85); }
+.insights .sw.bar { background: #fff; }
+.insights .sw.line { background: #fde047; }
+.insights .sw.avg { background: #fff; }
+.insights .ins-wd-col { color: rgba(255,255,255,.9); }
+.insights .ins-wd-bar { background: rgba(255,255,255,.2); }
+.insights .ins-wd-bar div { background: linear-gradient(0deg, #fde047, #fff); }
+.insights .ins-slot { background: rgba(255,255,255,.22); color: #fff; }
+.insights .ins-slot.top { background: #fff; color: #db2777; }
