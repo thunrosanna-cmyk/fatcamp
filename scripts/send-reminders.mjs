@@ -1,6 +1,7 @@
 // Körs varje timme av GitHub Actions. Skickar peppiga push-notiser.
 // Kräver: SUPABASE_URL, SUPABASE_SERVICE_KEY, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY
-import webpush from 'web-push';
+import * as wp from 'web-push';
+const webpush = wp.default || wp;
 import { createClient } from '@supabase/supabase-js';
 
 import { readFileSync } from 'node:fs';
