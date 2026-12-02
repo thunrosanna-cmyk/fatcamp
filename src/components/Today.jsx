@@ -9,6 +9,7 @@ import { Modal, Ring, Bar, celebrate, NumberInput } from './ui';
 import { shrink, uploadPhoto, guessFromPhoto, usePhotoUrl } from '../lib/photos';
 import { hasBackend } from '../config';
 import { JourneyMini } from './Journey';
+import Rings from './Rings';
 
 export function Thumb({ path, className = 'thumb' }) {
   const url = usePhotoUrl(path);
@@ -22,7 +23,6 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
   const msgs = headline(entries, profile, now);
   const w = weekWorkouts(entries, date);
   const [adding, setAdding] = useState(null);
-  const [stepsOpen, setStepsOpen] = useState(false);
   const over = s.remaining < 0;
 
   return (
@@ -75,18 +75,9 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
 
       <Water entries={entries} date={date} />
 
-      <div>
-        <button className="card tile wide" onClick={() => setStepsOpen(true)}>
-          <div className="tile-emoji">👟</div>
-          <b>{s.steps.toLocaleString('sv-SE')}</b>
-          <span className="muted">steg idag</span>
-          <Bar value={s.steps} max={10000} color="var(--teal)" />
-        </button>
-
-      </div>
+      <Rings entries={entries} profile={profile} date={date} />
 
       {adding && <AddFood meal={adding} entries={entries} proteinLeft={s.proteinGoal - s.protein} onClose={() => setAdding(null)} />}
-      {stepsOpen && <StepsModal current={s.steps} date={date} onClose={() => setStepsOpen(false)} />}
     </div>
   );
 }
@@ -182,23 +173,6 @@ function AddFood({ meal, entries, proteinLeft, onClose }) {
           </button>
         ))}
       </div>
-    </Modal>
-  );
-}
-
-function StepsModal({ current, date, onClose }) {
-  const [v, setV] = useState(current ? String(current) : '');
-  return (
-    <Modal title="Dagens steg 👟" onClose={onClose}>
-      <p className="muted">Fyll i från Hälsa-appen, eller ställ in automatisk synk under Inställningar ⚙️.</p>
-      <form className="row-add" onSubmit={(e) => {
-        e.preventDefault();
-        const n = Math.round(Number(v));
-        if (n >= 0) { actions.setDaily('steps', date, { steps: n }); if (n >= 10000) celebrate('10 000 steg! Benen på dig! 🔥'); onClose(); }
-      }}>
-        <NumberInput placeholder="Antal steg" value={v} onChange={setV} autoFocus />
-        <button className="btn">Spara</button>
-      </form>
     </Modal>
   );
 }

@@ -51,3 +51,31 @@ export function headline(entries, profile, now = new Date()) {
   }
   return out;
 }
+
+// Dagens "ringar". Funkar utan Apple Watch: då räknas rörelse från steg + loggade pass,
+// och träningsminuter från passen i appen.
+export function healthDay(entries, profile, date = todayStr()) {
+  const s = dayStats(entries, profile, date);
+  const h = onDate(entries, 'health', date)[0]?.data || {};
+  const workoutKcal = s.workouts.reduce((a, e) => a + (Number(e.data.kcal) || 0), 0);
+  const workoutMin = s.workouts.reduce((a, e) => a + (Number(e.data.minutes) || 0), 0);
+  const move = h.move != null ? Math.max(h.move, workoutKcal) : workoutKcal + stepsKcal(s.steps, s.weight || 70);
+  const exercise = Math.max(h.exercise || 0, workoutMin);
+  return {
+    move, exercise, steps: s.steps, stand: h.stand, sleep: h.sleep, distance: h.distance, flights: h.flights,
+    hasWatchData: h.exercise != null,
+    moveGoal: Number(profile.moveGoal) || 400, exerciseGoal: Number(profile.exerciseGoal) || 30, stepGoal: Number(profile.stepGoal) || 10000,
+  };
+}
+
+export function weekMove(entries, profile, date = todayStr()) {
+  const d = new Date(weekStart(date) + 'T12:00:00');
+  let sum = 0;
+  for (let i = 0; i < 7; i++) {
+    const ds = todayStr(d);
+    if (ds > date) break;
+    sum += healthDay(entries, profile, ds).move;
+    d.setDate(d.getDate() + 1);
+  }
+  return Math.round(sum);
+}

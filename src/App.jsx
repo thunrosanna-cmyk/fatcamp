@@ -23,11 +23,18 @@ const TABS = [
   { id: 'friends', label: 'Resan', emoji: '🍹' },
 ];
 
+const GREETINGS = [
+  'Tjaooo {n}! 😎', 'Yoooo {n}! 🔥', 'Tjena snygging! 💅', 'Läget {n}? 😏', 'Där är du ju, queen! 👑',
+  'Heeey {n}! 🍑', 'Morsning {n}! ⚡', 'Vad händer {n}? 🔥', 'Yo yo yo {n}! 🎤', 'Hallå där, bombnedslag! 💣',
+  'Tjabba {n}! 💪', 'Kolla vem som är här! {n}! 🤩', 'Nämen tjena {n}! ✨', 'Hej hej, framtida bikinibomb! 👙',
+];
+
 export default function App() {
   const s = useStore();
   const now = useNow();
   const [tab, setTab] = useState(() => new URLSearchParams(location.search).get('tab') || 'today');
   const [settings, setSettings] = useState(false);
+  const [greet] = useState(() => GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
 
   useEffect(() => { initBackend(); registerSW(); }, []);
   useEffect(() => {
@@ -61,15 +68,13 @@ export default function App() {
 
   const entries = mine(s);
   const weight = latestWeight(entries, profile);
-  const hour = now.getHours();
-  const greet = hour < 10 ? 'God morgon' : hour < 17 ? 'Hej' : 'God kväll';
 
   return (
     <div className="app">
       <header className="top">
         <div>
           <div className="muted small">{now.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-          <h1 className="hello">{greet} {profile.name}! ✨</h1>
+          <h1 className="hello">{greet.replace('{n}', (profile.name || '').split(' ')[0])}</h1>
         </div>
         <button className="icon-btn" onClick={() => setSettings(true)} aria-label="Inställningar">⚙️</button>
       </header>

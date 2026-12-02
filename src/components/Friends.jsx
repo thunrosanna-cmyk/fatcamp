@@ -1,5 +1,5 @@
 import { forUser, actions } from '../lib/store';
-import { dayStats, weekWorkouts, streak } from '../lib/derive';
+import { dayStats, weekWorkouts, streak, weekMove } from '../lib/derive';
 import { todayStr } from '../lib/calc';
 import { Bar, celebrate } from './ui';
 import { Thumb } from './Today';
@@ -25,6 +25,7 @@ export default function Friends({ s, now }) {
   return (
     <div className="page">
       <Journey s={s} ids={ids} now={now} />
+      {ids.length > 1 && <Battle s={s} ids={ids} date={date} />}
       <Chat s={s} others={others} />
       <h2 className="center-text">Nu fan kör vi! 🔥</h2>
       {ids.map((id) => {
@@ -93,6 +94,30 @@ export default function Friends({ s, now }) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+// Veckans svettbattle: mest rörelse-kcal den här veckan vinner
+function Battle({ s, ids, date }) {
+  const rows = ids.map((id) => ({ id, name: s.profiles[id]?.name || '?', kcal: weekMove(forUser(s, id), s.profiles[id], date) })).sort((a, b) => b.kcal - a.kcal);
+  const max = Math.max(1, rows[0].kcal);
+  const lead = rows[0], second = rows[1];
+  const diff = lead.kcal - second.kcal;
+  const msg = lead.kcal === 0 ? 'Ingen har rört sig än. Vem tar första blodet? 🥊'
+    : diff === 0 ? 'Dött lopp! Nu jävlar 🔥'
+    : lead.id === s.me ? `Du leder med ${diff} kcal. Släpp inte! 👑` : `${lead.name} leder med ${diff} kcal. Ta igen det! 🥊`;
+  return (
+    <div className="card battle">
+      <h3>⚔️ Veckans svettbattle</h3>
+      {rows.map((r, i) => (
+        <div key={r.id} className="battle-row">
+          <span className="battle-name">{i === 0 && r.kcal > 0 ? '👑 ' : ''}{r.name}{r.id === s.me ? ' (du)' : ''}</span>
+          <b className="battle-kcal">{r.kcal.toLocaleString('sv-SE')} kcal</b>
+          <Bar value={r.kcal} max={max} color={i === 0 ? 'var(--pink)' : 'var(--purple)'} />
+        </div>
+      ))}
+      <p className="muted small center-text">{msg}</p>
     </div>
   );
 }

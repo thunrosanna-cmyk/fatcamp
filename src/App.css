@@ -317,3 +317,11 @@ textarea:focus { outline: none; border-color: var(--pink); }
 .face-btn { margin-left: 8px; border: none; background: var(--bg2); color: var(--text); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; }
 .face-crop { position: relative; overflow: hidden; border-radius: 50%; margin: 6px auto; touch-action: none; box-shadow: 0 0 0 4px var(--pink); background: var(--bg2); cursor: grab; }
 .face-crop img { position: absolute; left: 0; top: 0; max-width: none; user-select: none; pointer-events: none; }
+.rings-card { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; border: none; font: inherit; color: inherit; cursor: pointer; }
+.rings-svg { flex: none; }
+.ring-row { display: flex; align-items: center; gap: 6px; font-size: 14px; margin-top: 4px; }
+.ring-row .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.battle-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 8px 0; }
+.battle-row .bar { grid-column: 1 / -1; }
+.battle-name { font-weight: 800; }
+.battle-kcal { text-align: right; }

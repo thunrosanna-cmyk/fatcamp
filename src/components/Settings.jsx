@@ -41,16 +41,16 @@ export default function Settings({ profile, onClose }) {
 
       {hasBackend && (
         <section className="set-sec">
-          <h3>👟 Automatiska steg från iPhone</h3>
+          <h3>⭕ Steg och ringar från iPhone</h3>
           {!showShortcut ? <button className="btn ghost" onClick={openShortcut}>Visa hur</button> : (
             <div className="shortcut">
-              <p>Gör en automation i appen <b>Genvägar</b> som skickar dagens steg varje kväll:</p>
+              <p>Gör en automation i appen <b>Genvägar</b> som skickar dagens hälsodata varje kväll. <b>Ingen Apple Watch behövs</b>: iPhonen räknar steg, aktiv energi, distans och våningar själv. Har du klocka kan du även skicka träningsminuter och sömn.</p>
               <ol>
                 <li>Genvägar → <b>Automation</b> → <b>＋</b> → <b>Tid på dagen</b>, välj 21:30, dagligen, <b>Kör omedelbart</b>.</li>
-                <li>Lägg till åtgärden <b>Hitta hälsoexempel</b>: Typ = Steg, Startdatum = idag, Gruppera efter = Dag. Sedan <b>Beräkna statistik</b> → Summa.</li>
-                <li>Lägg till <b>Hämta innehåll i URL</b> med adressen nedan, Metod = POST, Rubriker: <code>apikey</code> och <code>Content-Type: application/json</code>, Brödtext JSON: <code>token</code> = din nyckel, <code>steps</code> = Statistik-resultatet.</li>
+                <li>Lägg till åtgärden <b>Hitta hälsoexempel</b>: Typ = Steg, Startdatum = idag, Gruppera efter = Dag. Sedan <b>Beräkna statistik</b> → Summa. Gör samma sak för <b>Aktiv energi</b>, <b>Gång- och löpdistans</b> och <b>Våningar</b> (och <b>Träningsminuter</b> om du har klocka). Allt utom steg är valfritt.</li>
+                <li>Lägg till <b>Hämta innehåll i URL</b> med adressen nedan, Metod = POST, Rubriker: <code>apikey</code> och <code>Content-Type: application/json</code>, Brödtext JSON: <code>token</code> = din nyckel, <code>steps</code> = steg, och om du vill <code>move</code> = aktiv energi, <code>distance</code> = km, <code>flights</code> = våningar, <code>exercise</code> = träningsminuter, <code>sleep</code> = sömntimmar (välj Nummer som typ).</li>
               </ol>
-              <Copy label="URL" value={`${SUPABASE_URL}/rest/v1/rpc/log_steps`} />
+              <Copy label="URL" value={`${SUPABASE_URL}/rest/v1/rpc/log_health`} />
               <Copy label="apikey" value={SUPABASE_ANON_KEY} />
               <Copy label="Din hemliga nyckel (token)" value={token || 'hämtar…'} />
               <p className="muted small">Dela inte din token, den gör att man kan skriva in steg åt dig.</p>
