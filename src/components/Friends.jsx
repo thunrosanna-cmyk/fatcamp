@@ -4,6 +4,7 @@ import { todayStr } from '../lib/calc';
 import { Bar, celebrate } from './ui';
 import { Thumb } from './Today';
 import Journey from './Journey';
+import Chat, { CHAT } from './Chat';
 
 const CHEERS = [
   { e: '💪', m: 'Du är grym!' },
@@ -19,11 +20,12 @@ export default function Friends({ s, now }) {
   const ids = Object.keys(s.profiles).filter((id) => s.profiles[id]?.goalWeight);
   const others = ids.filter((id) => id !== s.me);
   const nameOf = (id) => s.profiles[id]?.name || 'Kompisen';
-  const myCheers = s.cheers.filter((c) => c.to_user === s.me).slice(0, 10);
+  const myCheers = s.cheers.filter((c) => c.to_user === s.me && c.emoji !== CHAT).slice(0, 10);
 
   return (
     <div className="page">
       <Journey s={s} ids={ids} now={now} />
+      <Chat s={s} others={others} />
       <h2 className="center-text">Nu fan kör vi! 🔥</h2>
       {ids.map((id) => {
         const p = s.profiles[id];
@@ -47,8 +49,9 @@ export default function Friends({ s, now }) {
             <Bar value={Math.max(0, lost)} max={total || 1} color="var(--pink)" />
             <div className="friend-row"><span>🍗 Protein idag</span><b>{d.protein}/{d.proteinGoal} g</b></div>
             <div className="friend-row"><span>👟 Steg idag</span><b>{d.steps.toLocaleString('sv-SE')}</b></div>
-            {d.foods.some((f) => f.data.photo) && (
+            {[...w.all, ...d.foods].some((f) => f.data.photo) && (
               <div className="photo-strip">
+                {[...w.all].reverse().filter((f) => f.data.photo).map((f) => <Thumb key={f.id} path={f.data.photo} className="strip-img sweat" />)}
                 {d.foods.filter((f) => f.data.photo).map((f) => <Thumb key={f.id} path={f.data.photo} className="strip-img" />)}
               </div>
             )}
@@ -58,6 +61,7 @@ export default function Friends({ s, now }) {
                   const mine = s.cheers.some((c) => c.entry_id === e.id && c.from_user === s.me);
                   return (
                     <div key={e.id} className="hf-item">
+                      <Thumb path={e.data.photo} />
                       <span className="grow">🏋️‍♀️ <b>{e.data.note || 'Träning'}</b> <span className="muted small">{new Date(e.date + 'T12:00:00').toLocaleDateString('sv-SE', { weekday: 'short' })} · {e.data.minutes} min</span></span>
                       <button className={'hf-btn ' + (mine ? 'on' : '')} disabled={mine} onClick={() => { actions.cheer(id, '🙌', `High five för ${e.data.note || 'passet'}!`, e.id); celebrate(`High five till ${p.name}! 🙌`); }}>
                         {mine ? '🙌 Skickat' : '🙌 High five'}

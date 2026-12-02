@@ -4,6 +4,7 @@ import { BUILTIN_PROGRAMS } from '../data/programs';
 import { burnKcal, todayStr } from '../lib/calc';
 import { WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput } from './ui';
+import SweatyPhoto from './SweatyPhoto';
 
 const TICK_PEPP = ['Snyggt! ✅', 'En till avbockad! 🔥', 'Stark! 💪', 'Kör kör kör! 🚀', 'Maskin! 💥'];
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
@@ -69,6 +70,8 @@ export default function Programs({ profile, entries, weight, goalLeft }) {
 function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
   const [prog, setProg] = useState(() => loadProgress(program.id));
   const [zoom, setZoom] = useState(null);
+  const [photo, setPhoto] = useState(null);
+  const [uploading, setUploading] = useState(false);
   useEffect(() => saveProgress(program.id, prog), [program.id, prog]);
 
   // Senast använda vikt per övning
@@ -93,6 +96,7 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
       type: 'gym', minutes, note: program.name, countsAsGoal: true, programId: program.id,
       done: prog.done.length, total: program.exercises.length, weights,
       kcal: burnKcal('gym', minutes, weight || 70),
+      ...(photo ? { photo } : {}),
     });
     saveProgress(program.id, { date: todayStr(), done: [], weights: {} });
     if (goalLeft === 1) celebrate('VECKOMÅL KLART! Fan vad bra du är! 🏆', { fireworks: true });
@@ -129,7 +133,8 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
           {program.notes.map((n) => <p key={n}>{n}</p>)}
         </div>
       )}
-      <button className="btn big" onClick={finish} disabled={!prog.done.length}>
+      <SweatyPhoto onChange={(p, busy) => { setPhoto(p); setUploading(busy); }} />
+      <button className="btn big" onClick={finish} disabled={!prog.done.length || uploading}>
         {prog.done.length === program.exercises.length ? 'Passet klart! Logga det 🏆' : `Logga passet (${prog.done.length}/${program.exercises.length}) 💪`}
       </button>
       {onEdit && <button className="btn ghost" onClick={onEdit}>Ändra programmet</button>}

@@ -81,7 +81,7 @@ async function loadRemote(userId) {
   const [profRes, entries, cheers] = await Promise.all([
     supabase.from('profiles').select('id,name,data,updated_at'),
     fetchAll('entries', (q) => q.gte('date', since).order('date')),
-    fetchAll('cheers', (q) => q.order('created_at', { ascending: false }).limit(200)),
+    fetchAll('cheers', (q) => q.order('created_at', { ascending: false }).limit(500)),
   ]);
   if (profRes.error) throw profRes.error;
   const profiles = {};

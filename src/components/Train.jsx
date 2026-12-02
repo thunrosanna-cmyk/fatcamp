@@ -1,3 +1,5 @@
+import SweatyPhoto from './SweatyPhoto';
+import { Thumb } from './Today';
 import { useState } from 'react';
 import { actions } from '../lib/store';
 import { weekWorkouts } from '../lib/derive';
@@ -73,6 +75,7 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
                 {e.data.countsAsGoal && <span className="tag">mål</span>}
                 {cheers.filter((c) => c.entry_id === e.id).map((c) => <span key={c.id} className="tag hf-tag">🙌 {nameOf(c.from_user)}</span>)}
               </span>
+              <Thumb path={e.data.photo} />
               <span className="muted">{e.data.kcal} kcal</span>
               <button className="icon-btn small" onClick={() => actions.remove(e.id)} aria-label="Ta bort">✕</button>
             </div>
@@ -86,6 +89,8 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
 }
 
 function LogWorkout({ weight, date, onClose, goalLeft }) {
+  const [photo, setPhoto] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const [type, setType] = useState('gym');
   const [minutes, setMinutes] = useState('45');
   const [note, setNote] = useState('');
@@ -108,8 +113,9 @@ function LogWorkout({ weight, date, onClose, goalLeft }) {
       <label>Anteckning (valfri)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="t.ex. Ben och rumpa 🍑" /></label>
       <label className="check"><input type="checkbox" checked={counts} onChange={(e) => setCounts(e.target.checked)} /> Räknas till veckomålet</label>
       <p className="muted">Ca {kcal} kcal förbränt{MET[type] ? '' : ''}, som du får äta extra idag 🎁</p>
-      <button className="btn big" onClick={() => {
-        actions.add('workout', { type, minutes: Number(minutes) || 0, note, countsAsGoal: counts, kcal }, day);
+      <SweatyPhoto onChange={(p, busy) => { setPhoto(p); setUploading(busy); }} />
+      <button className="btn big" disabled={uploading} onClick={() => {
+        actions.add('workout', { type, minutes: Number(minutes) || 0, note, countsAsGoal: counts, kcal, ...(photo ? { photo } : {}) }, day);
         celebrate(counts && goalLeft === 1 ? 'VECKOMÅL KLART! Fan vad bra du är! 🏆' : WORKOUT_LOGGED[Math.floor(Math.random() * WORKOUT_LOGGED.length)], counts && goalLeft === 1 ? { fireworks: true } : undefined);
         onClose();
       }}>Spara 💪</button>

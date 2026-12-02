@@ -121,7 +121,7 @@ for (const p of profiles) {
 const { data: cheers } = await db.from('cheers').select('*').is('pushed_at', null).gte('created_at', new Date(Date.now() - 2 * 86400000).toISOString());
 for (const c of cheers || []) {
   await db.from('cheers').update({ pushed_at: new Date().toISOString() }).eq('id', c.id);
-  await sendTo(c.to_user, { title: `${nameOf(c.from_user)} peppar dig! ${c.emoji}`, body: c.message, tag: 'cheer-' + c.id, url: './?tab=friends' }, subsByUser);
+  await sendTo(c.to_user, { title: c.emoji === '💬' ? `💬 ${nameOf(c.from_user)}` : `${nameOf(c.from_user)} peppar dig! ${c.emoji}`, body: c.message, tag: 'cheer-' + c.id, url: './?tab=friends' }, subsByUser);
 }
 
 // Kompisen har tränat → heja och inspirera
