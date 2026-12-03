@@ -331,7 +331,7 @@ function WeekGoal({ done, goal, onClick, now, entries, today, selected, onDay })
       </div>
       <div className="wg-dots">
         {Array.from({ length: Math.max(goal, done) }, (_, i) => (
-          <span key={i} className={'wg-dot ' + (i < done ? 'on' : '')}>{i < done ? '💪' : ''}</span>
+          <span key={i} className={'wg-dot ' + (i < done ? 'on' : '') + (i >= goal ? ' bonus' : '')}>{i < done ? (i < goal ? '⭐' : '💪') : ''}</span>
         ))}
       </div>
       <div className="wg-msg">{msg}</div>

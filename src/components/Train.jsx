@@ -50,7 +50,7 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
         <div>pass mot veckomålet</div>
         <div className="goal-dots">
           {Array.from({ length: Math.max(goal, w.goalCount) }, (_, i) => (
-            <span key={i} className={'gdot ' + (i < w.goalCount ? 'on' : '')}>{i < w.goalCount ? '💪' : ''}</span>
+            <span key={i} className={'gdot ' + (i < w.goalCount ? 'on' : '') + (i >= goal ? ' bonus' : '')}>{i < w.goalCount ? (i < goal ? '⭐' : '💪') : ''}</span>
           ))}
         </div>
         <p className="hero-pepp">{done ? pepp.workoutDone() : goal - w.goalCount === 1 ? 'Ett pass kvar. Kör! 🔥' : pepp.workoutBehind()}</p>
