@@ -97,9 +97,12 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
   const [time, setTime] = useState(() => new Date().toTimeString().slice(0, 5));
   useEffect(() => saveProgress(program.id, prog), [program.id, prog]);
 
-  // Senast använda vikt per övning
+
   const lastWeights = {};
-  entries.filter((e) => e.kind === 'workout' && e.data.programId === program.id).forEach((e) => Object.assign(lastWeights, e.data.weights || {}));
+  // Senaste vikten per övning (från alla pass, senaste vinner) fylls i automatiskt
+  entries.filter((e) => e.kind === 'workout' && e.data.weights).sort((a, b) => (a.date + (a.createdAt || '')).localeCompare(b.date + (b.createdAt || '')))
+    .forEach((e) => Object.assign(lastWeights, e.data.weights));
+  const wOf = (i) => prog.weights[i] ?? lastWeights[program.exercises[i].name] ?? '';
 
   const refs = useRef([]);
   const current = program.exercises.findIndex((_, i) => !prog.done.includes(i));
@@ -117,7 +120,7 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
 
   const finish = () => {
     const weights = {};
-    program.exercises.forEach((ex, i) => { if (prog.weights[i]) weights[ex.name] = prog.weights[i]; });
+    program.exercises.forEach((ex, i) => { if (wOf(i)) weights[ex.name] = wOf(i); });
     const minutes = program.minutes || 45;
     actions.add('workout', {
       type: program.home ? 'hemma' : 'gym', minutes, note: program.name, countsAsGoal: true, programId: program.id,
@@ -159,7 +162,7 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
               {(!program.home || (ex.weight && ex.weight !== 'Kroppsvikt')) && (
                 <label className="ex-kg">
                   <span>Min vikt idag{lastWeights[ex.name] ? ` (förra: ${lastWeights[ex.name]})` : ''}</span>
-                  <input value={prog.weights[i] || ''} placeholder={program.home ? 't.ex. 6 kg' : 't.ex. 17,5 kg'} onChange={(e) => setW(i, e.target.value)} />
+                  <input value={wOf(i)} placeholder={program.home ? 't.ex. 6 kg' : 't.ex. 17,5 kg'} onChange={(e) => setW(i, e.target.value)} />
                 </label>
               )}
               <button className="btn ex-next" onClick={() => toggle(i)}>✓ Klar{i < program.exercises.length - 1 ? '! Nästa →' : '! Sista! 🏆'}</button>
