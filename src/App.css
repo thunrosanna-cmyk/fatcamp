@@ -552,3 +552,6 @@ button.wday:disabled { cursor: default; }
 .chip { border: 2px solid var(--pink); background: none; color: var(--pink); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 800; font-size: 13px; }
 .chip.on { background: var(--pink); color: #fff; }
 .wg-dot.bonus, .gdot.bonus { transform: scale(.85); background: #ffe7a3 !important; }
+.food-edit { background: none; border: none; font: inherit; color: inherit; text-align: left; padding: 0; cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+.seg.seg4 { grid-template-columns: repeat(4, 1fr); }
+.seg.seg4 button { padding: 10px 2px; font-size: 13px; }

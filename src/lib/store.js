@@ -259,6 +259,16 @@ export const actions = {
     if (supabase && old.length) await supabase.from('entries').delete().in('id', old.map((e) => e.id));
     return actions.add(kind, data, date);
   },
+  async update(id, patch) {
+    const old = state.entries.find((e) => e.id === id);
+    if (!old) return;
+    const e = { ...old, data: { ...old.data, ...patch } };
+    upsertEntry(e);
+    if (supabase) {
+      const { error } = await supabase.from('entries').update({ data: e.data }).eq('id', id);
+      if (error) fail(error, old.kind);
+    }
+  },
   async remove(id) {
     set({ entries: state.entries.filter((e) => e.id !== id) });
     if (supabase) {

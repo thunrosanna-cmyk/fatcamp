@@ -27,6 +27,7 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
   const msgs = useMemo(() => headline(entries, profile, now), [entries.length, today, now.getHours()]); // eslint-disable-line react-hooks/exhaustive-deps
   const w = weekWorkouts(entries, date);
   const [adding, setAdding] = useState(null);
+  const [editFood, setEditFood] = useState(null);
   const over = s.remaining < 0;
 
   return (
@@ -79,8 +80,10 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
             {items.map((f) => (
               <div className="item" key={f.id}>
                 <Thumb path={f.data.photo} />
-                <span className="grow">{f.data.name}</span>
-                <span className="muted">{f.data.kcal} kcal{f.data.protein ? ` · ${f.data.protein} g P` : ''}</span>
+                <button className="grow food-edit" onClick={() => setEditFood(f)} aria-label="Ändra">
+                  <span>{f.data.name}</span>
+                  <span className="muted"> {f.data.kcal} kcal{f.data.protein ? ` · ${f.data.protein} g P` : ''} ✏️</span>
+                </button>
                 <button className="icon-btn small" onClick={() => actions.remove(f.id)} aria-label="Ta bort">✕</button>
               </div>
             ))}
@@ -92,6 +95,7 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
 
       <Rings entries={entries} profile={profile} date={date} />
 
+      {editFood && <EditFood entry={editFood} onClose={() => setEditFood(null)} />}
       {adding && <AddFood meal={adding} date={date} entries={entries} proteinLeft={s.proteinGoal - s.protein} onClose={() => setAdding(null)} />}
     </div>
   );
@@ -351,4 +355,43 @@ function PeppRotator({ msgs }) {
   if (!msgs.length) return null;
   const m = msgs[i % msgs.length];
   return <div key={i % msgs.length} className={'pepp rot ' + m.tone} onClick={() => setI(i + 1)}>{m.text}</div>;
+}
+
+// Ändra en loggad matrad i efterhand (namn, kcal, protein, måltid)
+function EditFood({ entry, onClose }) {
+  const d = entry.data;
+  const [name, setName] = useState(d.name || '');
+  const [kcal, setKcal] = useState(String(d.kcal ?? ''));
+  const [protein, setProtein] = useState(String(d.protein ?? ''));
+  const [meal, setMeal] = useState(d.meal);
+  const [mult, setMult] = useState(1);
+  const base = { kcal: Number(String(kcal).replace(',', '.')) || 0, protein: Number(String(protein).replace(',', '.')) || 0 };
+  const save = () => {
+    actions.update(entry.id, { name: name.trim() || d.name, kcal: Math.round(base.kcal * mult), protein: Math.round(base.protein * mult), meal });
+    celebrate('Fixat! ✏️');
+    onClose();
+  };
+  return (
+    <Modal title="Ändra ✏️" onClose={onClose}>
+      <div className="profile-form">
+        <label>Namn i dagboken<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <div className="row2">
+          <label>kcal<NumberInput value={kcal} onChange={setKcal} /></label>
+          <label>Protein (g)<NumberInput value={protein} onChange={setProtein} /></label>
+        </div>
+        <div>
+          <div className="muted small">Åt du mer eller mindre?</div>
+          <div className="seg seg4">
+            {[0.5, 1, 1.5, 2].map((m) => <button type="button" key={m} className={mult === m ? 'on' : ''} onClick={() => setMult(m)}>{m === 1 ? 'Som det är' : `× ${String(m).replace('.', ',')}`}</button>)}
+          </div>
+          {mult !== 1 && <div className="small">Blir {Math.round(base.kcal * mult)} kcal · {Math.round(base.protein * mult)} g protein</div>}
+        </div>
+        <div className="seg seg4">
+          {MEALS.map((m) => <button type="button" key={m.id} className={meal === m.id ? 'on' : ''} onClick={() => setMeal(m.id)}>{m.emoji}</button>)}
+        </div>
+        <button className="btn big" onClick={save}>Spara 💪</button>
+        <button className="btn ghost" onClick={() => { actions.remove(entry.id); onClose(); }}>Ta bort</button>
+      </div>
+    </Modal>
+  );
 }
