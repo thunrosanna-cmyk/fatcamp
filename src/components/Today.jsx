@@ -300,7 +300,7 @@ function WeekGoal({ done, goal, onClick, now, entries, today, selected, onDay })
           const cls = on ? 'on' : off ? 'off' : d.ds > today ? 'future' : d.ds === today ? 'today' : 'miss';
           return (
             <button key={d.ds} className={'fs-day ' + cls + (d.ds === selected ? ' sel' : '')} disabled={d.ds > today} onClick={(e) => { e.stopPropagation(); onDay(d.ds); }} aria-label={'Mat ' + d.ds}>
-              <span className="fs-star">{on ? '⭐' : off ? off.e : d.ds < today ? '·' : ''}{gymDays.has(d.ds) && <span className="fs-badge">💪</span>}</span>
+              <span className="fs-star">{on ? '⭐' : off ? off.e : d.ds < today ? '✕' : ''}{gymDays.has(d.ds) && <span className="fs-badge">💪</span>}</span>
               <span className="fs-l">{d.l}</span>
             </button>
           );
