@@ -72,7 +72,7 @@ export default function Programs({ profile, entries, weight, goalLeft, gifts = [
         </div>
       )}
       <div className="between home-head">
-        <h3>🏠 Hemmaträning</h3>
+        <h3><img src={`${import.meta.env.BASE_URL}img/hemma.png`} alt="" className="h3-icon" /> Hemmaträning</h3>
         <span className="muted small">Hantlar + matta</span>
       </div>
       <ProgList list={HOME_PROGRAMS} />

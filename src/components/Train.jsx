@@ -10,7 +10,7 @@ import Programs from './Programs';
 
 const TYPES = [
   { id: 'gym', label: 'Gympass', emoji: '🏋️‍♀️' },
-  { id: 'hemma', label: 'Hemmapass', emoji: '🏠' },
+  { id: 'hemma', label: 'Hemmapass', emoji: '🏠', img: 'img/hemma.png' },
   { id: 'promenad', label: 'Promenad', emoji: '🚶‍♀️' },
   { id: 'löpning', label: 'Löpning', emoji: '🏃‍♀️' },
   { id: 'cykel', label: 'Cykel', emoji: '🚴‍♀️' },
@@ -60,7 +60,7 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
           {days.map((d) => (
             <button key={d.ds} className={'wday ' + (d.ds === date ? 'today ' : '') + (d.future ? 'future' : '')} disabled={d.future} onClick={() => setOpen(d.ds)} aria-label={'Logga pass ' + d.label}>
               <span className="muted">{d.label}</span>
-              <div className="wday-icons">{d.items.map((e) => <span key={e.id}>{typeInfo(e.data.type).emoji}</span>)}{!d.future && !d.items.length && <span className="wday-plus">＋</span>}</div>
+              <div className="wday-icons">{d.items.map((e) => <TypeIcon key={e.id} t={typeInfo(e.data.type)} />)}{!d.future && !d.items.length && <span className="wday-plus">＋</span>}</div>
             </button>
           ))}
         </div>
@@ -71,7 +71,7 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
           <h3>Loggat denna vecka</h3>
           {[...w.all].reverse().map((e) => (
             <div className="item" key={e.id}>
-              <span>{typeInfo(e.data.type).emoji}</span>
+              <TypeIcon t={typeInfo(e.data.type)} />
               <span className="grow">
                 {e.data.note || typeInfo(e.data.type).label} · {e.data.minutes} min
                 {e.data.countsAsGoal && <span className="tag">mål</span>}
@@ -105,7 +105,7 @@ function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
       <div className="type-grid">
         {TYPES.map((t) => (
           <button key={t.id} className={'type ' + (type === t.id ? 'on' : '')} onClick={() => { setType(t.id); setCounts(t.id === 'gym' || t.id === 'hemma'); }}>
-            <span>{t.emoji}</span>{t.label}
+            <TypeIcon t={t} />{t.label}
           </button>
         ))}
       </div>
@@ -125,4 +125,8 @@ function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
       }}>Spara 💪</button>
     </Modal>
   );
+}
+
+function TypeIcon({ t }) {
+  return t.img ? <img src={import.meta.env.BASE_URL + t.img} alt="" className="type-img" /> : <span>{t.emoji}</span>;
 }

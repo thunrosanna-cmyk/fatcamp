@@ -510,3 +510,5 @@ button.wday:disabled { cursor: default; }
 .period-day.future { opacity: .75; border: 1px dashed #ff8fa8; }
 .trip-h { margin: 8px 0 0; }
 .fam-trip { font-weight: 700; color: var(--purple); }
+.h3-icon { width: 28px; height: 28px; vertical-align: -6px; margin-right: 2px; }
+.type-img { width: 1.3em; height: 1.3em; vertical-align: -0.25em; }
