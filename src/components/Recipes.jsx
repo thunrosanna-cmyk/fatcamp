@@ -139,7 +139,7 @@ function EditRecipe({ entry, onClose }) {
     if (path) setPic({ path, preview: img.preview });
     else { setPic(null); setAi({ error: 'Bilden kunde inte laddas upp, testa igen 📸' }); }
   };
-  const pickPic = async (file) => { if (file) addPic(await shrink(file, 1200)); };
+  const pickPic = async (file) => { if (!file) return; const img = await shrink(file, 1400); setLastShot(img); addPic(img); };
   const f = (k) => (v) => setR((x) => ({ ...x, [k]: v }));
   const valid = r.name.trim() && Number(r.kcal) > 0;
   const lines = (txt) => txt.split('\n').map((x) => x.trim()).filter(Boolean);
@@ -166,16 +166,21 @@ function EditRecipe({ entry, onClose }) {
       setAi({ msg: res.comment });
     } catch (e) { setAi({ error: e.message }); }
   };
-  const photo = async (file) => {
-    if (!file) return;
-    setAi({ busy: true, msg: 'Läser receptet… 📖✨' });
+  const readImg = async (img) => {
+    setAi({ busy: true, msg: 'Läser receptet och räknar kcal… 📖✨' });
     try {
-      const img = await shrink(file, 1400);
-      setLastShot(img);
       const res = await recipeAI({ image: img.base64, mediaType: 'image/jpeg' });
       fill(res, true);
       setAi({ msg: `${res.comment} Kolla att allt stämmer, sen Spara!` });
     } catch (e) { setAi({ error: e.message || 'Kunde inte läsa bilden 📸' }); }
+  };
+  // En knapp: bilden blir receptbild OCH AI:n läser av den och fyller i allt
+  const photo = async (file) => {
+    if (!file) return;
+    const img = await shrink(file, 1400);
+    setLastShot(img);
+    addPic(img);
+    readImg(img);
   };
 
   const save = async () => {
@@ -196,7 +201,8 @@ function EditRecipe({ entry, onClose }) {
       {hasBackend && (
         <label className="photo-btn">
           <input type="file" accept="image/*" hidden onChange={(e) => photo(e.target.files?.[0])} />
-          📸 Fota receptet eller rätten, så fyller AI:n i
+          📸 Lägg in recept från bild
+          <span className="small">Skärmdump, kokbok eller foto på rätten. AI:n fyller i namn, ingredienser, steg och kcal.</span>
         </label>
       )}
       {hasBackend && (
@@ -209,11 +215,11 @@ function EditRecipe({ entry, onClose }) {
                 <button type="button" className="btn ghost" onClick={() => setPic(null)}>Ta bort bild</button>
               </div>
               {pic.busy && <p className="muted small">Laddar upp… 📤</p>}
+              {lastShot && !ai?.busy && <button type="button" className="btn ai-btn" onClick={() => readImg(lastShot)}>✨ Läs av bilden och fyll i receptet</button>}
             </>
           ) : (
             <>
-              <label className="btn ghost">🖼️ Lägg till bild på rätten<input type="file" accept="image/*" hidden onChange={(e) => pickPic(e.target.files?.[0])} /></label>
-              {lastShot && <button type="button" className="btn ghost" onClick={() => addPic(lastShot)}>📸 Använd fotot du tog som receptbild</button>}
+              <label className="btn ghost">🖼️ Bara bild (utan AI)<input type="file" accept="image/*" hidden onChange={(e) => pickPic(e.target.files?.[0])} /></label>
             </>
           )}
         </div>

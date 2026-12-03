@@ -523,3 +523,5 @@ button.wday:disabled { cursor: default; }
 .recipe-img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 14px; display: block; margin-bottom: 8px; }
 .recipe-pic { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .recipe-pic label.btn { text-align: center; cursor: pointer; }
+.photo-btn:has(.small) { flex-direction: column; align-items: center; text-align: center; gap: 4px; display: flex; font-size: 18px; margin-bottom: 10px; }
+.photo-btn .small { font-weight: 600; opacity: .9; font-size: 12px; }
