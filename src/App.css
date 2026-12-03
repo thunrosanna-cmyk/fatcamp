@@ -525,3 +525,8 @@ button.wday:disabled { cursor: default; }
 .recipe-pic label.btn { text-align: center; cursor: pointer; }
 .photo-btn:has(.small) { flex-direction: column; align-items: center; text-align: center; gap: 4px; display: flex; font-size: 18px; margin-bottom: 10px; }
 .photo-btn .small { font-weight: 600; opacity: .9; font-size: 12px; }
+.crop-wrap { position: relative; touch-action: none; user-select: none; margin: 8px 0 12px; }
+.crop-wrap img { width: 100%; display: block; border-radius: 10px; }
+.crop-box { position: absolute; border: 3px solid #fff; box-shadow: 0 0 0 9999px rgba(0,0,0,.55); border-radius: 6px; cursor: move; touch-action: none; }
+.crop-handle { position: absolute; right: -6px; bottom: -6px; width: 28px; height: 28px; border-radius: 50%; background: var(--pink); border: 3px solid #fff; touch-action: none; }
+.crop-wrap { overflow: hidden; border-radius: 10px; }

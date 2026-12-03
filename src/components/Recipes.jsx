@@ -3,9 +3,11 @@ import { isoWeek, todayStr } from '../lib/calc';
 import { recipesForWeek, RECIPES } from '../data/recipes';
 import { actions } from '../lib/store';
 import { Modal, celebrate, NumberInput } from './ui';
-import { recipeAI, shrink, uploadPhoto } from '../lib/photos';
+import { recipeAI, shrink, uploadPhoto, usePhotoUrl } from '../lib/photos';
 import { hasBackend } from '../config';
 import { AutoText, Thumb } from './Today';
+import { findPhoto, cropTo } from '../lib/crop';
+import Cropper from './Cropper';
 
 function RecipeCard({ r, open, onToggle, footer, fav, onFav, onEdit }) {
   return (
@@ -179,8 +181,19 @@ function EditRecipe({ entry, onClose }) {
     if (!file) return;
     const img = await shrink(file, 1400);
     setLastShot(img);
-    addPic(img);
     readImg(img);
+    // Skärmdump med text? Klipp ut bara matfotot automatiskt
+    const box = await findPhoto(img.preview).catch(() => null);
+    addPic(box ? await cropTo(img.preview, box) : img);
+    if (box) setCropBox(box);
+  };
+  const [cropping, setCropping] = useState(false);
+  const [cropBox, setCropBox] = useState(null);
+  const picUrl = usePhotoUrl(pic?.path && !lastShot ? pic.path : null);
+  const cropSrc = lastShot?.preview || picUrl;
+  const doCrop = async (box) => {
+    setCropping(false); setCropBox(box);
+    try { addPic(await cropTo(cropSrc, box)); } catch { setAi({ error: 'Kunde inte beskära bilden 😕' }); }
   };
 
   const save = async () => {
@@ -210,6 +223,7 @@ function EditRecipe({ entry, onClose }) {
           {pic ? (
             <>
               {pic.preview ? <img src={pic.preview} alt="" className="recipe-img" /> : <Thumb path={pic.path} className="recipe-img" />}
+              {cropSrc && <button type="button" className="btn ghost" onClick={() => setCropping(true)}>✂️ Beskär bilden</button>}
               <div className="grid2">
                 <label className="btn ghost">Byt bild<input type="file" accept="image/*" hidden onChange={(e) => pickPic(e.target.files?.[0])} /></label>
                 <button type="button" className="btn ghost" onClick={() => setPic(null)}>Ta bort bild</button>
@@ -224,6 +238,7 @@ function EditRecipe({ entry, onClose }) {
           )}
         </div>
       )}
+      {cropping && cropSrc && <Cropper src={cropSrc} initial={cropBox} onDone={doCrop} onClose={() => setCropping(false)} />}
       <div className="row-add">
         <input className="emoji-in" value={r.emoji} onChange={(e) => f('emoji')(e.target.value)} aria-label="Emoji" />
         <input placeholder="Namn, t.ex. Linneas dundersallad" value={r.name} onChange={(e) => f('name')(e.target.value)} />
