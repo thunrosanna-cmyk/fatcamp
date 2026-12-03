@@ -5,7 +5,7 @@ import { todayStr, weekStart } from '../lib/calc';
 import { FOODS, MEALS } from '../data/foods';
 import { FOOD_LOGGED, WATER_GLASS, WATER_DONE, pepp } from '../lib/pepp';
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
-import { Modal, Ring, Bar, celebrate, NumberInput } from './ui';
+import { Modal, Ring, Bar, celebrate, NumberInput, GoalDots } from './ui';
 import { shrink, uploadPhoto, guessFromPhoto, guessFromText, usePhotoUrl } from '../lib/photos';
 import { hasBackend } from '../config';
 import { JourneyMini } from './Journey';
@@ -333,11 +333,7 @@ function WeekGoal({ done, goal, onClick, now, entries, today, selected, onDay })
         <b>🏋️‍♀️ Veckans pass</b>
         <span className="wg-count">{done}/{goal}</span>
       </div>
-      <div className="wg-dots">
-        {Array.from({ length: Math.max(goal, done) }, (_, i) => (
-          <span key={i} className={'wg-dot ' + (i < done ? 'on' : '') + (i >= goal ? ' bonus' : '')}>{i < done ? (i < goal ? '⭐' : '💪') : ''}</span>
-        ))}
-      </div>
+      <GoalDots done={done} goal={goal} dotClass="wg-dot" />
       <div className="wg-msg">{msg}</div>
       {stars}
     </div>

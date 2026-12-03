@@ -123,3 +123,22 @@ export function NumberInput({ value, onChange, ...rest }) {
     />
   );
 }
+
+// Veckans pass: målpassen inramade som en grupp, extrapassen utanför som TOPP
+export function GoalDots({ done, goal, dotClass }) {
+  const extra = Math.max(0, done - goal);
+  return (
+    <div className="gd-wrap">
+      <div className={'gd-goal' + (done >= goal ? ' full' : '')}>
+        <span className="gd-label">{done >= goal ? 'MÅL KLART ✓' : 'MÅL'}</span>
+        {Array.from({ length: goal }, (_, i) => <span key={i} className={dotClass + (i < done ? ' on' : '')}>{i < done ? '💪' : ''}</span>)}
+      </div>
+      {extra > 0 && (
+        <div className="gd-bonus">
+          <span className="gd-label">TOPP 🔥</span>
+          {Array.from({ length: extra }, (_, i) => <span key={i} className={dotClass + ' on bonus'}>🔥</span>)}
+        </div>
+      )}
+    </div>
+  );
+}

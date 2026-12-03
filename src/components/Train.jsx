@@ -5,7 +5,7 @@ import { actions } from '../lib/store';
 import { weekWorkouts } from '../lib/derive';
 import { burnKcal, todayStr, weekStart, MET } from '../lib/calc';
 import { pepp, WORKOUT_LOGGED } from '../lib/pepp';
-import { Modal, celebrate, NumberInput } from './ui';
+import { Modal, celebrate, NumberInput, GoalDots } from './ui';
 import Programs from './Programs';
 import TrainTogether from './TrainTogether';
 
@@ -48,11 +48,7 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
       <div className={'card hero ' + (done ? 'done' : '')}>
         <div className="hero-num">{w.goalCount}<span>/{goal}</span></div>
         <div>pass mot veckomålet</div>
-        <div className="goal-dots">
-          {Array.from({ length: Math.max(goal, w.goalCount) }, (_, i) => (
-            <span key={i} className={'gdot ' + (i < w.goalCount ? 'on' : '') + (i >= goal ? ' bonus' : '')}>{i < w.goalCount ? (i < goal ? '⭐' : '💪') : ''}</span>
-          ))}
-        </div>
+        {goal > 0 && <GoalDots done={w.goalCount} goal={goal} dotClass="gdot" />}
         <p className="hero-pepp">{done ? pepp.workoutDone() : goal - w.goalCount === 1 ? 'Ett pass kvar. Kör! 🔥' : pepp.workoutBehind()}</p>
       </div>
 

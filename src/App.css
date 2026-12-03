@@ -551,7 +551,24 @@ button.wday:disabled { cursor: default; }
 .tw-share .fam-btns { margin-top: 8px; }
 .chip { border: 2px solid var(--pink); background: none; color: var(--pink); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 800; font-size: 13px; }
 .chip.on { background: var(--pink); color: #fff; }
-.wg-dot.bonus, .gdot.bonus { transform: scale(.85); background: #ffe7a3 !important; }
 .food-edit { background: none; border: none; font: inherit; color: inherit; text-align: left; padding: 0; cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
 .seg.seg4 { grid-template-columns: repeat(4, 1fr); }
 .seg.seg4 button { padding: 10px 2px; font-size: 13px; }
+/* Mål-ram + TOPP */
+.gd-wrap { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; margin-top: 14px; }
+.card.hero .gd-wrap { justify-content: center; }
+.gd-goal, .gd-bonus { position: relative; display: flex; gap: 6px; padding: 14px 10px 8px; border-radius: 30px; }
+.gd-goal { border: 3px solid currentColor; }
+.gd-goal.full { background: rgba(255,255,255,.18); }
+.gd-bonus { border: 3px solid #ffc83d; background: linear-gradient(135deg, rgba(255,200,61,.35), rgba(255,140,0,.25)); }
+.gd-label { position: absolute; top: -10px; left: 14px; font-size: 11px; font-weight: 900; letter-spacing: .5px; padding: 1px 8px; border-radius: 999px; background: currentColor; }
+.gd-goal .gd-label { color: inherit; }
+.gd-label { background: var(--card); color: inherit; }
+.weekgoal .gd-label { background: #1fb98f; color: #fff; }
+.gd-bonus .gd-label { background: #ffc83d !important; color: #5a3500 !important; }
+.wg-dot.bonus, .gdot.bonus { background: linear-gradient(135deg, #ffe066, #ff9f1c) !important; box-shadow: 0 0 12px rgba(255,190,40,.8); border: none; }
+.gd-label { white-space: nowrap; }
+.gd-bonus { min-width: 84px; justify-content: center; }
+.gd-bonus .gd-label { left: 50%; transform: translateX(-50%); }
+.card.hero .gd-goal { border-color: var(--pink); }
+.card.hero .gd-goal .gd-label { background: var(--pink); color: #fff; }
