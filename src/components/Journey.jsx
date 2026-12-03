@@ -26,6 +26,7 @@ function monthStops(start, end) {
   }
   return out;
 }
+export const APEROL = { emoji: '🍹', title: 'Resan till Aperolen', label: 'Aperol · maj 2027', reward: 'Aperolen' };
 const COLORS = ['var(--pink)', 'var(--purple)', 'var(--teal)', 'var(--orange)'];
 
 function stats(s, id) {
@@ -38,7 +39,7 @@ function stats(s, id) {
   const workouts = ent.filter((e) => e.kind === 'workout');
   const done = workouts.filter((e) => e.data.countsAsGoal).length;
   const minutes = workouts.reduce((a, e) => a + (Number(e.data.minutes) || 0), 0);
-  const lost = Math.max(0, Math.round((p.startWeight - latestWeight(ent, p)) * 10) / 10);
+  const lost = p.startWeight ? Math.max(0, Math.round((p.startWeight - latestWeight(ent, p)) * 10) / 10) : 0;
   const first = (p.name || '').trim().split(/\s+/)[0].toLowerCase();
   const face = p.avatar || Object.values(s.profiles).map((q) => q?.faces?.[id]).find(Boolean) || s.faces?.[first] || null;
   return { id, face, name: p.name || '?', start, end, planned, done, minutes, lost, pos: Math.min(1, done / planned) };
@@ -60,7 +61,7 @@ function common(s, ids, now) {
 
 
 // Gemensam karta: används både på startsidan (vågrät) och i Resan (lodrät)
-function Map({ c, pt, W, H, mini, road }) {
+function Map({ c, pt, W, H, mini, road, goal: g = APEROL }) {
   const { people, timePos, weeks, weekNow, months, today } = c;
   const avgPos = people.reduce((a, p) => a + p.pos, 0) / people.length;
   const line = (to) => Array.from({ length: Math.max(2, Math.round(to * 160) + 1) }, (_, i) => pt(i / 160)).map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
@@ -97,9 +98,9 @@ function Map({ c, pt, W, H, mini, road }) {
       })}
       <g className="goal-pulse">
         <circle cx={goal.x} cy={goal.y} r={26 * sz} className="goal-ring" />
-        <text x={goal.x} y={goal.y + 11 * sz} textAnchor="middle" fontSize={32 * sz}>🍹</text>
+        <text x={goal.x} y={goal.y + 11 * sz} textAnchor="middle" fontSize={32 * sz}>{g.emoji}</text>
       </g>
-      {!mini && <text x={goal.x} y={goal.y - 32} textAnchor="middle" className="map-label">Aperol · maj 2027</text>}
+      {!mini && <text x={goal.x} y={goal.y - 32} textAnchor="middle" className="map-label">{g.label}</text>}
       <g>
         <text x={flag.x} y={flag.y - (mini ? 10 : 16)} fontSize={16 * sz}>🚩</text>
         {!mini && <text x={flag.x + 18} y={flag.y - 26} className="map-label small">idag</text>}
@@ -166,7 +167,14 @@ export function JourneyMini({ s, ids, now, onClick }) {
   );
 }
 
-export default function Journey({ s, ids, now }) {
+export function tripOf(p) {
+  if (!p?.tripName) return APEROL;
+  const e = p.tripEmoji || '🎯';
+  const when = p.goalDate ? new Date(p.goalDate + 'T12:00:00').toLocaleDateString('sv-SE', { month: 'short', year: 'numeric' }) : '';
+  return { emoji: e, title: `${p.tripName} ${e}`.trim(), label: `${p.tripName} · ${when}`, reward: p.tripName, solo: true };
+}
+
+export default function Journey({ s, ids, now, goal = APEROL }) {
   const [faceFor, setFaceFor] = useState(null);
   const c = common(s, ids, now);
   if (!c) return null;
@@ -176,19 +184,24 @@ export default function Journey({ s, ids, now }) {
   const totalLost = Math.round(people.reduce((a, p) => a + p.lost, 0) * 10) / 10;
   const avgPos = people.reduce((a, p) => a + p.pos, 0) / people.length;
   const ahead = avgPos >= timePos;
-  const msg = totalDone === 0 ? 'Vägen är lång. Aperolen är kall. Nu fan kör vi! 🍹'
+  const solo = people.length === 1;
+  const msg = goal === APEROL ? (totalDone === 0 ? 'Vägen är lång. Aperolen är kall. Nu fan kör vi! 🍹'
     : avgPos >= 1 ? 'NI ÄR FRAMME! Skål för er! 🍹🎆'
     : ahead ? 'Ni ligger FÖRE schemat. Fan vad bra! 🔥'
-    : 'Flaggan drar ifrån. Upp och kör, Aperolen väntar! 💥';
+    : 'Flaggan drar ifrån. Upp och kör, Aperolen väntar! 💥')
+    : (totalDone === 0 ? `Vägen är lång, men ${goal.reward} väntar. Nu fan kör vi! ${goal.emoji}`
+    : avgPos >= 1 ? `DU ÄR FRAMME! Fan vad grym du är! ${goal.emoji}🎆`
+    : ahead ? `Du ligger FÖRE schemat. Fan vad bra! 🔥`
+    : `Flaggan drar ifrån. Upp och kör, ${goal.reward} väntar! 💥`);
 
   return (
     <div className="card journey">
       <div className="between">
-        <h3>🍹 Resan till Aperolen</h3>
+        <h3>{goal === APEROL ? '🍹 Resan till Aperolen' : `🎯 ${goal.title}`}</h3>
         <span className="muted small">v.{weekNow} av {weeks} · {daysLeft} dagar kvar</span>
       </div>
       <div className="pepp nudge">{msg}</div>
-      <Map c={c} pt={pt} W={W} H={H} road={22} />
+      <Map c={c} pt={pt} W={W} H={H} road={22} goal={goal} />
       <div className="journey-legend">
         {people.map((p, i) => (
           <div key={p.id} className="between">
@@ -199,12 +212,12 @@ export default function Journey({ s, ids, now }) {
         ))}
       </div>
       <div className="stats3 journey-stats">
-        <div><b>{totalDone}</b><span>pass ihop</span></div>
+        <div><b>{totalDone}</b><span>{solo ? 'pass' : 'pass ihop'}</span></div>
         <div><b>{totalHours} h</b><span>svett</span></div>
-        <div><b>−{totalLost}</b><span>kg ihop</span></div>
+        {goal === APEROL ? <div><b>−{totalLost}</b><span>kg ihop</span></div> : <div><b>{daysLeft}</b><span>dagar kvar</span></div>}
       </div>
       {faceFor && <FacePicker target={faceFor.id} name={faceFor.id === s.me ? null : faceFor.name} onClose={() => setFaceFor(null)} />}
-      <p className="muted small center-text">Varje prick är en vecka, varje stopp ett delmål. Varje gympass tar er framåt. Ligg före 🚩 så är ni i fas!</p>
+      <p className="muted small center-text">Varje prick är en vecka, varje stopp ett delmål. Varje pass tar {solo ? 'dig' : 'er'} framåt. Ligg före 🚩 så är {solo ? 'du' : 'ni'} i fas!</p>
     </div>
   );
 }

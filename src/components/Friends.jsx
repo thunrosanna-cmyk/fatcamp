@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { forUser, actions } from '../lib/store';
 import { dayStats, weekWorkouts, streak, weekMove } from '../lib/derive';
-import { todayStr } from '../lib/calc';
+import { todayStr, daysBetween } from '../lib/calc';
 import { Bar, celebrate } from './ui';
 import { Thumb } from './Today';
-import Journey from './Journey';
+import Journey, { tripOf } from './Journey';
 import Weight from './Weight';
 import Chat, { CHAT } from './Chat';
 
@@ -27,6 +27,7 @@ export default function Friends({ s, now, family = false }) {
   if (family) {
     return (
       <div className="page">
+        <Journey s={s} ids={[s.me]} now={now} goal={tripOf(s.profiles[s.me]?.tripName ? s.profiles[s.me] : { tripName: 'Min resa', tripEmoji: '🎯', goalDate: s.profiles[s.me]?.goalDate })} />
         <FamilyGoals s={s} date={date} />
         <MyCheers cheers={myCheers} nameOf={nameOf} />
       </div>
@@ -189,6 +190,9 @@ function FamilyGoals({ s, date }) {
             <div className="fam-dots">
               {Array.from({ length: Math.max(goal, w.goalCount) }, (_, i) => <span key={i} className={'fam-dot ' + (i < w.goalCount ? 'on' : '')}>{i < w.goalCount ? '💪' : ''}</span>)}
             </div>
+            {p.tripName && (!p.tripPrivate || id === s.me) && p.goalDate && (
+              <div className="small fam-trip">{p.tripEmoji || '🎯'} {p.tripName} · {Math.max(0, daysBetween(date, p.goalDate))} dagar kvar{p.tripPrivate ? ' 🔒' : ''}</div>
+            )}
             {last && <div className="muted small">Senast: {last.data.note || 'Träning'}, {new Date(last.date + 'T12:00:00').toLocaleDateString('sv-SE', { weekday: 'long' })}</div>}
             {id !== s.me && (
               <div className="fam-btns">

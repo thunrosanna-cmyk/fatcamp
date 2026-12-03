@@ -508,3 +508,5 @@ button.wday:disabled { cursor: default; }
 .period-nav { display: flex; align-items: center; justify-content: space-between; }
 .period-nav .icon-btn:disabled { opacity: .3; }
 .period-day.future { opacity: .75; border: 1px dashed #ff8fa8; }
+.trip-h { margin: 8px 0 0; }
+.fam-trip { font-weight: 700; color: var(--purple); }

@@ -75,7 +75,7 @@ export default function Settings({ profile, onClose }) {
       <section className="set-sec">
         <h3>🎯 Mina mål</h3>
         {profile.circle === 'familj' && !profile.goalWeight
-          ? <FamilyOnboard intro={false} name={profile.name} goal={profile.workoutGoal} saveLabel="Spara mål" onSave={(name, workoutGoal) => { actions.setProfile({ name, workoutGoal }); celebrate('Sparat! ✨'); }} />
+          ? <FamilyOnboard intro={false} profile={profile} saveLabel="Spara" onSave={(data) => { actions.setProfile(data); celebrate('Sparat! ✨'); }} />
           : <ProfileForm profile={profile} saveLabel="Spara mål" onSave={(p) => { actions.setProfile(p); celebrate('Sparat! ✨'); }} />}
       </section>
 

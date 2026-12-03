@@ -62,8 +62,9 @@ export default function App() {
   if (!profile?.goalWeight && !family && joinFamily()) {
     return (
       <div className="onboard">
-        <FamilyOnboard name={profile?.name || ''} onSave={(name, goal) => {
-          actions.setProfile({ name, workoutGoal: goal, circle: 'familj', startDate: todayStr() });
+        <FamilyOnboard profile={{ name: profile?.name || '' }} onSave={(data) => {
+          const name = data.name;
+          actions.setProfile({ ...data, circle: 'familj', startDate: todayStr() });
           try { localStorage.removeItem('fatcamp:join'); } catch { /* ignore */ }
           celebrate(`Välkommen ${name}! Nu kör vi! 💪`);
         }} />
