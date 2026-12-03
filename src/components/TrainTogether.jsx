@@ -100,9 +100,9 @@ export default function TrainTogether({ s, now }) {
 
       {people.length > 1 && (
         <div className="tw-grid">
-          <span />{DAYS.map((l, i) => <span key={i} className="tw-head">{l}</span>)}<span className="tw-head">MÅL</span>
-          {people.map((x) => (
-            <div key={x.id} className="tw-line">
+          <div className="tw-line tw-header"><span />{DAYS.map((l, i) => <span key={i} className="tw-head">{l}</span>)}<span className="tw-head">MÅL</span></div>
+          {people.map((x, pi) => (
+            <div key={x.id} className={'tw-line tw-person p' + (pi % 4)}>
               <span className="tw-name">{x.id === me ? 'Du' : x.name}</span>
               {x.row.map((c) => <span key={c.ds} className={`tw-cell ${c.st}${c.today ? ' today' : ''}`}>{ICON[c.st]}{c.n > 1 && <i className="tw-n">×{c.n}</i>}</span>)}
               <span className={'tw-goal' + (x.w.goalCount >= x.goal ? ' ok' : '')}>{x.w.goalCount}/{x.goal}{x.w.goalCount >= x.goal ? ' ✓' : ''}</span>

@@ -598,3 +598,17 @@ button.wday:disabled { cursor: default; }
 .card.together .tw-cell.food.over { background: rgba(255,224,102,.85); }
 .card.together .tw-cell.food.logged { background: rgba(255,255,255,.6); }
 .tw-cell { align-self: center; justify-self: center; width: 100%; max-width: 40px; height: auto; }
+/* Varje person i egen färgad ruta */
+.tw-grid { display: flex !important; flex-direction: column; gap: 8px; }
+.tw-line { display: grid !important; grid-template-columns: 52px repeat(7, 1fr) 46px; gap: 4px 4px; align-items: center; padding: 8px 8px; border-radius: 18px; }
+.tw-header { padding-top: 0; padding-bottom: 0; }
+.tw-person { border: 2px solid rgba(255,255,255,.5); }
+.tw-person.p0 { background: rgba(255,255,255,.22); }
+.tw-person.p1 { background: rgba(255,214,51,.32); border-color: #ffe066; }
+.tw-person.p2 { background: rgba(96,165,250,.35); border-color: #93c5fd; }
+.tw-person.p3 { background: rgba(52,211,153,.35); border-color: #6ee7b7; }
+.tw-line .tw-cell.food { margin-bottom: 0; }
+.tw-sub { white-space: nowrap; }
+.tw-grid { align-items: stretch !important; width: 100%; }
+.tw-line { width: 100%; box-sizing: border-box; }
+.tw-header { border: 2px solid transparent; }

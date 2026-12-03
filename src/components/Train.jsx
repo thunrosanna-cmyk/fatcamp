@@ -7,7 +7,7 @@ import { burnKcal, todayStr, weekStart, MET } from '../lib/calc';
 import { pepp, WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput, GoalDots } from './ui';
 import Programs from './Programs';
-import TrainTogether from './TrainTogether';
+import TrainTogether, { sharesWith } from './TrainTogether';
 
 const TYPES = [
   { id: 'gym', label: 'Gympass', emoji: '🏋️‍♀️' },
@@ -46,12 +46,12 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
   return (
     <div className="page">
       {s && <TrainTogether s={s} now={now} />}
-      <div className={'card hero ' + (done ? 'done' : '')}>
+      {!(s && Object.keys(members).some((id) => id !== me && (members[id]?.goalWeight || members[id]?.circle === 'familj') && sharesWith(members[id], me))) && <div className={'card hero ' + (done ? 'done' : '')}>
         <div className="hero-num">{w.goalCount}<span>/{goal}</span></div>
         <div>pass mot veckomålet</div>
         {goal > 0 && <GoalDots done={w.goalCount} goal={goal} dotClass="gdot" />}
         <p className="hero-pepp">{done ? pepp.workoutDone() : goal - w.goalCount === 1 ? 'Ett pass kvar. Kör! 🔥' : pepp.workoutBehind()}</p>
-      </div>
+      </div>}
 
       <Programs profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} gifts={gifts} made={made} members={members} me={me} nameOf={nameOf} />
 
