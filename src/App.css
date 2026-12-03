@@ -504,3 +504,7 @@ button.wday:disabled { cursor: default; }
 .sw.period { background: #e8395f; width: 8px; border-radius: 50%; }
 .ins-period-box { background: rgba(255,255,255,.2); border-radius: 12px; padding: 10px 12px; margin: 10px 0; display: flex; flex-direction: column; gap: 4px; }
 .ins-period-nums { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+.period-nav .icon-btn { font-size: 22px; width: 36px; height: 36px; }
+.period-nav { display: flex; align-items: center; justify-content: space-between; }
+.period-nav .icon-btn:disabled { opacity: .3; }
+.period-day.future { opacity: .75; border: 1px dashed #ff8fa8; }

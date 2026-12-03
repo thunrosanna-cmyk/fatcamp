@@ -100,7 +100,7 @@ export default function Friends({ s, now, family = false }) {
       <FamilyGoals s={s} date={date} />
       {s.profiles[s.me]?.goalWeight && (
         <details className="card weight-fold">
-          <summary>⚖️ Vikt och mått <span className="muted small">(tryck för att visa)</span></summary>
+          <summary>🙋‍♀️ Resan och jag <span className="muted small">vikt, mått och mens (tryck)</span></summary>
           <Weight entries={forUser(s, s.me)} profile={s.profiles[s.me]} now={now} embedded />
         </details>
       )}
