@@ -136,7 +136,7 @@ export function GoalDots({ done, goal, dotClass }) {
       {extra > 0 && (
         <div className="gd-bonus">
           <span className="gd-label">TOPP 🔥</span>
-          {Array.from({ length: extra }, (_, i) => <span key={i} className={dotClass + ' on bonus'}>🔥</span>)}
+          {Array.from({ length: extra }, (_, i) => <span key={i} className={dotClass + ' on bonus'}>💪</span>)}
         </div>
       )}
     </div>
