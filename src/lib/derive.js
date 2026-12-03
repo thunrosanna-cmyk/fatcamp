@@ -46,8 +46,8 @@ export function headline(entries, profile, now = new Date()) {
   else out.push({ tone: 'win', text: pepp.onTrack() });
   if (st >= 2) out.push({ tone: 'fire', text: pepp.streak(st) });
   if (goal) {
-    if (w.goalCount >= goal) out.push({ tone: 'win', text: pepp.workoutDone() });
-    else if (dow >= 3 && goal - w.goalCount >= 7 - dow - 1) out.push({ tone: 'nudge', text: `${pepp.workoutBehind()} ${goal - w.goalCount} pass kvar den här veckan.` });
+    // "veckomålet klart" visas redan i Veckans pass-kortet
+    if (dow >= 3 && goal - w.goalCount >= 7 - dow - 1) out.push({ tone: 'nudge', text: `${pepp.workoutBehind()} ${goal - w.goalCount} pass kvar den här veckan.` });
   }
   return out;
 }

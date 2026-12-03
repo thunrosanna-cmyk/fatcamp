@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { actions } from '../lib/store';
 import { dayStats, headline, weekWorkouts } from '../lib/derive';
 import { todayStr, weekStart } from '../lib/calc';
@@ -24,7 +24,7 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
   const isToday = date === today;
   const shift = (n) => { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n); const ds = todayStr(d); setDay(ds >= today ? null : ds); };
   const s = dayStats(entries, profile, date);
-  const msgs = headline(entries, profile, now);
+  const msgs = useMemo(() => headline(entries, profile, now), [entries.length, today, now.getHours()]); // eslint-disable-line react-hooks/exhaustive-deps
   const w = weekWorkouts(entries, date);
   const [adding, setAdding] = useState(null);
   const over = s.remaining < 0;
@@ -33,7 +33,7 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
     <div className="page">
       {all && <JourneyMini s={all} ids={Object.keys(all.profiles).filter((id) => all.profiles[id]?.goalWeight)} now={now} onClick={() => goTo('friends')} />}
       <div className="pepp-stack">
-        {msgs.map((m, i) => <div key={i} className={'pepp ' + m.tone}>{m.text}</div>)}
+        <PeppRotator msgs={msgs} />
       </div>
 
       <WeekGoal done={w.goalCount} goal={profile.workoutGoal || 0} onClick={() => goTo('train')} now={now} entries={entries} today={today} selected={date} onDay={(ds) => setDay(ds >= today ? null : ds)} />
@@ -338,4 +338,17 @@ function WeekGoal({ done, goal, onClick, now, entries, today, selected, onDay })
       {stars}
     </div>
   );
+}
+
+// En enda peppbanner som byter text var 6:e sekund
+function PeppRotator({ msgs }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (msgs.length < 2) return;
+    const t = setInterval(() => setI((x) => x + 1), 6000);
+    return () => clearInterval(t);
+  }, [msgs.length]);
+  if (!msgs.length) return null;
+  const m = msgs[i % msgs.length];
+  return <div key={i % msgs.length} className={'pepp rot ' + m.tone} onClick={() => setI(i + 1)}>{m.text}</div>;
 }
