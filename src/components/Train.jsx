@@ -7,6 +7,7 @@ import { burnKcal, todayStr, weekStart, MET } from '../lib/calc';
 import { pepp, WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput } from './ui';
 import Programs from './Programs';
+import TrainTogether from './TrainTogether';
 
 const TYPES = [
   { id: 'gym', label: 'Gympass', emoji: '🏋️‍♀️' },
@@ -23,7 +24,7 @@ const TYPES = [
 export const typeInfo = (id) => TYPES.find((t) => t.id === id) || TYPES[TYPES.length - 1];
 const DAYS = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'];
 
-export default function Train({ entries, profile, weight, now, cheers = [], nameOf = () => 'Kompisen', gifts = [], made = [], members = {}, me }) {
+export default function Train({ entries, profile, weight, now, cheers = [], nameOf = () => 'Kompisen', gifts = [], made = [], members = {}, me, s }) {
   const date = todayStr(now);
   const w = weekWorkouts(entries, date);
   const goal = profile.workoutGoal || 0;
@@ -83,6 +84,8 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
           )}
         </div>
       </div>
+
+      {s && <TrainTogether s={s} now={now} />}
 
       {w.all.length > 0 && (
         <div className="card">

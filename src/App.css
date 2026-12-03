@@ -532,3 +532,22 @@ button.wday:disabled { cursor: default; }
 .crop-wrap { overflow: hidden; border-radius: 10px; }
 .pepp.rot { animation: pepp-in .4s ease; cursor: pointer; }
 @keyframes pepp-in { from { opacity: 0; transform: translateY(6px); } }
+.card.together { display: flex; flex-direction: column; gap: 10px; }
+.duel { background: var(--bg2, rgba(0,0,0,.04)); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.duel-row { display: flex; justify-content: space-between; font-size: 14px; }
+.duel-msg { margin: 4px 0; font-weight: 700; }
+.tw-grid { display: grid; grid-template-columns: 56px repeat(7, 1fr); gap: 4px; align-items: center; }
+.tw-line { display: contents; }
+.tw-head { text-align: center; font-size: 11px; font-weight: 800; opacity: .6; }
+.tw-name { font-size: 13px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tw-cell { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 15px; background: var(--bg2, rgba(0,0,0,.05)); }
+.tw-cell.done { background: #ffd6e8; }
+.tw-cell.miss { background: #ff4f6d; color: #fff; font-weight: 900; }
+.tw-cell.plan { border: 2px dashed var(--pink); background: none; font-size: 12px; }
+.tw-cell.future { opacity: .35; }
+.tw-cell.today { outline: 2px solid var(--pink); outline-offset: 1px; }
+.tw-feed { display: flex; flex-direction: column; gap: 6px; }
+.tw-share summary { font-weight: 800; cursor: pointer; }
+.tw-share .fam-btns { margin-top: 8px; }
+.chip { border: 2px solid var(--pink); background: none; color: var(--pink); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 800; font-size: 13px; }
+.chip.on { background: var(--pink); color: #fff; }
