@@ -296,7 +296,7 @@ function WeekGoal({ done, goal, onClick, now, entries, today, selected, onDay })
   const missed = days.filter((d) => d.ds < today && !foodDays.has(d.ds) && !offDays[d.ds]).length;
   const stars = (
     <div className="food-stars">
-      <div className="fs-title"><span>{missed ? `${missed} dag${missed > 1 ? 'ar' : ''} utan mat, tryck och fyll i!` : (Object.keys(offDays).length ? 'Koll på hela veckan, inga luckor! ⭐' : 'Mat loggad varje dag. Snyggt! ⭐')}</span><span className="fs-legend">⭐ mat · 💪 pass</span></div>
+      <div className="fs-title"><span>{missed ? `${missed} dag${missed > 1 ? 'ar' : ''} utan mat, tryck och fyll i!` : (Object.keys(offDays).length ? 'Koll på hela veckan, inga luckor! ⭐' : 'Mat loggad varje dag. Snyggt! ⭐')}</span></div>
       <div className="fs-row">
         {days.map((d) => {
           const on = foodDays.has(d.ds);
@@ -328,13 +328,12 @@ function WeekGoal({ done, goal, onClick, now, entries, today, selected, onDay })
     : left >= daysLeft ? `${left} pass kvar, ${daysLeft} dagar. Upp och kör! 💥`
     : `${done} klara, ${left} kvar. Kör hårt! 🔥`;
   return (
-    <div className={'card weekgoal ' + (left === 0 ? 'done' : '')} onClick={onClick} role="button">
-      <div className="between">
-        <b>🏋️‍♀️ Veckans pass</b>
+    <div className={'card weekgoal compact ' + (left === 0 ? 'done' : '')} onClick={onClick} role="button" title={msg}>
+      <div className="wg-top">
+        <b className="wg-title">🏋️‍♀️ Veckans pass</b>
+        <GoalDots done={done} goal={goal} dotClass="wg-dot" />
         <span className="wg-count">{done}/{goal}</span>
       </div>
-      <GoalDots done={done} goal={goal} dotClass="wg-dot" />
-      <div className="wg-msg">{msg}</div>
       {stars}
     </div>
   );

@@ -612,3 +612,21 @@ button.wday:disabled { cursor: default; }
 .tw-grid { align-items: stretch !important; width: 100%; }
 .tw-line { width: 100%; box-sizing: border-box; }
 .tw-header { border: 2px solid transparent; }
+/* Kompakt Veckans pass */
+.weekgoal.compact { gap: 6px; padding: 12px 14px; }
+.wg-top { display: flex; align-items: center; gap: 8px; }
+.wg-title { font-size: 14px; white-space: nowrap; }
+.wg-top .gd-wrap { margin-top: 6px; flex: 1; gap: 6px; flex-wrap: nowrap; }
+.wg-top .wg-count { font-size: 18px; }
+.weekgoal.compact .gd-goal, .weekgoal.compact .gd-bonus { padding: 8px 6px 4px; gap: 4px; border-width: 2px; border-radius: 20px; min-width: 0; }
+.weekgoal.compact .gd-label { font-size: 8px; top: -8px; left: 8px; padding: 0 5px; }
+.weekgoal.compact .gd-bonus .gd-label { left: 50%; }
+.weekgoal.compact .wg-dot { width: 24px; height: 24px; font-size: 12px; border-width: 2px; }
+.weekgoal.compact .food-stars { margin-top: 4px; padding-top: 6px; }
+.weekgoal.compact .fs-title { font-size: 11px; margin-bottom: 4px; }
+.weekgoal.compact .fs-star { width: 26px; height: 26px; font-size: 13px; }
+.weekgoal.compact .fs-day.miss .fs-star { font-size: 14px; }
+.weekgoal.compact .fs-badge { width: 15px; height: 15px; font-size: 9px; right: -6px; top: -6px; border-width: 1px; }
+.weekgoal.compact .fs-l { font-size: 9px; }
+.weekgoal.compact .fs-off { margin-top: 6px; gap: 4px; font-size: 11px; }
+.weekgoal.compact .fs-off-btn { padding: 3px 8px; font-size: 11px; }
