@@ -3,16 +3,16 @@ import { isoWeek, todayStr } from '../lib/calc';
 import { recipesForWeek, RECIPES } from '../data/recipes';
 import { actions } from '../lib/store';
 import { Modal, celebrate, NumberInput } from './ui';
-import { recipeAI, shrink } from '../lib/photos';
+import { recipeAI, shrink, uploadPhoto } from '../lib/photos';
 import { hasBackend } from '../config';
-import { AutoText } from './Today';
+import { AutoText, Thumb } from './Today';
 
 function RecipeCard({ r, open, onToggle, footer, fav, onFav, onEdit }) {
   return (
     <div className="card recipe">
       <div className="recipe-row">
       <button className="recipe-head" onClick={onToggle}>
-        <span className="recipe-emoji">{r.emoji || '🥗'}</span>
+        {r.photo ? <Thumb path={r.photo} className="recipe-thumb" /> : <span className="recipe-emoji">{r.emoji || '🥗'}</span>}
         <span className="grow"><b>{r.name}</b><br />
           <span className="muted">{r.kcal} kcal · {r.protein || 0} g protein{r.protein >= 30 ? ' 💪' : ''}{r.min ? ` · ${r.min} min` : ''}</span>
           {r.by && <><br /><span className="tag">av {r.by}</span></>}
@@ -24,6 +24,7 @@ function RecipeCard({ r, open, onToggle, footer, fav, onFav, onEdit }) {
       </div>
       {open && (
         <div className="recipe-body">
+          {r.photo && <Thumb path={r.photo} className="recipe-img" />}
           {r.ing?.length > 0 && <><h4>Du behöver{r.portions ? ` (${r.portions} portioner)` : ''}</h4><ul>{r.ing.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
           {r.dressing?.length > 0 && <><h4>Dressing</h4><ul>{r.dressing.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
           {r.steps?.length > 0 && <><h4>Gör så här</h4><ol>{r.steps.map((x, i) => <li key={i}>{x}</li>)}</ol></>}
@@ -130,6 +131,15 @@ function EditRecipe({ entry, onClose }) {
   const [ing, setIng] = useState(() => (d.ingRows?.length ? d.ingRows : (d.ing || []).map(parseIng)).concat(d.ing?.length || d.ingRows?.length ? [] : [blank()]));
   const [dress, setDress] = useState(() => (d.dressRows?.length ? d.dressRows : (d.dressing || []).map(parseIng)).concat(d.dressing?.length || d.dressRows?.length ? [] : [blank()]));
   const [ai, setAi] = useState(null); // { busy, msg, error }
+  const [pic, setPic] = useState(d.photo ? { path: d.photo } : null); // receptbild { path, preview }
+  const [lastShot, setLastShot] = useState(null); // senaste AI-fotot, kan användas som receptbild
+  const addPic = async (img) => {
+    setPic({ preview: img.preview, busy: true });
+    const path = await uploadPhoto(img.blob);
+    if (path) setPic({ path, preview: img.preview });
+    else { setPic(null); setAi({ error: 'Bilden kunde inte laddas upp, testa igen 📸' }); }
+  };
+  const pickPic = async (file) => { if (file) addPic(await shrink(file, 1200)); };
   const f = (k) => (v) => setR((x) => ({ ...x, [k]: v }));
   const valid = r.name.trim() && Number(r.kcal) > 0;
   const lines = (txt) => txt.split('\n').map((x) => x.trim()).filter(Boolean);
@@ -161,6 +171,7 @@ function EditRecipe({ entry, onClose }) {
     setAi({ busy: true, msg: 'Läser receptet… 📖✨' });
     try {
       const img = await shrink(file, 1400);
+      setLastShot(img);
       const res = await recipeAI({ image: img.base64, mediaType: 'image/jpeg' });
       fill(res, true);
       setAi({ msg: `${res.comment} Kolla att allt stämmer, sen Spara!` });
@@ -172,6 +183,7 @@ function EditRecipe({ entry, onClose }) {
     const data = {
       emoji: r.emoji || '🥗', name: r.name.trim(), kcal: Math.round(Number(r.kcal)), protein: Math.round(Number(r.protein)) || 0, min: Math.round(Number(r.min)) || 0,
       portions: Math.round(Number(r.portions)) || 0,
+      ...(pic?.path ? { photo: pic.path } : {}),
       ing: ingRows.map(fmtIng), ingRows, dressing: dressRows.map(fmtIng), dressRows, steps: lines(r.steps),
     };
     if (entry.id) await actions.remove(entry.id);
@@ -186,6 +198,25 @@ function EditRecipe({ entry, onClose }) {
           <input type="file" accept="image/*" hidden onChange={(e) => photo(e.target.files?.[0])} />
           📸 Fota receptet eller rätten, så fyller AI:n i
         </label>
+      )}
+      {hasBackend && (
+        <div className="recipe-pic">
+          {pic ? (
+            <>
+              {pic.preview ? <img src={pic.preview} alt="" className="recipe-img" /> : <Thumb path={pic.path} className="recipe-img" />}
+              <div className="grid2">
+                <label className="btn ghost">Byt bild<input type="file" accept="image/*" hidden onChange={(e) => pickPic(e.target.files?.[0])} /></label>
+                <button type="button" className="btn ghost" onClick={() => setPic(null)}>Ta bort bild</button>
+              </div>
+              {pic.busy && <p className="muted small">Laddar upp… 📤</p>}
+            </>
+          ) : (
+            <>
+              <label className="btn ghost">🖼️ Lägg till bild på rätten<input type="file" accept="image/*" hidden onChange={(e) => pickPic(e.target.files?.[0])} /></label>
+              {lastShot && <button type="button" className="btn ghost" onClick={() => addPic(lastShot)}>📸 Använd fotot du tog som receptbild</button>}
+            </>
+          )}
+        </div>
       )}
       <div className="row-add">
         <input className="emoji-in" value={r.emoji} onChange={(e) => f('emoji')(e.target.value)} aria-label="Emoji" />
@@ -208,7 +239,7 @@ function EditRecipe({ entry, onClose }) {
         <span />
       </div>
       <label>Gör så här (ett steg per rad)<AutoText rows={4} value={r.steps} onChange={f('steps')} placeholder={'Strimla kålen\nBlanda allt med dressingen'} /></label>
-      <button className="btn big" disabled={!valid} onClick={save}>Spara receptet 🥗</button>
+      <button className="btn big" disabled={!valid || pic?.busy} onClick={save}>Spara receptet 🥗</button>
       {entry.id && <button className="btn ghost" onClick={() => { actions.remove(entry.id); onClose(); }}>Ta bort receptet</button>}
     </Modal>
   );

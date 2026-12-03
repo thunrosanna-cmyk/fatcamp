@@ -519,3 +519,7 @@ button.wday:disabled { cursor: default; }
 .plan-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
 .plan-day { border: 2px solid var(--pink); background: none; color: var(--pink); border-radius: 12px; padding: 8px 0; font: inherit; font-size: 12px; font-weight: 800; }
 .plan-day.on { background: var(--pink); color: #fff; }
+.recipe-thumb { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+.recipe-img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 14px; display: block; margin-bottom: 8px; }
+.recipe-pic { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.recipe-pic label.btn { text-align: center; cursor: pointer; }
