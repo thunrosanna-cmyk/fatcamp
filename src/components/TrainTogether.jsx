@@ -42,7 +42,7 @@ function foodRow(ent, p, date) {
     return { ds, st, today: ds === date };
   });
 }
-const FICON = { good: '⭐', over: '🍕', logged: '🍽️', miss: '✕', off: '😴', none: '·', future: '' };
+const FICON = { good: '🥗', over: '🍕', logged: '🍽️', miss: '✕', off: '😴', none: '·', future: '' };
 const ICON = { done: '💪', 'done topp': '💪', off: '😴', miss: '✕', plan: '📅', future: '', none: '·' };
 
 export default function TrainTogether({ s, now }) {
@@ -119,7 +119,7 @@ export default function TrainTogether({ s, now }) {
           ))}
         </div>
       )}
-      {people.length > 1 && <p className="muted small">💪 pass · guld = över målet (TOPP) · 📅 planerat · ✕ missat · 😴 vila/sjuk<br />🍽️ ⭐ loggat och inom kalorierna · 🍕 över · ✕ inget loggat. Ingen ser vad du ätit, bara stjärnorna.</p>}
+      {people.length > 1 && <p className="muted small">💪 pass · guld = över målet (TOPP) · 📅 planerat · ✕ missat · 😴 vila/sjuk<br />🍽️ 🥗 loggat och inom kalorierna · 🍕 över · ✕ inget loggat. Ingen ser vad du ätit, bara symbolerna.</p>}
 
       {feed.length > 0 && (
         <div className="tw-feed">
@@ -147,7 +147,7 @@ export default function TrainTogether({ s, now }) {
               </button>
             ))}
           </div>
-          <p className="muted small">Bara de du bockat i ser dina pass, din plan, dina selfies och dina matstjärnor här.</p>
+          <p className="muted small">Bara de du bockat i ser dina pass, din plan, dina selfies och din matrad här.</p>
         </details>
       )}
     </div>

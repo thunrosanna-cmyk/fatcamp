@@ -296,7 +296,7 @@ function WeekGoal({ done, goal, onClick, now, entries, today, selected, onDay })
   const missed = days.filter((d) => d.ds < today && !foodDays.has(d.ds) && !offDays[d.ds]).length;
   const stars = (
     <div className="food-stars">
-      <div className="fs-title"><span>{missed ? `${missed} dag${missed > 1 ? 'ar' : ''} utan mat, tryck och fyll i!` : (Object.keys(offDays).length ? 'Koll på hela veckan, inga luckor! ⭐' : 'Mat loggad varje dag. Snyggt! ⭐')}</span></div>
+      <div className="fs-title"><span>{missed ? `${missed} dag${missed > 1 ? 'ar' : ''} utan mat, tryck och fyll i!` : (Object.keys(offDays).length ? 'Koll på hela veckan, inga luckor! 🥗' : 'Mat loggad varje dag. Snyggt! 🥗')}</span></div>
       <div className="fs-row">
         {days.map((d) => {
           const on = foodDays.has(d.ds);
@@ -304,7 +304,7 @@ function WeekGoal({ done, goal, onClick, now, entries, today, selected, onDay })
           const cls = on ? 'on' : off ? 'off' : d.ds > today ? 'future' : d.ds === today ? 'today' : 'miss';
           return (
             <button key={d.ds} className={'fs-day ' + cls + (d.ds === selected ? ' sel' : '')} disabled={d.ds > today} onClick={(e) => { e.stopPropagation(); onDay(d.ds); }} aria-label={'Mat ' + d.ds}>
-              <span className="fs-star">{on ? '⭐' : off ? off.e : d.ds < today ? '✕' : ''}{gymDays.has(d.ds) && <span className="fs-badge">💪</span>}</span>
+              <span className="fs-star">{on ? '🥗' : off ? off.e : d.ds < today ? '✕' : ''}{gymDays.has(d.ds) && <span className="fs-badge">💪</span>}</span>
               <span className="fs-l">{d.l}</span>
             </button>
           );
