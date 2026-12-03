@@ -35,6 +35,12 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
     return { label, ds, items: w.all.filter((e) => e.date === ds), future: ds > date };
   });
   const done = goal && w.goalCount >= goal;
+  const plan = profile.trainDays || [];
+  const togglePlan = (i) => {
+    const next = plan.includes(i) ? plan.filter((x) => x !== i) : [...plan, i].sort();
+    actions.setProfile({ trainDays: next });
+    if (!plan.includes(i)) celebrate(`${DAYS[i]} = träningsdag. Jag pushar dig! 💪`);
+  };
 
   return (
     <div className="page">
@@ -57,12 +63,24 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
         <h3>Veckan</h3>
         <p className="muted small">Glömt logga? Tryck på dagen 👇</p>
         <div className="week">
-          {days.map((d) => (
+          {days.map((d, i) => (
             <button key={d.ds} className={'wday ' + (d.ds === date ? 'today ' : '') + (d.future ? 'future' : '')} disabled={d.future} onClick={() => setOpen(d.ds)} aria-label={'Logga pass ' + d.label}>
               <span className="muted">{d.label}</span>
-              <div className="wday-icons">{d.items.map((e) => <TypeIcon key={e.id} t={typeInfo(e.data.type)} />)}{!d.future && !d.items.length && <span className="wday-plus">＋</span>}</div>
+              <div className="wday-icons">{d.items.map((e) => <TypeIcon key={e.id} t={typeInfo(e.data.type)} />)}{!d.items.length && (plan.includes(i) ? <span className="wday-plan">📅</span> : !d.future && <span className="wday-plus">＋</span>)}</div>
             </button>
           ))}
+        </div>
+        <div className="plan-box">
+          <b>📅 Min träningsplan</b>
+          <span className="muted small">Tryck på dagarna du tänker träna. Då får du en pushnotis på morgonen, och en till på eftermiddagen om passet inte är gjort.</span>
+          <div className="plan-days">
+            {DAYS.map((l, i) => (
+              <button key={l} className={'plan-day ' + (plan.includes(i) ? 'on' : '')} onClick={() => togglePlan(i)}>{l}</button>
+            ))}
+          </div>
+          {plan.length > 0 && (
+            <span className="small">{plan.length} dag{plan.length > 1 ? 'ar' : ''} i veckan{goal ? (plan.length >= goal ? `, det räcker till målet (${goal}). Nu fan kör vi! 🔥` : `, men målet är ${goal}. Lägg till ${goal - plan.length} till? 😏`) : '.'}</span>
+          )}
         </div>
       </div>
 

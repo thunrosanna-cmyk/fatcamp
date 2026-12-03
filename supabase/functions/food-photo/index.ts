@@ -161,7 +161,10 @@ const MSG = {
   evening: ["Inget loggat idag. Inga ursäkter, fyll i det du minns! 🌙", "Hallå queen 👑 En minut. Logga dagens mat. Nu!", "Dagen är inte slut förrän maten är loggad. Kör! 💥"],
   workout: (left: number) => [`${left} pass kvar den här veckan. Nu fan kör vi! 💪`, `Gymmet ropar ditt namn! 🏋️‍♀️ ${left} pass kvar.`, `${left} pass till så är veckan i hamn. Inga ursäkter! 🔥`],
   sunday: (left: number) => [`Sista chansen! ${left} pass kvar, en promenad räknas också 🚶‍♀️🔥`],
-  monday: ["Ny vecka. Nya recept. Nu kör vi! 🔥", "Måndag! Den här veckan blir din, snygging 💅"],
+  morning: ["Glöm inte fylla i frukosten 👍🏻💪🏻", "Frukost först, sen världsherravälde. Logga den! 🍳", "Ny dag, nya möjligheter. In med frukosten! ☕️"],
+  planDay: ["Idag är det träningsdag enligt din plan. Nu fan kör vi! 💪", "Du sa att du skulle träna idag. Håll vad du lovar, queen 👑"],
+  planNudge: ["Passet väntar fortfarande! Du planerade träning idag 💪", "Inte tränat än? Planen säger idag. 15 minuter hemma räcker! 🔥", "Tick tack ⏰ Dagens planerade pass är inte gjort. Kör!"],
+  planWeek: ["Planera veckans träning! Tryck i dagarna i appen så pushar jag dig 📅", "Ny vecka imorgon. Vilka dagar kör du? Lägg in planen 📅💪"],
 };
 
 async function runReminders(testUser: string | false) {
@@ -210,11 +213,19 @@ async function runReminders(testUser: string | false) {
     const left = Math.max(0, (Number(p.data?.workoutGoal) || 0) - goalDone(uid));
     const first = String(p.name || "").split(" ")[0];
     const fam = p.data?.circle === "familj" && !p.data?.goalWeight; // familj: bara träningspepp
+    const plan: number[] = Array.isArray(p.data?.trainDays) ? p.data.trainDays : [];
+    const planToday = plan.includes(dow);
+    const trainedToday = we.some((e: any) => e.user_id === uid && e.date === today && (e.kind === "workout" || e.kind === "dayoff"));
+    if (hour >= 7 && hour <= 9 && (!fam || planToday) && await once(uid, "morning:" + today)) {
+      const body = fam ? pick(MSG.planDay) : pick(MSG.morning) + (planToday && !trainedToday ? " Och idag är det träningsdag! 🏋️‍♀️" : "");
+      await sendTo(uid, { title: `Godmorgon ${first}! ☀️`, body, tag: "morning", url: fam ? "./?tab=train" : "./?tab=today" });
+    }
+    if (planToday && !trainedToday && hour >= 16 && hour <= 18 && await once(uid, "plan:" + today)) await sendTo(uid, { title: "Träningsdag 💪", body: pick(MSG.planNudge), tag: "workout", url: "./?tab=train" });
+    if (dow === 6 && hour >= 18 && hour <= 20 && await once(uid, "planweek:" + today)) await sendTo(uid, { title: "Söndagsplanering 📅", body: pick(MSG.planWeek), tag: "plan", url: "./?tab=train" });
     if (!fam && hour >= 12 && hour <= 14 && !foodToday.has(uid) && await once(uid, "lunch:" + today)) await sendTo(uid, { title: `Tjaooo ${first}! 🍽️`, body: pick(MSG.lunch), tag: "food", url: "./?tab=today" });
     if (!fam && hour >= 20 && hour <= 22 && !foodToday.has(uid) && await once(uid, "evening:" + today)) await sendTo(uid, { title: "T&T Fatcamp 🌙", body: pick(MSG.evening), tag: "food", url: "./?tab=today" });
-    if ((dow === 3 || dow === 5) && hour >= 17 && hour <= 19 && left > 0 && await once(uid, "workout:" + today)) await sendTo(uid, { title: "Träningspepp 💪", body: pick(MSG.workout(left)), tag: "workout", url: "./?tab=train" });
+    if (!plan.length && (dow === 3 || dow === 5) && hour >= 17 && hour <= 19 && left > 0 && await once(uid, "workout:" + today)) await sendTo(uid, { title: "Träningspepp 💪", body: pick(MSG.workout(left)), tag: "workout", url: "./?tab=train" });
     if (dow === 6 && hour >= 10 && hour <= 12 && left > 0 && await once(uid, "sunday:" + today)) await sendTo(uid, { title: "Söndagspepp ☀️", body: pick(MSG.sunday(left)), tag: "workout", url: "./?tab=train" });
-    if (!fam && dow === 0 && hour >= 7 && hour <= 9 && await once(uid, "monday:" + today)) await sendTo(uid, { title: `God morgon ${first}! 🌈`, body: pick(MSG.monday), tag: "week", url: "./?tab=recipes" });
   }
 
   // Pepp, high fives och chatt från kompisen
