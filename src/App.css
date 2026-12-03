@@ -586,3 +586,15 @@ button.wday:disabled { cursor: default; }
 .card.together .chip.on { background: #fff; color: #ec4899; }
 .card.together .bar { background: rgba(255,255,255,.3); }
 .card.together .tw-cell.miss { background: #ff3b5c; }
+.tw-grid { grid-template-columns: 52px repeat(7, 1fr) 46px; }
+.tw-cell { position: relative; }
+.tw-n { position: absolute; top: -6px; right: -6px; font-style: normal; font-size: 10px; font-weight: 900; background: #ffc83d; color: #5a3500; border-radius: 999px; padding: 1px 4px; }
+.card.together .tw-cell.done.topp { background: linear-gradient(135deg, #ffe066, #ff9f1c); box-shadow: 0 0 10px rgba(255,190,40,.9); }
+.tw-goal { font-size: 12px; font-weight: 900; text-align: center; border-radius: 999px; padding: 4px 0; background: rgba(255,255,255,.22); }
+.tw-goal.ok { background: #fff; color: #16a34a; }
+.tw-sub { font-size: 11px; opacity: .9; }
+.tw-line .tw-cell.food { margin-bottom: 8px; font-size: 13px; }
+.card.together .tw-cell.food.good { background: #fff; }
+.card.together .tw-cell.food.over { background: rgba(255,224,102,.85); }
+.card.together .tw-cell.food.logged { background: rgba(255,255,255,.6); }
+.tw-cell { align-self: center; justify-self: center; width: 100%; max-width: 40px; height: auto; }

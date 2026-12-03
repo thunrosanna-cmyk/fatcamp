@@ -1,5 +1,5 @@
 import { forUser, actions } from '../lib/store';
-import { weekWorkouts } from '../lib/derive';
+import { weekWorkouts, dayStats } from '../lib/derive';
 import { todayStr, weekStart } from '../lib/calc';
 import { Bar, celebrate } from './ui';
 import { Thumb } from './Today';
@@ -12,16 +12,38 @@ export const sharesWith = (p, viewer) => !Array.isArray(p?.shareTrainWith) || p.
 function weekRow(ent, p, date) {
   const ws = weekStart(date);
   const plan = p.trainDays || [];
+  const goal = p.workoutGoal || 3;
+  let count = 0;
   return DAYS.map((l, i) => {
     const d = new Date(ws + 'T12:00:00'); d.setDate(d.getDate() + i);
     const ds = todayStr(d);
     const done = ent.filter((e) => e.kind === 'workout' && e.date === ds);
     const off = ent.some((e) => e.kind === 'dayoff' && e.date === ds);
-    const st = done.length ? 'done' : off ? 'off' : plan.includes(i) ? (ds < date ? 'miss' : 'plan') : ds > date ? 'future' : 'none';
-    return { l, ds, st, today: ds === date };
+    const n = done.filter((e) => e.data.countsAsGoal).length || done.length;
+    const before = count; count += n;
+    const top = done.length && before >= goal; // hela dagen är över målet
+    const st = done.length ? (top ? 'done topp' : 'done') : off ? 'off' : plan.includes(i) ? (ds < date ? 'miss' : 'plan') : ds > date ? 'future' : 'none';
+    return { l, ds, st, n: done.length, today: ds === date };
   });
 }
-const ICON = { done: '💪', off: '😴', miss: '✕', plan: '📅', future: '', none: '·' };
+// Mat per dag: bara status, aldrig vad eller hur mycket man ätit
+function foodRow(ent, p, date) {
+  const ws = weekStart(date);
+  return DAYS.map((l, i) => {
+    const d = new Date(ws + 'T12:00:00'); d.setDate(d.getDate() + i);
+    const ds = todayStr(d);
+    const off = ent.some((e) => e.kind === 'dayoff' && e.date === ds);
+    const st = ds > date ? 'future' : (() => {
+      const x = dayStats(ent, p, ds);
+      if (!x.foods.length) return off ? 'off' : ds === date ? 'none' : 'miss';
+      if (ds === date) return 'logged';
+      return x.remaining >= -150 ? 'good' : 'over';
+    })();
+    return { ds, st, today: ds === date };
+  });
+}
+const FICON = { good: '⭐', over: '🍕', logged: '🍽️', miss: '✕', off: '😴', none: '·', future: '' };
+const ICON = { done: '💪', 'done topp': '💪', off: '😴', miss: '✕', plan: '📅', future: '', none: '·' };
 
 export default function TrainTogether({ s, now }) {
   const date = todayStr(now);
@@ -34,7 +56,8 @@ export default function TrainTogether({ s, now }) {
     const ent = forUser(s, id);
     const w = weekWorkouts(ent, date);
     const goal = p.workoutGoal || 3;
-    return { id, p, ent, w, goal, name: (p.name || '?').split(' ')[0], row: weekRow(ent, p, date) };
+    const food = p.goalWeight ? foodRow(ent, p, date) : null;
+    return { id, p, ent, w, goal, name: (p.name || '?').split(' ')[0], row: weekRow(ent, p, date), food };
   });
   const shareList = Array.isArray(myP.shareTrainWith) ? myP.shareTrainWith : friends;
   const toggleShare = (id) => {
@@ -77,16 +100,26 @@ export default function TrainTogether({ s, now }) {
 
       {people.length > 1 && (
         <div className="tw-grid">
-          <span />{DAYS.map((l, i) => <span key={i} className="tw-head">{l}</span>)}
+          <span />{DAYS.map((l, i) => <span key={i} className="tw-head">{l}</span>)}<span className="tw-head">MÅL</span>
           {people.map((x) => (
             <div key={x.id} className="tw-line">
               <span className="tw-name">{x.id === me ? 'Du' : x.name}</span>
-              {x.row.map((c) => <span key={c.ds} className={`tw-cell ${c.st}${c.today ? ' today' : ''}`}>{ICON[c.st]}</span>)}
+              {x.row.map((c) => <span key={c.ds} className={`tw-cell ${c.st}${c.today ? ' today' : ''}`}>{ICON[c.st]}{c.n > 1 && <i className="tw-n">×{c.n}</i>}</span>)}
+              <span className={'tw-goal' + (x.w.goalCount >= x.goal ? ' ok' : '')}>{x.w.goalCount}/{x.goal}{x.w.goalCount >= x.goal ? ' ✓' : ''}</span>
+              {x.food && (() => {
+                const past = x.food.filter((c) => c.ds < date && c.st !== 'off');
+                const good = past.filter((c) => c.st === 'good').length;
+                return <>
+                  <span className="tw-name tw-sub">🍽️ mat</span>
+                  {x.food.map((c) => <span key={c.ds} className={`tw-cell food ${c.st}${c.today ? ' today' : ''}`}>{FICON[c.st]}</span>)}
+                  <span className={'tw-goal' + (past.length && good === past.length ? ' ok' : '')}>{good}/{past.length}</span>
+                </>;
+              })()}
             </div>
           ))}
         </div>
       )}
-      {people.length > 1 && <p className="muted small">💪 klart · 📅 planerat · ✕ missat planerat pass · 😴 vila/sjuk</p>}
+      {people.length > 1 && <p className="muted small">💪 pass · guld = över målet (TOPP) · 📅 planerat · ✕ missat · 😴 vila/sjuk<br />🍽️ ⭐ loggat och inom kalorierna · 🍕 över · ✕ inget loggat. Ingen ser vad du ätit, bara stjärnorna.</p>}
 
       {feed.length > 0 && (
         <div className="tw-feed">
@@ -106,7 +139,7 @@ export default function TrainTogether({ s, now }) {
 
       {friends.length > 0 && (
         <details className="tw-share">
-          <summary>👀 Vem ser min träning?</summary>
+          <summary>👀 Vem ser min träning och mat?</summary>
           <div className="fam-btns">
             {friends.map((id) => (
               <button key={id} className={'chip ' + (shareList.includes(id) ? 'on' : '')} onClick={() => toggleShare(id)}>
@@ -114,7 +147,7 @@ export default function TrainTogether({ s, now }) {
               </button>
             ))}
           </div>
-          <p className="muted small">Bara de du bockat i ser dina pass, din plan och dina selfies här.</p>
+          <p className="muted small">Bara de du bockat i ser dina pass, din plan, dina selfies och dina matstjärnor här.</p>
         </details>
       )}
     </div>
