@@ -76,6 +76,21 @@ export default function Insights({ entries, profile, now }) {
   if (!insights.length) insights.push('Logga några dagar till, så hittar jag dina mönster 🔍');
 
   const offCount = days.filter((x) => x.off).length;
+
+  // Mens och mat: snitt-kcal på mensdagar jämfört med andra dagar (bara dagar med loggad mat, 90 dagar bakåt)
+  const periodDays = new Set(entries.filter((e) => e.kind === 'period').map((e) => e.date));
+  const kcalByDay = {};
+  entries.filter((e) => e.kind === 'food' && e.date < today).forEach((e) => { kcalByDay[e.date] = (kcalByDay[e.date] || 0) + (Number(e.data.kcal) || 0); });
+  const since = todayStr(new Date(Date.now() - 90 * 86400000));
+  const pK = [], oK = [];
+  Object.entries(kcalByDay).forEach(([ds, k]) => { if (ds >= since && k > 0) (periodDays.has(ds) ? pK : oK).push(k); });
+  const pAvg = pK.length ? Math.round(mean(pK)) : null, oAvg = oK.length ? Math.round(mean(oK)) : null;
+  const pDiff = pAvg != null && oAvg != null ? pAvg - oAvg : null;
+  const periodMsg = !periodDays.size ? null
+    : pK.length < 2 || oK.length < 3 ? 'Logga mat några mensdagar till, så ser du om du äter mer då 🔍'
+    : pDiff > 150 ? `Du äter ca ${pDiff} kcal mer på mensdagar. Helt normalt, kroppen jobbar! Planera in lite extra protein och mörk choklad i stället för att kriga emot 🍫`
+    : pDiff < -150 ? `Du äter ca ${-pDiff} kcal mindre på mensdagar. Glöm inte proteinet 💪`
+    : 'Du äter typ lika mycket med eller utan mens. Stabil som fan! 👑';
   return (
     <div className="card insights">
       <div className="between">
@@ -89,13 +104,14 @@ export default function Insights({ entries, profile, now }) {
           <g key={x.ds}>
             <rect x={pad + bw * i + 1} width={Math.max(1, bw - 2)} y={y(Math.max(x.score, 2))} height={H - 18 - y(Math.max(x.score, 2))} rx="2"
               className={x.off ? 'ins-bar off' : x.ds === today ? 'ins-bar today' : 'ins-bar'} />
+            {periodDays.has(x.ds) && <circle cx={pad + bw * i + bw / 2} cy={H - 13} r={Math.min(2.5, bw / 3)} className="ins-period" />}
             {x.off && <text x={pad + bw * i + bw / 2} y={H - 22} textAnchor="middle" fontSize={Math.min(10, bw)}>🥴</text>}
             {(i === 0 || x.ds === weekStart(x.ds)) && <text x={pad + bw * i} y={H - 4} className="ins-lbl">{new Date(x.ds + 'T12:00:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'numeric' })}</text>}
           </g>
         ))}
         {days.length > 2 && <path d={line} className="ins-line" />}
       </svg>
-      <div className="ins-legend muted small"><span><i className="sw bar" /> dagspoäng</span><span><i className="sw line" /> 7-dagars snitt</span>{avg != null && <span><i className="sw avg" /> ditt snitt</span>}{offCount > 0 && <span>🥴 sjuk/bakis/vila = 0</span>}</div>
+      <div className="ins-legend muted small"><span><i className="sw bar" /> dagspoäng</span><span><i className="sw line" /> 7-dagars snitt</span>{avg != null && <span><i className="sw avg" /> ditt snitt</span>}{offCount > 0 && <span>🥴 sjuk/bakis/vila = 0</span>}{days.some((x) => periodDays.has(x.ds)) && <span><i className="sw period" /> mens</span>}</div>
       {known.length >= 3 && (
         <div className="ins-wd">
           {WD.map((l, i) => (
@@ -109,6 +125,15 @@ export default function Insights({ entries, profile, now }) {
       {totalTimed > 0 && (
         <div className="ins-slots">
           {Object.entries(slots).map(([k, v]) => <span key={k} className={'ins-slot' + (best[0] === k && v ? ' top' : '')}>{k === 'morgon' ? '🌅' : k === 'dag' ? '☀️' : '🌙'} {k} <b>{v}</b></span>)}
+        </div>
+      )}
+      {periodMsg && (
+        <div className="ins-period-box">
+          <b>🩸 Mens & mat</b>
+          {pAvg != null && oAvg != null && pK.length >= 2 && oK.length >= 3 && (
+            <div className="ins-period-nums"><span>Mensdagar <b>{pAvg}</b> kcal</span><span>Andra dagar <b>{oAvg}</b> kcal</span></div>
+          )}
+          <div className="small">{periodMsg}</div>
         </div>
       )}
       <ul className="ins-list">{insights.map((t) => <li key={t}>{t}</li>)}</ul>

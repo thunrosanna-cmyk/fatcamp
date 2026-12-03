@@ -1,3 +1,4 @@
+import Period from './Period';
 import { useState } from 'react';
 import { actions, sortByDate } from '../lib/store';
 import { calorieTarget, daysBetween, todayStr } from '../lib/calc';
@@ -60,6 +61,8 @@ export default function Weight({ entries, profile, now, embedded }) {
       )}
 
       <button className="btn big" onClick={() => setOpen(true)}>＋ Ny vägning eller mått</button>
+
+      <Period entries={entries} now={now} />
 
       <Measures entries={entries} profile={profile} />
 

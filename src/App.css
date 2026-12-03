@@ -491,3 +491,16 @@ button.wday:disabled { cursor: default; }
 .fam-dot { width: 28px; height: 28px; border-radius: 50%; background: #eee; display: grid; place-items: center; font-size: 14px; }
 .fam-dot.on { background: #ffd6e8; }
 .fam-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Mens */
+.card.period { background: linear-gradient(135deg, #fff0f3, #ffe0e8); display: flex; flex-direction: column; gap: 8px; }
+.card.period h3 { margin: 0; }
+.period-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.period-day { border: none; border-radius: 12px; background: rgba(255,255,255,.8); padding: 6px 0; display: flex; flex-direction: column; align-items: center; font-size: 12px; color: #777; }
+.period-day b { font-size: 15px; color: #333; }
+.period-day.on { background: #ff8fa8; color: #fff; }
+.period-day.today { box-shadow: 0 0 0 2px var(--pink) inset; }
+.ins-period { fill: #ff4f78; stroke: #fff; stroke-width: .6; }
+.sw.period { background: #e8395f; width: 8px; border-radius: 50%; }
+.ins-period-box { background: rgba(255,255,255,.2); border-radius: 12px; padding: 10px 12px; margin: 10px 0; display: flex; flex-direction: column; gap: 4px; }
+.ins-period-nums { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
