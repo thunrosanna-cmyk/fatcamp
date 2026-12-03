@@ -572,3 +572,17 @@ button.wday:disabled { cursor: default; }
 .gd-bonus .gd-label { left: 50%; transform: translateX(-50%); }
 .card.hero .gd-goal { border-color: var(--pink); }
 .card.hero .gd-goal .gd-label { background: var(--pink); color: #fff; }
+/* Träna ihop: egen färg så allt hör ihop */
+.card.together { background: linear-gradient(150deg, #8b5cf6, #ec4899 60%, #fb923c); color: #fff; box-shadow: 0 8px 24px rgba(236,72,153,.35); }
+.card.together .muted { color: rgba(255,255,255,.85); }
+.card.together .duel { background: rgba(255,255,255,.18); }
+.card.together .tw-cell { background: rgba(255,255,255,.22); }
+.card.together .tw-cell.done { background: #fff; }
+.card.together .tw-cell.plan { border-color: #fff; background: none; }
+.card.together .tw-cell.today { outline-color: #fff; }
+.card.together .hf-item { background: rgba(255,255,255,.18); }
+.card.together .hf-btn:not(.on) { background: #fff; color: #ec4899; }
+.card.together .chip { border-color: #fff; color: #fff; }
+.card.together .chip.on { background: #fff; color: #ec4899; }
+.card.together .bar { background: rgba(255,255,255,.3); }
+.card.together .tw-cell.miss { background: #ff3b5c; }

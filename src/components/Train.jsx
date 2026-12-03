@@ -45,6 +45,7 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
 
   return (
     <div className="page">
+      {s && <TrainTogether s={s} now={now} />}
       <div className={'card hero ' + (done ? 'done' : '')}>
         <div className="hero-num">{w.goalCount}<span>/{goal}</span></div>
         <div>pass mot veckomålet</div>
@@ -80,8 +81,6 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
           )}
         </div>
       </div>
-
-      {s && <TrainTogether s={s} now={now} />}
 
       {w.all.length > 0 && (
         <div className="card">

@@ -63,9 +63,9 @@ export default function TrainTogether({ s, now }) {
         return (
           <div key={f.id} className="duel">
             <div className="duel-row"><b>Du</b><span>{meX.w.goalCount}/{meX.goal}</span></div>
-            <Bar value={meX.w.goalCount} max={meX.goal} color="var(--pink)" />
+            <Bar value={meX.w.goalCount} max={meX.goal} color="#fff" />
             <div className="duel-row"><b>{f.name}</b><span>{f.w.goalCount}/{f.goal}</span></div>
-            <Bar value={f.w.goalCount} max={f.goal} color="var(--purple)" />
+            <Bar value={f.w.goalCount} max={f.goal} color="#ffe066" />
             <p className="small duel-msg">{duelMsg(f)}</p>
             <div className="fam-btns">
               {last && <button className={'hf-btn ' + (hf ? 'on' : '')} disabled={hf} onClick={() => { actions.cheer(f.id, '🙌', `High five för ${last.data.note || 'passet'}!`, last.id); celebrate(`High five till ${f.name}! 🙌`); }}>{hf ? '🙌 Skickat' : '🙌 High five'}</button>}
