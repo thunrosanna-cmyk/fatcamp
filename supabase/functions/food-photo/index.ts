@@ -164,6 +164,7 @@ const MSG = {
   morning: ["Glöm inte fylla i frukosten 👍🏻💪🏻", "Frukost först, sen världsherravälde. Logga den! 🍳", "Ny dag, nya möjligheter. In med frukosten! ☕️"],
   planDay: ["Idag är det träningsdag enligt din plan. Nu fan kör vi! 💪", "Du sa att du skulle träna idag. Håll vad du lovar, queen 👑"],
   planNudge: ["Passet väntar fortfarande! Du planerade träning idag 💪", "Inte tränat än? Planen säger idag. 15 minuter hemma räcker! 🔥", "Tick tack ⏰ Dagens planerade pass är inte gjort. Kör!"],
+  walk: ["Inget pass idag än? Ta en promenad på 20 min, det räknas! 🚶‍♀️🔥", "Ut och gå, snygging! 20 minuter frisk luft = mer pepp 🚶‍♀️☀️", "Benen vill röra sig! En promenad eller ett 15-minuterspass hemma. Kör! 💪", "Stegen tickar inte av sig själv 😏 Ta en sväng ute!"],
   planWeek: ["Planera veckans träning! Tryck i dagarna i appen så pushar jag dig 📅", "Ny vecka imorgon. Vilka dagar kör du? Lägg in planen 📅💪"],
 };
 
@@ -202,7 +203,7 @@ async function runReminders(testUser: string | false) {
   const ws = (() => { const d = new Date(today + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - (dow < 0 ? 0 : dow)); return d.toISOString().slice(0, 10); })();
   const once = async (uid: string, key: string) => !(await db.from("push_log").insert({ user_id: uid, key })).error;
 
-  const { data: weekEntries } = await db.from("entries").select("user_id,kind,date,data").gte("date", ws).in("kind", ["food", "workout", "dayoff"]);
+  const { data: weekEntries } = await db.from("entries").select("user_id,kind,date,data").gte("date", ws).in("kind", ["food", "workout", "dayoff", "steps"]);
   const we = weekEntries || [];
   const foodToday = new Set(we.filter((e: any) => (e.kind === "food" || e.kind === "dayoff") && e.date === today).map((e: any) => e.user_id));
   const goalDone = (uid: string) => we.filter((e: any) => e.user_id === uid && e.kind === "workout" && e.data?.countsAsGoal).length;
@@ -217,10 +218,12 @@ async function runReminders(testUser: string | false) {
     const planToday = plan.includes(dow);
     const trainedToday = we.some((e: any) => e.user_id === uid && e.date === today && (e.kind === "workout" || e.kind === "dayoff"));
     if (hour >= 7 && hour <= 9 && (!fam || planToday) && await once(uid, "morning:" + today)) {
-      const body = fam ? pick(MSG.planDay) : pick(MSG.morning) + (planToday && !trainedToday ? " Och idag är det träningsdag! 🏋️‍♀️" : "");
+      const body = fam ? pick(MSG.planDay) : pick(MSG.morning) + (planToday && !trainedToday ? " Och idag är det träningsdag! 🏋️‍♀️" : " Ät nyttigt och ta en promenad idag 🚶‍♀️");
       await sendTo(uid, { title: `Godmorgon ${first}! ☀️`, body, tag: "morning", url: fam ? "./?tab=train" : "./?tab=today" });
     }
     if (planToday && !trainedToday && hour >= 16 && hour <= 18 && await once(uid, "plan:" + today)) await sendTo(uid, { title: "Träningsdag 💪", body: pick(MSG.planNudge), tag: "workout", url: "./?tab=train" });
+    const stepsToday = we.filter((e: any) => e.user_id === uid && e.kind === "steps" && e.date === today).reduce((a: number, e: any) => a + (Number(e.data?.steps) || 0), 0);
+    if (!planToday && !trainedToday && stepsToday < 6000 && hour >= 14 && hour <= 15 && await once(uid, "walk:" + today)) await sendTo(uid, { title: "Rör på dig! 🚶‍♀️", body: pick(MSG.walk), tag: "walk", url: "./?tab=train" });
     if (dow === 6 && hour >= 18 && hour <= 20 && await once(uid, "planweek:" + today)) await sendTo(uid, { title: "Söndagsplanering 📅", body: pick(MSG.planWeek), tag: "plan", url: "./?tab=train" });
     if (!fam && hour >= 12 && hour <= 14 && !foodToday.has(uid) && await once(uid, "lunch:" + today)) await sendTo(uid, { title: `Tjaooo ${first}! 🍽️`, body: pick(MSG.lunch), tag: "food", url: "./?tab=today" });
     if (!fam && hour >= 20 && hour <= 22 && !foodToday.has(uid) && await once(uid, "evening:" + today)) await sendTo(uid, { title: "T&T Fatcamp 🌙", body: pick(MSG.evening), tag: "food", url: "./?tab=today" });
