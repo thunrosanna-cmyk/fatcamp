@@ -630,3 +630,5 @@ button.wday:disabled { cursor: default; }
 .weekgoal.compact .fs-l { font-size: 9px; }
 .weekgoal.compact .fs-off { margin-top: 6px; gap: 4px; font-size: 11px; }
 .weekgoal.compact .fs-off-btn { padding: 3px 8px; font-size: 11px; }
+.seg.seg5 { grid-template-columns: repeat(5, 1fr); }
+.seg.seg5 button { padding: 10px 2px; }

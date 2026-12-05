@@ -40,4 +40,5 @@ export const MEALS = [
   { id: 'lunch', label: 'Lunch', emoji: '🥗' },
   { id: 'middag', label: 'Middag', emoji: '🍲' },
   { id: 'mellis', label: 'Mellanmål', emoji: '🍎' },
+  { id: 'snacks', label: 'Snacks', emoji: '🍿' },
 ];

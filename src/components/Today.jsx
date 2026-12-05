@@ -381,7 +381,7 @@ function EditFood({ entry, onClose }) {
           </div>
           {mult !== 1 && <div className="small">Blir {Math.round(base.kcal * mult)} kcal · {Math.round(base.protein * mult)} g protein</div>}
         </div>
-        <div className="seg seg4">
+        <div className="seg seg5">
           {MEALS.map((m) => <button type="button" key={m.id} className={meal === m.id ? 'on' : ''} onClick={() => setMeal(m.id)}>{m.emoji}</button>)}
         </div>
         <button className="btn big" onClick={save}>Spara 💪</button>
