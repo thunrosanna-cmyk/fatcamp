@@ -3,7 +3,7 @@ const img = (k, i) => `ex/${k}-${i}.jpg`;
 
 export const BUILTIN_PROGRAMS = [
   {
-    id: 'overkropp', name: 'Överkropp · rygg och mage', emoji: '💪', minutes: 50,
+    id: 'overkropp', kind: 'styrka', name: 'Överkropp · rygg och mage', emoji: '💪', minutes: 50,
     sub: 'Ca 45–50 min · maskiner, kabel och matta',
     exercises: [
       { name: 'Latsdrag', sets: '3 × 8–12', gear: 'Kabel', tip: 'Dra stången mot övre bröstet. Håll överkroppen stilla.', weight: 'Testa 15–20 kg', img: img('overkropp', 1) },
@@ -16,7 +16,7 @@ export const BUILTIN_PROGRAMS = [
     notes: ['Värm upp 5 min och gör ett lätt set i latsdraget.', 'Vila 60–90 sek mellan styrkeseten och 30–60 sek mellan magseten.', 'Sikta på att ha 2–3 repetitioner kvar när setet är klart.'],
   },
   {
-    id: 'ben', name: 'Ben och kondition', emoji: '🍑', minutes: 60,
+    id: 'ben', kind: 'mix', name: 'Ben och kondition', emoji: '🍑', minutes: 60,
     sub: '60 min · 25 min kondition + 35 min ben',
     exercises: [
       { name: 'Trappmaskin', sets: '5 min i jämnt tempo', gear: '00–05 min', tip: 'Börja lugnt och öka tempot efter första minuten.', weight: '', img: img('ben', 1) },
@@ -27,6 +27,45 @@ export const BUILTIN_PROGRAMS = [
       { name: 'Bakåtutfall', sets: '3 × 8 per ben', gear: 'Hantlar · 51–60 min', tip: 'Kliv bakåt och tryck dig upp genom främre foten.', weight: 'Testa kroppsvikt eller 3 kg per hantel', img: img('ben', 6) },
     ],
     notes: ['Tidsblocken för benen inkluderar vila och byte av station.', 'Vila 60–90 sek mellan seten. Börja första benövningen lätt.', 'Välj en vikt som lämnar ungefär två repetitioner kvar.'],
+  },
+  {
+    id: 'mix1', kind: 'mix', name: 'Mix 45 · helkropp + löpning', emoji: '🔥', minutes: 45,
+    sub: '45 min · minst 2 km löpning + styrka i hela kroppen',
+    exercises: [
+      { name: 'Löpband: jogga minst 2 km', sets: 'Ca 15 min', gear: '00–15 min', tip: '3 min rask gång som uppvärmning, sen jogga tills du passerat 2 km. Gå om du måste, men kör klart!', weight: '' },
+      { name: 'Benpress', sets: '3 × 10–12', gear: 'Maskin · 15–22 min', tip: 'Hela foten mot plattan, knäna följer tårna.', weight: 'Testa 10–20 kg', img: img('ben', 3) },
+      { name: 'Latsdrag', sets: '3 × 10–12', gear: 'Kabel · 22–29 min', tip: 'Dra stången mot övre bröstet, håll överkroppen still.', weight: 'Testa 15–20 kg', img: img('overkropp', 1) },
+      { name: 'Goblet squat', sets: '3 × 12', gear: 'Hantel · 29–35 min', tip: 'Håll hanteln mot bröstet och sätt dig djupt.', weight: 'Testa 8–10 kg' },
+      { name: 'Bröstpress', sets: '3 × 10–12', gear: 'Maskin · 35–41 min', tip: 'Handtagen i brösthöjd, pressa ut lugnt.', weight: 'Testa 10–15 kg', img: img('overkropp', 4) },
+      { name: 'Planka', sets: '3 × 30 sek', gear: 'Matta · 41–45 min', tip: 'Spänn magen och rumpan, rak linje från huvud till häl.', weight: 'Kroppsvikt' },
+    ],
+    notes: ['Löpningen först medan benen är pigga.', 'Vila 45–60 sek mellan styrkeseten.', 'Har du bara tid för en sak: spring 2 km, det räknas!'],
+  },
+  {
+    id: 'mix2', kind: 'mix', name: 'Mix 45 · rumpa, rygg + löpning', emoji: '⚡', minutes: 45,
+    sub: '45 min · styrka, sen minst 2 km löpning med fartökningar',
+    exercises: [
+      { name: 'Rumänska marklyft', sets: '3 × 10', gear: 'Hantlar · 00–07 min', tip: 'Skjut höfterna bakåt, hantlarna nära benen.', weight: 'Testa 6–8 kg per hantel', img: img('ben', 4) },
+      { name: 'Sittande rodd', sets: '3 × 10–12', gear: 'Kabel · 07–14 min', tip: 'Dra mot magen, släpp fram lugnt.', weight: 'Testa 15–20 kg', img: img('overkropp', 2) },
+      { name: 'Bakåtutfall', sets: '3 × 8 per ben', gear: 'Hantlar · 14–21 min', tip: 'Kliv bakåt och tryck upp genom främre foten.', weight: 'Testa 3–5 kg per hantel', img: img('ben', 6) },
+      { name: 'Höftlyft', sets: '3 × 12', gear: 'Matta/bänk · 21–27 min', tip: 'Kläm rumpan i toppen och håll en sekund.', weight: 'Testa 10 kg på höften' },
+      { name: 'Löpband: jogga minst 2 km', sets: 'Ca 15 min', gear: '27–42 min', tip: 'Jogga lugnt, och kör 30 sek snabbare varannan minut. Minst 2 km!', weight: '' },
+      { name: 'Stretch och nedvarvning', sets: '3 min', gear: '42–45 min', tip: 'Lår, höfter och vader. Andas lugnt.', weight: '' },
+    ],
+    notes: ['Styrkan först, sen springer du ut resten.', 'Vila 45–60 sek mellan seten.', 'Har du bara tid för en sak: spring 2 km, det räknas!'],
+  },
+  {
+    id: 'styrka1', kind: 'styrka', name: 'Styrka 45 · ben och rumpa', emoji: '🍑', minutes: 45,
+    sub: '45 min · bara styrka, maskiner och hantlar',
+    exercises: [
+      { name: 'Benpress', sets: '4 × 10', gear: 'Maskin', tip: 'Hela foten mot plattan, knäna följer tårna.', weight: 'Testa 15–25 kg', img: img('ben', 3) },
+      { name: 'Rumänska marklyft', sets: '3 × 10', gear: 'Hantlar', tip: 'Skjut höfterna bakåt, hantlarna nära benen.', weight: 'Testa 8 kg per hantel', img: img('ben', 4) },
+      { name: 'Höftlyft', sets: '3 × 12', gear: 'Bänk + hantel', tip: 'Kläm rumpan i toppen och håll en sekund.', weight: 'Testa 10–15 kg' },
+      { name: 'Lårcurl', sets: '3 × 12', gear: 'Maskin', tip: 'Böj knäna och bromsa på vägen tillbaka.', weight: 'Testa 10–15 kg', img: img('ben', 5) },
+      { name: 'Bakåtutfall', sets: '3 × 8 per ben', gear: 'Hantlar', tip: 'Kliv bakåt och tryck upp genom främre foten.', weight: 'Testa 4–6 kg per hantel', img: img('ben', 6) },
+      { name: 'Goblet squat', sets: '3 × 12', gear: 'Hantel', tip: 'Håll hanteln mot bröstet och sätt dig djupt.', weight: 'Testa 10 kg' },
+    ],
+    notes: ['Värm upp 5 min på cykel eller trappmaskin.', 'Vila 60–90 sek mellan seten.', 'Lämna ca 2 reps kvar i varje set.'],
   },
 ];
 

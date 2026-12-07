@@ -29,6 +29,8 @@ export default function Programs({ profile, entries, weight, goalLeft, gifts = [
   const programs = usePrograms(profile);
   const [open, setOpen] = useState(null);
   const [editing, setEditing] = useState(null);
+  const [kind, setKind] = useState(() => { try { return localStorage.getItem('fatcamp:progkind') || 'alla'; } catch { return 'alla'; } });
+  const pickKind = (k) => { setKind(k); try { localStorage.setItem('fatcamp:progkind', k); } catch { /* ignore */ } };
   const lastDone = (p) => [...entries].reverse().find((e) => e.kind === 'workout' && e.data.programId === p.id)?.date;
 
   const ProgList = ({ list }) => (
@@ -60,7 +62,12 @@ export default function Programs({ profile, entries, weight, goalLeft, gifts = [
         <h3>🏋️‍♀️ Mina gympass</h3>
         <button className="btn ghost small-btn" onClick={() => setEditing({})}>＋ Nytt</button>
       </div>
-      <ProgList list={[...gifts, ...programs]} />
+      <div className="prog-kinds">
+        {[['alla', 'Alla'], ['mix', '🔥 Mix styrka + kondition'], ['styrka', '💪 Bara styrka']].map(([k, l]) => (
+          <button key={k} className={'chip ' + (kind === k ? 'on' : '')} onClick={() => pickKind(k)}>{l}</button>
+        ))}
+      </div>
+      <ProgList list={[...gifts, ...programs].filter((p) => kind === 'alla' || !p.kind || p.kind === kind)} />
       {made.length > 0 && (
         <div className="made-list">
           <div className="muted small">Program du gjort åt andra:</div>
