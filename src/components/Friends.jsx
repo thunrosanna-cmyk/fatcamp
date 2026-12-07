@@ -37,6 +37,7 @@ export default function Friends({ s, now, family = false }) {
   return (
     <div className="page">
       <Journey s={s} ids={ids} now={now} />
+      <InviteCard />
       {ids.length > 1 && <Battle s={s} ids={ids} date={date} />}
       <Chat s={s} others={others} />
       <h2 className="center-text">Nu fan kör vi! 🔥</h2>
@@ -211,6 +212,24 @@ function FamilyGoals({ s, date }) {
       })}
       <button className="btn" onClick={invite}>{copied ? '✅ Länken kopierad!' : '💌 Bjud in mamma, syrran, polare…'}</button>
       <p className="muted small center-text">De får en enkel version: bara träning och veckomål. Ingen vikt, ingen mat.</p>
+    </div>
+  );
+}
+
+const FULL_URL = 'https://thunrosanna-cmyk.github.io/fatcamp/';
+// Bjud in: välj om vännen ska ha hela appen eller bara träning
+function InviteCard() {
+  const [copied, setCopied] = useState(null);
+  const share = async (url, text, key) => {
+    try { if (navigator.share) { await navigator.share({ title: 'Fatcamp', text, url }); return; } } catch { return; }
+    try { await navigator.clipboard.writeText(url); setCopied(key); setTimeout(() => setCopied(null), 2500); } catch { /* ignore */ }
+  };
+  return (
+    <div className="card invite">
+      <h3>💌 Bjud in en vän</h3>
+      <p className="muted small">Skicka länken i sms eller Messenger. Vännen skapar ett konto och dyker upp i Träna ihop och Mål med vänner.</p>
+      <button className="btn" onClick={() => share(FULL_URL, 'Häng med i Fatcamp! Mat, träning och pepp mot målet 🔥', 'full')}>{copied === 'full' ? '✅ Länken kopierad!' : '🔥 Hela Fatcamp (mat, vikt och träning)'}</button>
+      <button className="btn ghost" onClick={() => share(INVITE_URL, 'Häng med och träna med oss i Fatcamp! 💪', 'fam')}>{copied === 'fam' ? '✅ Länken kopierad!' : '💪 Bara träning (t.ex. mamma eller syrran)'}</button>
     </div>
   );
 }

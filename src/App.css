@@ -634,3 +634,5 @@ button.wday:disabled { cursor: default; }
 .seg.seg5 button { padding: 10px 2px; }
 .kcal-edit { background: none; border: none; font: inherit; cursor: pointer; padding: 0; white-space: nowrap; }
 .prog-kinds { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
+.card.invite { display: flex; flex-direction: column; gap: 8px; }
+.card.invite h3 { margin: 0; }
