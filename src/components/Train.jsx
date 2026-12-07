@@ -14,6 +14,7 @@ const TYPES = [
   { id: 'hemma', label: 'Hemmapass', emoji: '🏠', img: 'img/hemma.png' },
   { id: 'promenad', label: 'Promenad', emoji: '🚶‍♀️' },
   { id: 'löpning', label: 'Löpning', emoji: '🏃‍♀️' },
+  { id: 'intervaller', label: 'Intervaller', emoji: '⚡' },
   { id: 'cykel', label: 'Cykel', emoji: '🚴‍♀️' },
   { id: 'simning', label: 'Simning', emoji: '🏊‍♀️' },
   { id: 'yoga', label: 'Yoga', emoji: '🧘‍♀️' },
@@ -29,6 +30,7 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
   const w = weekWorkouts(entries, date);
   const goal = profile.workoutGoal || 0;
   const [open, setOpen] = useState(false);
+  const [kcalFor, setKcalFor] = useState(null);
   const ws = weekStart(date);
   const days = DAYS.map((label, i) => {
     const d = new Date(ws + 'T12:00:00'); d.setDate(d.getDate() + i);
@@ -94,13 +96,14 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
                 {cheers.filter((c) => c.entry_id === e.id).map((c) => <span key={c.id} className="tag hf-tag">🙌 {nameOf(c.from_user)}</span>)}
               </span>
               <Thumb path={e.data.photo} />
-              <span className="muted">{e.data.kcal} kcal</span>
+              <button className="kcal-edit muted" onClick={() => setKcalFor(e)} aria-label="Ändra kcal">{e.data.kcal} kcal ✏️</button>
               <button className="icon-btn small" onClick={() => actions.remove(e.id)} aria-label="Ta bort">✕</button>
             </div>
           ))}
         </div>
       )}
 
+      {kcalFor && <EditKcal entry={kcalFor} onClose={() => setKcalFor(null)} />}
       {open && <LogWorkout weight={weight} date={date} initialDay={typeof open === 'string' ? open : date} onClose={() => setOpen(false)} goalLeft={goal - w.goalCount} />}
     </div>
   );
@@ -115,7 +118,9 @@ function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
   const [counts, setCounts] = useState(true);
   const [day, setDay] = useState(initialDay || date);
   const [time, setTime] = useState(() => new Date().toTimeString().slice(0, 5));
-  const kcal = burnKcal(type, Number(minutes) || 0, weight || 70);
+  const auto = burnKcal(type, Number(minutes) || 0, weight || 70);
+  const [own, setOwn] = useState(''); // egna kcal, t.ex. från klockan
+  const kcal = Number(String(own).replace(',', '.')) > 0 ? Math.round(Number(String(own).replace(',', '.'))) : auto;
   return (
     <Modal title="Logga aktivitet" onClose={onClose}>
       <div className="type-grid">
@@ -132,7 +137,8 @@ function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
       <label>Tid (ungefär när du tränade)<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
       <label>Anteckning (valfri)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="t.ex. Ben och rumpa 🍑" /></label>
       <label className="check"><input type="checkbox" checked={counts} onChange={(e) => setCounts(e.target.checked)} /> Räknas till veckomålet</label>
-      <p className="muted">Ca {kcal} kcal förbränt{MET[type] ? '' : ''}, som du får äta extra idag 🎁</p>
+      <label>Förbrända kcal<NumberInput value={own} onChange={setOwn} placeholder={`${auto} (uträknat)`} /></label>
+      <p className="muted small">{own ? `${kcal} kcal, som du får äta extra idag 🎁` : `Vi räknar ca ${auto} kcal. Har du en klocka som säger annat? Skriv in den siffran ovan.`}</p>
       <SweatyPhoto onChange={(p, busy) => { setPhoto(p); setUploading(busy); }} />
       <button className="btn big" disabled={uploading} onClick={() => {
         actions.add('workout', { type, minutes: Number(minutes) || 0, note, countsAsGoal: counts, kcal, time, ...(photo ? { photo } : {}) }, day);
@@ -145,4 +151,15 @@ function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
 
 function TypeIcon({ t }) {
   return t.img ? <img src={import.meta.env.BASE_URL + t.img} alt="" className="type-img" /> : <span>{t.emoji}</span>;
+}
+
+function EditKcal({ entry, onClose }) {
+  const [v, setV] = useState(String(entry.data.kcal || ''));
+  return (
+    <Modal title="Ändra kcal 🔥" onClose={onClose}>
+      <p className="muted small">{entry.data.note || typeInfo(entry.data.type).label} · {entry.data.minutes} min</p>
+      <label>Förbrända kcal<NumberInput value={v} onChange={setV} /></label>
+      <button className="btn big" onClick={() => { const n = Math.round(Number(String(v).replace(',', '.'))); if (n >= 0) actions.update(entry.id, { kcal: n }); celebrate('Fixat! 🔥'); onClose(); }}>Spara</button>
+    </Modal>
+  );
 }

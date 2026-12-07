@@ -61,7 +61,7 @@ export function calorieTarget(profile, currentWeight, date = todayStr()) {
 
 // Uppskattad förbränning av en aktivitet (MET * vikt * timmar)
 export const MET = {
-  gym: 5, hemma: 5, promenad: 3.5, löpning: 9, cykel: 7, simning: 7, yoga: 3, dans: 5.5, padel: 6, annat: 4.5,
+  gym: 5, hemma: 5, promenad: 3.5, löpning: 9, intervaller: 10, cykel: 7, simning: 7, yoga: 3, dans: 5.5, padel: 6, annat: 4.5,
 };
 export const burnKcal = (type, minutes, weightKg) =>
   Math.round((MET[type] ?? 4.5) * weightKg * (minutes / 60));

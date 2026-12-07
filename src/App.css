@@ -632,3 +632,4 @@ button.wday:disabled { cursor: default; }
 .weekgoal.compact .fs-off-btn { padding: 3px 8px; font-size: 11px; }
 .seg.seg5 { grid-template-columns: repeat(5, 1fr); }
 .seg.seg5 button { padding: 10px 2px; }
+.kcal-edit { background: none; border: none; font: inherit; cursor: pointer; padding: 0; white-space: nowrap; }
