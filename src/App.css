@@ -643,3 +643,10 @@ button.wday:disabled { cursor: default; }
 .tgl i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 .tgl-row.on .tgl { background: #22c55e; }
 .tgl-row.on .tgl i { left: 21px; }
+.tw-top { display: flex; align-items: center; gap: 8px; }
+.tw-fold { flex: 1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: none; border: none; color: inherit; font: inherit; padding: 0; text-align: left; cursor: pointer; }
+.tw-fold h3 { margin: 0; }
+.tw-sum { font-weight: 800; opacity: .95; }
+.tw-chev { margin-left: auto; font-size: 18px; }
+.tw-hide { width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(255,255,255,.25); color: #fff; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+.card.together.closed { padding-top: 14px; padding-bottom: 14px; }

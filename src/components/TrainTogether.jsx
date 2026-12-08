@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { forUser, actions } from '../lib/store';
 import { weekWorkouts, dayStats } from '../lib/derive';
 import { todayStr, weekStart } from '../lib/calc';
@@ -76,9 +77,23 @@ export default function TrainTogether({ s, now }) {
     return 'Dött lopp. Vem kör nästa pass? 🔥';
   };
 
+  const [closed, setClosed] = useState(() => { try { return localStorage.getItem('fatcamp:together-closed') === '1'; } catch { return false; } });
+  const toggle = () => { const v = !closed; setClosed(v); try { localStorage.setItem('fatcamp:together-closed', v ? '1' : '0'); } catch { /* ignore */ } };
+  const head = (
+    <div className="tw-top">
+      <button className="tw-fold" onClick={toggle} aria-expanded={!closed}>
+        <h3>👯 Träna ihop</h3>
+        {closed && <span className="small tw-sum">{people.map((x) => `${x.id === me ? 'Du' : x.name} ${x.w.goalCount}/${x.goal}`).join(' · ')}</span>}
+        <span className="tw-chev">{closed ? '▾' : '▴'}</span>
+      </button>
+      <button className="tw-hide" onClick={() => actions.setProfile({ hideViews: [...(myP.hideViews || []), 'together'] })} aria-label="Dölj Träna ihop">✕</button>
+    </div>
+  );
+  if (closed) return <div className="card together closed">{head}</div>;
+
   return (
     <div className="card together">
-      <h3>👯 Träna ihop</h3>
+      {head}
       {!visible.length && <p className="muted small">Ingen delar sin träning med dig än. När en vän delar dyker veckan upp här. 👀</p>}
       {people.slice(1).map((f) => {
         const last = f.w.all[f.w.all.length - 1];
