@@ -47,8 +47,8 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
 
   return (
     <div className="page">
-      {s && <TrainTogether s={s} now={now} />}
-      {!(s && Object.keys(members).some((id) => id !== me && (members[id]?.goalWeight || members[id]?.circle === 'familj') && sharesWith(members[id], me))) && <div className={'card hero ' + (done ? 'done' : '')}>
+      {s && !(profile.hideViews || []).includes('together') && <TrainTogether s={s} now={now} />}
+      {!(s && !(profile.hideViews || []).includes('together') && Object.keys(members).some((id) => id !== me && (members[id]?.goalWeight || members[id]?.circle === 'familj') && sharesWith(members[id], me))) && <div className={'card hero ' + (done ? 'done' : '')}>
         <div className="hero-num">{w.goalCount}<span>/{goal}</span></div>
         <div>pass mot veckomålet</div>
         {goal > 0 && <GoalDots done={w.goalCount} goal={goal} dotClass="gdot" />}

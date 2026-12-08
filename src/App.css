@@ -636,3 +636,10 @@ button.wday:disabled { cursor: default; }
 .prog-kinds { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
 .card.invite { display: flex; flex-direction: column; gap: 8px; }
 .card.invite h3 { margin: 0; }
+.card.views summary { font-weight: 800; cursor: pointer; }
+.card.views h4 { margin: 14px 0 6px; }
+.tgl-row { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; font: inherit; color: inherit; padding: 9px 0; text-align: left; border-bottom: 1px solid var(--line, rgba(127,127,127,.15)); cursor: pointer; }
+.tgl { width: 44px; height: 26px; border-radius: 999px; background: rgba(127,127,127,.35); position: relative; flex-shrink: 0; transition: background .2s; }
+.tgl i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.tgl-row.on .tgl { background: #22c55e; }
+.tgl-row.on .tgl i { left: 21px; }

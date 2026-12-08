@@ -7,6 +7,7 @@ import { Thumb } from './Today';
 import Journey, { tripOf } from './Journey';
 import Weight from './Weight';
 import Chat, { CHAT } from './Chat';
+import ViewSettings, { isHidden } from './ViewSettings';
 
 const CHEERS = [
   { e: '💪', m: 'Du är grym!' },
@@ -22,6 +23,7 @@ export default function Friends({ s, now, family = false }) {
   const ids = Object.keys(s.profiles).filter((id) => s.profiles[id]?.goalWeight);
   const others = ids.filter((id) => id !== s.me);
   const nameOf = (id) => s.profiles[id]?.name || 'Kompisen';
+  const myP = s.profiles[s.me] || {};
   const myCheers = s.cheers.filter((c) => c.to_user === s.me && c.emoji !== CHAT).slice(0, 10);
 
   if (family) {
@@ -38,10 +40,11 @@ export default function Friends({ s, now, family = false }) {
     <div className="page">
       <Journey s={s} ids={ids} now={now} />
       <InviteCard />
-      {ids.length > 1 && <Battle s={s} ids={ids} date={date} />}
-      <Chat s={s} others={others} />
-      <h2 className="center-text">Nu fan kör vi! 🔥</h2>
-      {ids.map((id) => {
+      <ViewSettings profile={myP} />
+      {ids.length > 1 && !isHidden(myP, 'battle') && <Battle s={s} ids={ids} date={date} />}
+      {!isHidden(myP, 'chat') && <Chat s={s} others={others} />}
+      {!isHidden(myP, 'cards') && <h2 className="center-text">Nu fan kör vi! 🔥</h2>}
+      {!isHidden(myP, 'cards') && ids.map((id) => {
         const p = s.profiles[id];
         const ent = forUser(s, id);
         const d = dayStats(ent, p, date);
@@ -99,7 +102,7 @@ export default function Friends({ s, now, family = false }) {
         <div className="card"><p>Bjud in kompisen! Skicka länken till appen så hon kan skapa ett konto, så dyker hon upp här. 💌</p></div>
       )}
       <MyCheers cheers={myCheers} nameOf={nameOf} />
-      <FamilyGoals s={s} date={date} />
+      {!isHidden(myP, 'family') && <FamilyGoals s={s} date={date} />}
       {s.profiles[s.me]?.goalWeight && (
         <details className="card weight-fold">
           <summary>🙋‍♀️ Resan och jag <span className="muted small">vikt, mått och mens (tryck)</span></summary>
