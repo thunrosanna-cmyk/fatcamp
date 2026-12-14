@@ -396,25 +396,33 @@ function EditFood({ entry, onClose }) {
 
 function KcalGoal({ profile, t, onClose }) {
   const [adj, setAdj] = useState(Number(profile.kcalAdjust) || 0);
+  const [own, setOwn] = useState('');
   const [prot, setProt] = useState(profile.proteinGoal || '');
   if (!t) return null;
+  const floor = t.floor || 1200;
   const auto = t.auto ?? t.target;
-  const target = Math.max(t.floor || 1200, auto + adj);
-  const loss = Math.round(((t.maintenance - target) * 7 / 7700) * 100) / 100;
-  const save = () => { actions.setProfile({ kcalAdjust: adj, proteinGoal: Number(prot) || undefined }); celebrate('Nytt mål. Nu fan kör vi! 🔥'); onClose(); };
+  const target = Math.max(floor, auto + adj);
+  const perMonth = (kcal) => Math.round(((t.maintenance - kcal) * 30.4 / 7700) * 10) / 10;
+  const fmt = (n) => String(n).replace('.', ',');
+  const twoKg = Math.round((t.maintenance - (2 * 7700) / 30.4) / 10) * 10;
+  const pick = (kcal) => { setOwn(''); setAdj(kcal - auto); };
+  const typeOwn = (v) => { setOwn(v); const n = Number(v); if (n >= 500) setAdj(Math.round(n) - auto); };
+  const save = () => { actions.setProfile({ kcalAdjust: target - auto, proteinGoal: Number(prot) || undefined }); celebrate('Nytt mål. Nu fan kör vi! 🔥'); onClose(); };
+  const opts = [['Auto', auto], ['−200', auto - 200], ['−300', auto - 300], ['−500', auto - 500], ['📉 2 kg/mån', twoKg]];
   return (
     <Modal title="🎯 Ditt kalorimål" onClose={onClose}>
       <div className="center">
         <div className="ring-big">{target} kcal</div>
-        <div className="muted small">ca {String(loss).replace(".", ",")} kg/vecka · appen räknade {auto} kcal</div>
+        <div className="muted small">ca <b>{fmt(perMonth(target))} kg/månad</b> · appen räknade {auto} kcal</div>
       </div>
       <p className="small">Går det för långsamt? Dra ner. Träning räknas aldrig in, den är bara bonus.</p>
-      <div className="seg seg5">
-        {[0, -100, -200, -300, -400].map((v) => (
-          <button key={v} className={adj === v ? 'on' : ''} onClick={() => setAdj(v)}>{v === 0 ? 'Auto' : v}</button>
+      <div className="seg seg5 kcal-opts">
+        {opts.map(([l, kcal]) => (
+          <button key={l} className={!own && Math.max(floor, kcal) === target ? 'on' : ''} onClick={() => pick(kcal)}>{l}</button>
         ))}
       </div>
-      {target <= (t.floor || 1200) && <p className="muted small">Lägre än {t.floor || 1200} kcal går inte. Det är golvet för att det ska vara hållbart.</p>}
+      <label>✍️ Eller skriv eget mål (kcal/dag)<NumberInput value={own} placeholder={String(target)} onChange={typeOwn} /></label>
+      {(auto + adj < floor) && <p className="muted small">Lägre än {floor} kcal går inte. Det är golvet för att det ska vara hållbart, så målet blir {floor}.</p>}
       <label>🍗 Proteinmål (g/dag)<NumberInput value={prot} placeholder={String(Math.round(((profile.goalWeight || 65) * 1.6) / 5) * 5)} onChange={setProt} /></label>
       <button className="btn big" onClick={save}>Spara</button>
     </Modal>

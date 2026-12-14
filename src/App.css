@@ -659,3 +659,4 @@ button.wday:disabled { cursor: default; }
 .stats3 .bonus span { font-size: 11px; }
 .bonus-note { margin-top: 8px; }
 @media (prefers-color-scheme: dark) { .protein-box.big { background: linear-gradient(135deg, #3a2150, #183a38); } }
+.kcal-opts button { font-size: 13px; }
