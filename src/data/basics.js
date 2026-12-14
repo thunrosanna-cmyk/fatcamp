@@ -37,6 +37,10 @@ export const BASICS = [
   { meal: 'middag', name: 'Krämiga kycklingkorvar med dijon', emoji: '🌭', kcal: 520, protein: 34, min: 20,
     ing: ['4 små kycklingkorvar', '25 g lätt färskost', '1 dl kycklingbuljong', '1 tsk dijonsenap', '30 g riven ost'],
     steps: ['Stek korvarna.', 'Häll i buljong, färskost och senap, låt puttra till krämig sås.', 'Toppa med osten.'] },
+  { meal: 'middag', name: 'Crispy rice-bowl med lax', emoji: '🍣', kcal: 665, protein: 38, min: 30, portions: 2,
+    ing: ['ca 3 dl kokt basmatiris (gärna från igår)', '2 msk chilihonung + 2 tsk kokosaminos eller japansk soja', 'Olivolja på sprayflaska', '2 laxfiléer à ca 110 g', 'Salt, vitlökspulver, paprikapulver', '1 gurka i skivor', '½ avokado i tärningar', 'ca 2 dl edamamebönor', '2–4 noriark, rivna', '2 msk vårlök + 2 tsk sesamfrön'],
+    dressing: ['2 msk grekisk yoghurt', '2 msk sriracha', '2 tsk chilihonung', '2 tsk kokosaminos eller soja', '1 tsk dijonsenap'],
+    steps: ['Ugnen på 200°, bakplåtspapper på två plåtar.', 'Vänd riset med chilihonung och kokosaminos, bred ut på ena plåten, spraya med olja. In 15–20 min, vänd halvvägs, tills det är krispigt.', 'Krydda laxen och lägg in på andra plåten de sista 10–12 min (eller airfryer 180° i 8–10 min).', 'Rör ihop dressingen.', 'Fördela riset i två skålar med gurka, avokado och edamame. Smula laxen över.', 'Ringla dressing och toppa med nori, vårlök och sesam. Mjölkfritt? Byt till kokosyoghurt.'] },
 ];
 
 export const BASIC_MEALS = [
