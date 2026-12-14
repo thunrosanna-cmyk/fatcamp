@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { isoWeek, todayStr } from '../lib/calc';
 import { recipesForWeek, RECIPES } from '../data/recipes';
+import { BASICS, BASIC_MEALS } from '../data/basics';
 import { actions } from '../lib/store';
 import { Modal, celebrate, NumberInput } from './ui';
 import { recipeAI, shrink, uploadPhoto, usePhotoUrl } from '../lib/photos';
@@ -31,9 +32,9 @@ function RecipeCard({ r, open, onToggle, footer, fav, onFav, onEdit }) {
           {r.dressing?.length > 0 && <><h4>Dressing</h4><ul>{r.dressing.map((x, i) => <li key={i}>{x}</li>)}</ul></>}
           {r.steps?.length > 0 && <><h4>Gör så här</h4><ol>{r.steps.map((x, i) => <li key={i}>{x}</li>)}</ol></>}
           <div className="grid2">
-            {['lunch', 'middag'].map((meal) => (
+            {(r.meal ? [r.meal] : ['lunch', 'middag']).map((meal) => (
               <button key={meal} className="btn ghost" onClick={() => { actions.add('food', { meal, name: r.name, kcal: r.kcal, protein: r.protein || 0 }); celebrate('Smaklig måltid! Kör! 😋'); }}>
-                Ät som {meal}
+                Ät som {meal === 'mellis' ? 'mellanmål' : meal}
               </button>
             ))}
           </div>
@@ -62,7 +63,9 @@ export default function Recipes({ s, now }) {
   const all = [
     ...ours.map((e) => ({ key: e.id, r: { ...e.data, by: nameOf(e.userId) } })),
     ...RECIPES.map((r) => ({ key: 'b' + r.name, r })),
+    ...BASICS.map((r) => ({ key: 's' + r.name, r })),
   ];
+  const [bMeal, setBMeal] = useState(() => { const h = now?.getHours?.() ?? 12; return h < 10 ? 'frukost' : h < 14 ? 'lunch' : h < 17 ? 'mellis' : 'middag'; });
   const favList = favs.map((n) => all.find((x) => x.r.name === n)).filter(Boolean);
   const card = (key, r, footer, onEdit) => (
     <RecipeCard key={key} r={r} open={open === key} onToggle={() => setOpen(open === key ? null : key)} footer={footer} fav={isFav(r)} onFav={() => toggleFav(r)} onEdit={onEdit} />
@@ -74,6 +77,15 @@ export default function Recipes({ s, now }) {
         <h2>❤️ Mina favoriter</h2>
         {favList.map((x) => card('f' + x.key, x.r))}
       </>}
+      <h2>🎯 Standardmål</h2>
+      <p className="muted">Snabbt, proteinrikt och snålt på kalorier. Välj en per måltid, så landar dagen runt 1400–1500 kcal och massor av protein. 💪</p>
+      <div className="prog-kinds">
+        {BASIC_MEALS.map((m) => (
+          <button key={m.id} className={'chip' + (bMeal === m.id ? ' on' : '')} onClick={() => setBMeal(m.id)}>{m.emoji} {m.label}</button>
+        ))}
+      </div>
+      {BASICS.filter((r) => r.meal === bMeal).map((r) => card('s' + r.name, r))}
+
       <div className="between">
         <h2>🥗 Våra recept</h2>
         <button className="btn small-btn" onClick={() => setEditing({})}>＋ Lägg till</button>
