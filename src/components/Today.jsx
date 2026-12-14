@@ -28,6 +28,7 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
   const w = weekWorkouts(entries, date);
   const [adding, setAdding] = useState(null);
   const [editFood, setEditFood] = useState(null);
+  const [goalOpen, setGoalOpen] = useState(false);
   const over = s.remaining < 0;
 
   return (
@@ -51,21 +52,23 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
       {!isToday && <button className="pepp back-today" onClick={() => setDay(null)}>Du fyller i en tidigare dag. Glömt? Inga problem! Tryck här för att gå tillbaka till idag ↩️</button>}
 
       <div className="card center">
-        <Ring value={s.eaten} max={s.target + s.burned} over={over}>
-          <div className="ring-big">{Math.abs(Math.round(s.remaining))}</div>
-          <div className="ring-small">{over ? 'kcal över, helt okej!' : isToday ? 'kcal kvar idag' : 'kcal kvar den dagen'}</div>
-        </Ring>
-        <div className="protein-box">
-          <div className="between"><b>🍗 Protein</b><span><b>{s.protein}</b> / {s.proteinGoal} g</span></div>
+        <div className="protein-box big">
+          <div className="between"><b>🍗 Protein först!</b><span><b>{s.protein}</b> / {s.proteinGoal} g</span></div>
           <Bar value={s.protein} max={s.proteinGoal} color="linear-gradient(90deg,var(--purple),var(--teal))" />
-          <div className="muted small">{s.protein >= s.proteinGoal ? 'Proteinmålet klart! Musklerna jublar! 💪🔥' : s.protein === 0 ? 'Protein bygger musklerna. In med det! 🍗' : `${s.proteinGoal - s.protein} g kvar. Kör! 💪`}</div>
+          <div className="small">{s.protein >= s.proteinGoal ? 'Proteinmålet klart! Musklerna jublar! 💪🔥' : s.protein === 0 ? 'Börja dagen med protein. Ägg, kvarg, kyckling. In med det! 🍗' : <><b>{s.proteinGoal - s.protein} g kvar.</b> Protein håller dig mätt och bygger muskler. Kör! 💪</>}</div>
         </div>
+        <Ring value={s.eaten} max={s.target} over={over}>
+          <div className="ring-big">{Math.abs(Math.round(s.remaining))}</div>
+          <div className="ring-small">{over ? 'kcal över målet' : isToday ? 'kcal kvar idag' : 'kcal kvar den dagen'}</div>
+        </Ring>
         <div className="stats3">
-          <div><b>{s.target}</b><span>Mål</span></div>
+          <button className="stat-btn" onClick={() => setGoalOpen(true)}><b>{s.target} ✏️</b><span>Mål</span></button>
           <div><b>{s.eaten}</b><span>Ätit</span></div>
-          <div><b>+{s.burned}</b><span>Rörelse</span></div>
+          <div className="bonus"><b>🔥 +{s.burned}</b><span>Bonus, räknas ej</span></div>
         </div>
+        {s.burned > 0 && <div className="muted small bonus-note">Träningen är bonus. Du har <b>+{s.burned} kcal</b> extra om du verkligen behöver, men håll målet så går det fortare! 💪</div>}
       </div>
+      {goalOpen && <KcalGoal profile={profile} t={s.t} onClose={() => setGoalOpen(false)} />}
 
       {MEALS.map((m) => {
         const items = s.foods.filter((f) => f.data.meal === m.id);
@@ -387,6 +390,33 @@ function EditFood({ entry, onClose }) {
         <button className="btn big" onClick={save}>Spara 💪</button>
         <button className="btn ghost" onClick={() => { actions.remove(entry.id); onClose(); }}>Ta bort</button>
       </div>
+    </Modal>
+  );
+}
+
+function KcalGoal({ profile, t, onClose }) {
+  const [adj, setAdj] = useState(Number(profile.kcalAdjust) || 0);
+  const [prot, setProt] = useState(profile.proteinGoal || '');
+  if (!t) return null;
+  const auto = t.auto ?? t.target;
+  const target = Math.max(t.floor || 1200, auto + adj);
+  const loss = Math.round(((t.maintenance - target) * 7 / 7700) * 100) / 100;
+  const save = () => { actions.setProfile({ kcalAdjust: adj, proteinGoal: Number(prot) || undefined }); celebrate('Nytt mål. Nu fan kör vi! 🔥'); onClose(); };
+  return (
+    <Modal title="🎯 Ditt kalorimål" onClose={onClose}>
+      <div className="center">
+        <div className="ring-big">{target} kcal</div>
+        <div className="muted small">ca {String(loss).replace(".", ",")} kg/vecka · appen räknade {auto} kcal</div>
+      </div>
+      <p className="small">Går det för långsamt? Dra ner. Träning räknas aldrig in, den är bara bonus.</p>
+      <div className="seg seg5">
+        {[0, -100, -200, -300, -400].map((v) => (
+          <button key={v} className={adj === v ? 'on' : ''} onClick={() => setAdj(v)}>{v === 0 ? 'Auto' : v}</button>
+        ))}
+      </div>
+      {target <= (t.floor || 1200) && <p className="muted small">Lägre än {t.floor || 1200} kcal går inte. Det är golvet för att det ska vara hållbart.</p>}
+      <label>🍗 Proteinmål (g/dag)<NumberInput value={prot} placeholder={String(Math.round(((profile.goalWeight || 65) * 1.6) / 5) * 5)} onChange={setProt} /></label>
+      <button className="btn big" onClick={save}>Spara</button>
     </Modal>
   );
 }

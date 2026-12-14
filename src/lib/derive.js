@@ -14,7 +14,7 @@ export function dayStats(entries, profile, date = todayStr()) {
   const stepBonus = stepsKcal(Math.max(0, steps - 5000), weight || 70);
   const burned = workouts.reduce((s, e) => s + (Number(e.data.kcal) || 0), 0) + stepBonus;
   const target = t?.target || 0;
-  return { weight, t, foods, eaten, protein, proteinGoal: proteinGoal(profile), workouts, steps, stepBonus, burned, target, remaining: target + burned - eaten };
+  return { weight, t, foods, eaten, protein, proteinGoal: proteinGoal(profile), workouts, steps, stepBonus, burned, target, remaining: target - eaten };  // träning räknas inte in, bara bonus
 }
 
 export function weekWorkouts(entries, date = todayStr()) {
@@ -44,6 +44,10 @@ export function headline(entries, profile, now = new Date()) {
   if (!s.foods.length) out.push({ tone: hour < 10 ? 'sun' : 'nudge', text: hour < 10 ? pepp.morning() : pepp.notLogged() });
   else if (s.remaining < -150) out.push({ tone: 'love', text: pepp.over() });
   else out.push({ tone: 'win', text: pepp.onTrack() });
+  // Protein först: pusha om man ligger efter dagens takt
+  const pace = hour < 10 ? 0.15 : hour < 14 ? 0.35 : hour < 18 ? 0.6 : 0.85;
+  if (s.foods.length && s.protein < s.proteinGoal * pace) out.unshift({ tone: 'nudge', text: pepp.protein(s.proteinGoal - s.protein) });
+  else if (s.protein >= s.proteinGoal) out.push({ tone: 'fire', text: pepp.proteinDone() });
   if (st >= 2) out.push({ tone: 'fire', text: pepp.streak(st) });
   if (goal) {
     // "veckomålet klart" visas redan i Veckans pass-kortet

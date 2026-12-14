@@ -48,9 +48,15 @@ export function calorieTarget(profile, currentWeight, date = todayStr()) {
   const needed = (kgLeft * KCAL_PER_KG) / daysLeft;
   const deficit = Math.min(1000, needed);
   const floor = profile.sex === 'man' ? 1500 : 1200;
-  const target = Math.max(floor, Math.round((maintenance - deficit) / 10) * 10);
+  const auto = Math.max(floor, Math.round((maintenance - deficit) / 10) * 10);
+  // Egen justering (t.ex. -200 om man går ner för långsamt). Aldrig under golvet.
+  const adjust = Number(profile.kcalAdjust) || 0;
+  const target = Math.max(floor, auto + adjust);
   return {
     target,
+    auto,
+    adjust,
+    floor,
     maintenance: Math.round(maintenance),
     deficit: Math.round(maintenance - target),
     daysLeft,

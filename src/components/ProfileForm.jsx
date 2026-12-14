@@ -59,7 +59,7 @@ export default function ProfileForm({ profile, onSave, intro, saveLabel = 'Spara
       {preview && (
         <div className="preview">
           Ditt dagliga mål blir ca <b>{preview.target} kcal</b>, vilket ger runt <b>{preview.weeklyLossKg} kg/vecka</b>.
-          {preview.deficit >= 1000 && <> Vi har satt ett tak så det blir hållbart, och träning och steg ger extra utrymme! 💪</>}
+          {preview.deficit >= 1000 && <> Vi har satt ett tak så det blir hållbart. Träning visas som bonus, du håller kalorierna ändå! 💪</>}
         </div>
       )}
       <button className="btn big" disabled={!valid}>{saveLabel}</button>

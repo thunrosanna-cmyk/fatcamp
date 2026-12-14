@@ -49,6 +49,16 @@ const WEIGHT_UP = [
   'Vågen svajar. Skit i den, trenden räknas. Kör! 💪',
   'Vatten och salt, inget annat. Kör vidare! 🔥',
 ];
+const PROTEIN = [
+  (g) => `${g} g protein kvar. Kyckling, kvarg, ägg. In med det! 🍗`,
+  (g) => `Proteinet släpar! ${g} g kvar. Musklerna skriker! 💪`,
+  (g) => `Protein före allt. ${g} g kvar idag. Kör! 🥚`,
+  (g) => `Mätt och stark = protein. ${g} g kvar, fixa det! 🍗🔥`,
+];
+const PROTEIN_DONE = [
+  'Proteinmålet KLART! Musklerna jublar! 💪🔥',
+  'Protein i mål. Maskin! 🍗👑',
+];
 const STREAK = (n) => `${n} dagar i rad! Nu fan kör vi! 🔥`;
 
 export const pepp = {
@@ -60,6 +70,8 @@ export const pepp = {
   workoutDone: (s = daySeed()) => pick(WORKOUT_DONE, s),
   weightDown: (s = daySeed()) => pick(WEIGHT_DOWN, s),
   weightUp: (s = daySeed()) => pick(WEIGHT_UP, s),
+  protein: (g, s = daySeed()) => pick(PROTEIN, s)(g),
+  proteinDone: (s = daySeed()) => pick(PROTEIN_DONE, s),
   streak: STREAK,
 };
 
