@@ -113,6 +113,22 @@ export const HOME_PROGRAMS = [
     notes: ['Kör övningarna i rad, vila 30 sek mellan och 1 min mellan varven.', 'Benen ska skaka efteråt. Då har du gjort rätt 😅'],
   },
   {
+    id: 'hem-benbooty', home: true, name: 'Ben & booty kroppsvikt', emoji: '🍑', minutes: 40,
+    sub: 'Rosannas pass 15/12 · kroppsvikt + gummiband · 3 varv',
+    exercises: [
+      { name: 'Squat, hel + halv', sets: '3 × 10 + 10', gear: 'Ingen utrustning', tip: '10 hela djupa, direkt 10 halva pulser i botten. Det ska brinna 🔥', weight: 'Kroppsvikt' },
+      { name: 'Bulgarisk split squat', sets: '3 × 10 per ben', gear: 'Stol/soffa', tip: 'Bakre foten på stolen, sjunk rakt ner, tryck upp genom främre hälen.', weight: 'Kroppsvikt' },
+      { name: 'Höftlyft med svart band', sets: '3 × 15', gear: 'Svart gummiband + matta', tip: 'Bandet ovanför knäna, tryck ut mot bandet och kläm rumpan i toppen.', weight: 'Svart band' },
+      { name: 'Pistolsquat', sets: '3 × 5 per ben', gear: 'Stol att sätta sig mot', tip: 'Sätt dig ner mot en stol på ett ben om den hela är för tung. Kontroll!', weight: 'Kroppsvikt' },
+      { name: 'Krabbgång med 3 svarta band', sets: '3 × 10 steg åt varje håll', gear: '3 svarta gummiband', tip: 'Låg position, tårna framåt, håll spänningen hela tiden.', weight: '3 svarta band' },
+      { name: 'Jägarvila', sets: '3 × 1 min', gear: 'Vägg', tip: 'Rygg mot väggen, 90° i knäna. Bit ihop! 😅', weight: 'Kroppsvikt' },
+      { name: 'Tåhävningar, varannan', sets: '3 × 15 per ben', gear: 'Trappsteg eller golv', tip: 'Ett ben i taget, hela vägen upp och långsamt ner.', weight: 'Kroppsvikt' },
+      { name: 'Mage: crunches med raka ben', sets: '3 × 15', gear: 'Matta', tip: 'Benen rakt upp i luften, sträck händerna mot tårna.', weight: 'Kroppsvikt' },
+      { name: 'Stretch', sets: '5 min', gear: 'Matta', tip: 'Lår, rumpa, vader och höftböjare. Du är grym! 💃', weight: '' },
+    ],
+    notes: ['Vila 30 sek mellan övningarna och 1 min mellan varven.', 'Fulast vinner. Kör! 💃💃💃'],
+  },
+  {
     id: 'hem30-styrka', home: true, name: 'Helkroppsstyrka 30', emoji: '💪', minutes: 30,
     sub: '30 min · hantlar + matta · 3 set per övning',
     exercises: [
