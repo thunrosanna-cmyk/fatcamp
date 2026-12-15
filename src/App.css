@@ -660,3 +660,6 @@ button.wday:disabled { cursor: default; }
 .bonus-note { margin-top: 8px; }
 @media (prefers-color-scheme: dark) { .protein-box.big { background: linear-gradient(135deg, #3a2150, #183a38); } }
 .kcal-opts button { font-size: 13px; }
+.mv-band { stroke: #1b1220; stroke-width: 3; stroke-linecap: round; }
+.mv-bandring { fill: none; stroke: #1b1220; stroke-width: 2.5; }
+@media (prefers-color-scheme: dark) { .mv-band, .mv-bandring { stroke: #fbeff5; } }
