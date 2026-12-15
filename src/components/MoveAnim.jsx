@@ -68,6 +68,7 @@ function shapes(s, front) {
 }
 
 const RED = '#ff1f4b';
+const INK = { stroke: '#2a2230', strokeWidth: 0.7, strokeLinejoin: 'round' };
 const RED_PARTS = {
   quads: ['thigh', 'farThigh'], hams: ['thigh', 'farThigh'], calves: ['shin', 'farShin'],
   arms: ['upper', 'fore', 'farUpper', 'farFore'], core: ['core'], chest: ['chest'], back: ['backm'], shoulders: ['upper', 'farUpper'],
@@ -86,7 +87,7 @@ export default function MoveAnim({ move }) {
     <animate attributeName={attr} values={`${a};${b};${a}`} keyTimes="0;0.5;1" dur={dur} repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" />
   );
   const g = (id) => `url(#${uid}${id})`;
-  const shape = (k, fill, key = k) => <path key={key} d={A[k]} fill={fill}>{anim('d', A[k], B[k])}</path>;
+  const shape = (k, fill, key = k, ink = true) => <path key={key} d={A[k]} fill={fill} {...(ink ? INK : {})}>{anim('d', A[k], B[k])}</path>;
   const circ = (a, b, r, fill, extra = {}) => (
     <circle r={r} cx={a[0]} cy={a[1]} fill={fill} {...extra}>{anim('cx', a[0], b[0])}{anim('cy', a[1], b[1])}</circle>
   );
@@ -94,7 +95,7 @@ export default function MoveAnim({ move }) {
   const faceAt = (s) => { if (front) return add(s.h, [0, 1]); const b = perp(unit(s.n, s.p)); return add(add(s.h, b, -1.3), [0, 0.4]); };
   const gluteAt = (s) => add(lerp(s.n, s.p, 0.93), perp(unit(s.n, s.p)), 4.6);
   const skinFar = g(front ? 'skin' : 'skinF'), legFar = g(front ? 'leg' : 'legF');
-  const shoe = { stroke: '#9a8fa5', strokeWidth: 0.8 };
+  const shoe = { stroke: '#2a2230', strokeWidth: 0.7 };
 
   return (
     <figure className="move-fig">
@@ -116,15 +117,15 @@ export default function MoveAnim({ move }) {
 
         {/* bortre sidan */}
         {shape('farUpper', skinFar)}{shape('farFore', skinFar)}
-        {dot('w2', 1.9, skinFar)}
+        {dot('w2', 1.9, skinFar, 0, 0, INK)}
         {shape('farThigh', legFar)}{shape('farShin', legFar)}
         {dot('f2', 3, front ? '#fff' : '#ddd', 0, 0, shoe)}
 
         {/* huvud */}
         {shape('pony', g('hair'))}
         {shape('neck', g('skin'))}
-        {dot('h', 6.2, g('hair'))}
-        {circ(faceAt(m.a), faceAt(m.b), 5.3, g('skin'))}
+        {dot('h', 6.2, g('hair'), 0, 0, INK)}
+        {circ(faceAt(m.a), faceAt(m.b), 5.3, g('skin'), INK)}
 
         {/* kropp */}
         {shape('body', g('skin'))}
@@ -133,11 +134,11 @@ export default function MoveAnim({ move }) {
         {shape('thigh', g('leg'))}{shape('shin', g('leg'))}
         {dot('f1', 3.2, '#fff', 0, 0, shoe)}
         {shape('upper', g('skin'))}{shape('fore', g('skin'))}
-        {dot('w1', 2, g('skin'))}
+        {dot('w1', 2, g('skin'), 0, 0, INK)}
 
         {/* där det ska bränna */}
         <g filter={g('glow')} opacity=".72">
-          {hot.flatMap((h) => (RED_PARTS[h] || []).map((k) => shape(k, RED, h + k)))}
+          {hot.flatMap((h) => (RED_PARTS[h] || []).map((k) => shape(k, RED, h + k, false)))}
           {hot.includes('glutes') && (front
             ? <>{dot('p', 4.2, RED, -5, 1)}{dot('p', 4.2, RED, 5, 1)}</>
             : circ(gluteAt(m.a), gluteAt(m.b), 5.4, RED))}
