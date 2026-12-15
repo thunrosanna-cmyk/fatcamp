@@ -67,6 +67,21 @@ export const MOVES = {
     b: { h: [36, 66], n: [42, 72], p: [58, 84], e1: [52, 60], w1: [60, 50], e2: [51, 61], w2: [59, 51], k1: [60, 64], f1: [62, 44], k2: [59, 64], f2: [61, 44] } },
 };
 
+// Var det ska kännas (visas i rött)
+export const MUSCLES = {
+  jacks: ['calves', 'quads'], highknees: ['quads', 'core'], gobletsquat: ['quads', 'glutes'], sumosquat: ['glutes', 'quads'],
+  pushup: ['chest', 'arms', 'core'], row: ['back', 'arms'], onearmrow: ['back', 'arms'], bridge: ['glutes', 'hams'], bridge1: ['glutes', 'hams'],
+  plank: ['core'], planktap: ['core', 'shoulders'], climbers: ['core', 'quads'], deadbug: ['core'], twist: ['core'],
+  rdl: ['hams', 'glutes'], press: ['shoulders', 'arms'], thruster: ['quads', 'glutes', 'shoulders'], lungeback: ['glutes', 'quads'],
+  lungefwd: ['glutes', 'quads'], jumpsquat: ['quads', 'glutes', 'calves'], stretch: [],
+  squat: ['quads', 'glutes'], bulgarian: ['glutes', 'quads'], pistol: ['quads', 'glutes'], crabwalk: ['glutes'],
+  bridgeband: ['glutes'], wallsit: ['quads'], calfraise: ['calves'], crunch: ['core'],
+};
+export const MUSCLE_LABEL = {
+  quads: 'framsida lår', hams: 'baksida lår', glutes: 'rumpa', calves: 'vader', core: 'mage',
+  back: 'rygg', chest: 'bröst', shoulders: 'axlar', arms: 'armar',
+};
+
 // Vilken animation hör till vilken övning (matchar på namnet)
 export function moveFor(name) {
   const n = name.toLowerCase();

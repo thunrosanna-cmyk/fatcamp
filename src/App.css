@@ -351,9 +351,6 @@ button.wday:disabled { cursor: default; }
 .mv-floor { stroke: var(--line); stroke-width: 1.5; }
 .mv-mat { fill: var(--purple); opacity: .25; }
 .mv-chair { stroke: var(--muted, #999); stroke-width: 3; fill: none; stroke-linecap: round; }
-.mv-body { stroke: var(--pink); stroke-width: 5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.mv-far { stroke: var(--pink); stroke-opacity: .4; stroke-width: 5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.mv-head { fill: var(--pink); }
 .mv-db { fill: #3b3346; stroke: #fff; stroke-width: 1; }
 .weekgoal { cursor: pointer; }
 .food-stars { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.25); }
@@ -663,3 +660,21 @@ button.wday:disabled { cursor: default; }
 .mv-band { stroke: #1b1220; stroke-width: 3; stroke-linecap: round; }
 .mv-bandring { fill: none; stroke: #1b1220; stroke-width: 2.5; }
 @media (prefers-color-scheme: dark) { .mv-band, .mv-bandring { stroke: #fbeff5; } }
+
+.move-fig { margin: 8px auto 4px; max-width: 220px; }
+.move-fig .move-anim { margin: 0 auto; }
+.mv-skin, .mv-leg, .mv-top, .mv-hot { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mv-skin { stroke: #f1c3a5; }
+.mv-leg { stroke: #3b3346; }
+.mv-top { stroke: var(--pink); }
+.mv-far { stroke-opacity: .55; }
+.mv-face { fill: #f1c3a5; }
+.mv-hair { fill: #5b3a29; }
+.mv-glute { fill: #3b3346; }
+.mv-glute.hot { fill: #e11d48; }
+.mv-hot { stroke: #e11d48; stroke-opacity: .9; }
+.mv-shoe { fill: #fff; stroke: #9a8fa5; stroke-width: 1.2; }
+.mv-far-shoe { opacity: .6; }
+.mv-cap { font-size: 12px; font-weight: 800; color: #e11d48; text-align: center; margin-top: 2px; }
+.mv-cap-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e11d48; vertical-align: middle; }
+@media (prefers-color-scheme: dark) { .mv-leg, .mv-glute { stroke: #6b5d7a; } .mv-glute { fill: #6b5d7a; } }
