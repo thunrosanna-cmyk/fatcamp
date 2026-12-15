@@ -347,7 +347,7 @@ button.wday:disabled { cursor: default; }
 .food-form .auto-text { min-height: 120px; font-size: 17px; }
 .name-field input { border: 2px solid var(--pink); font-size: 17px; font-weight: 700; }
 .home-head { margin-top: 16px; }
-.move-anim { width: 100%; max-width: 200px; display: block; margin: 8px auto 4px; background: var(--bg2); border-radius: 16px; }
+.move-anim { width: 100%; max-width: 200px; display: block; margin: 8px auto 4px; background: linear-gradient(180deg, #ffffff, #fdf1f5); border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
 .mv-floor { stroke: var(--line); stroke-width: 1.5; }
 .mv-mat { fill: var(--purple); opacity: .25; }
 .mv-chair { stroke: var(--muted, #999); stroke-width: 3; fill: none; stroke-linecap: round; }
@@ -659,7 +659,6 @@ button.wday:disabled { cursor: default; }
 .kcal-opts button { font-size: 13px; }
 .mv-band { stroke: #1b1220; stroke-width: 3; stroke-linecap: round; }
 .mv-bandring { fill: none; stroke: #1b1220; stroke-width: 2.5; }
-@media (prefers-color-scheme: dark) { .mv-band, .mv-bandring { stroke: #fbeff5; } }
 
 .move-fig { margin: 8px auto 4px; max-width: 220px; }
 .move-fig .move-anim { margin: 0 auto; }
@@ -677,5 +676,5 @@ button.wday:disabled { cursor: default; }
 .mv-far-shoe { opacity: .6; }
 .mv-cap { font-size: 12px; font-weight: 800; color: #e11d48; text-align: center; margin-top: 2px; }
 .mv-cap-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e11d48; vertical-align: middle; }
-@media (prefers-color-scheme: dark) { .mv-leg, .mv-glute { stroke: #6b5d7a; } .mv-glute { fill: #6b5d7a; } }
 .mv-shadow { fill: #000; opacity: .07; }
+.move-anim .mv-chair { stroke: #9a8fa5; }

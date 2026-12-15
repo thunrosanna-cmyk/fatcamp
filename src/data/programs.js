@@ -122,7 +122,7 @@ export const HOME_PROGRAMS = [
       { name: 'Pistolsquat', sets: '3 × 5 per ben', gear: 'Stol att sätta sig mot', tip: 'Sätt dig ner mot en stol på ett ben om den hela är för tung. Kontroll!', weight: 'Kroppsvikt' },
       { name: 'Krabbgång med 3 svarta band', sets: '3 × 10 steg åt varje håll', gear: '3 svarta gummiband', tip: 'Låg position, tårna framåt, håll spänningen hela tiden.', weight: '3 svarta band' },
       { name: 'Jägarvila', sets: '3 × 1 min', gear: 'Vägg', tip: 'Rygg mot väggen, 90° i knäna. Bit ihop! 😅', weight: 'Kroppsvikt' },
-      { name: 'Tåhävningar, varannan', sets: '3 × 15 per ben', gear: 'Trappsteg eller golv', tip: 'Ett ben i taget, hela vägen upp och långsamt ner.', weight: 'Kroppsvikt' },
+      { name: 'Fallande ben', sets: '3 × 12', gear: 'Matta', tip: 'Ligg på rygg, raka ben rakt upp. Sänk dem långsamt mot golvet utan att svanka, och upp igen. Tryck ländryggen i mattan!', weight: 'Kroppsvikt' },
       { name: 'Mage: crunches med raka ben', sets: '3 × 15', gear: 'Matta', tip: 'Benen rakt upp i luften, sträck händerna mot tårna.', weight: 'Kroppsvikt' },
       { name: 'Stretch', sets: '5 min', gear: 'Matta', tip: 'Lår, rumpa, vader och höftböjare. Du är grym! 💃', weight: '' },
     ],

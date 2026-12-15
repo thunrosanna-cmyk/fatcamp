@@ -65,6 +65,8 @@ export const MOVES = {
     b: { h: [61, 7], n: [61, 15], p: [61, 43], e1: [62, 29], w1: [63, 43], e2: [60, 29], w2: [59, 43], k1: [62, 64], f1: [63, 86], k2: [65, 61], f2: [55, 71] } },
   crunch: { mat: true, dur: 1.8, a: { h: [22, 80], n: [30, 82], p: [58, 84], e1: [38, 72], w1: [46, 62], e2: [37, 73], w2: [45, 63], k1: [60, 64], f1: [62, 44], k2: [59, 64], f2: [61, 44] },
     b: { h: [36, 66], n: [42, 72], p: [58, 84], e1: [52, 60], w1: [60, 50], e2: [51, 61], w2: [59, 51], k1: [60, 64], f1: [62, 44], k2: [59, 64], f2: [61, 44] } },
+  leglower: { mat: true, dur: 3, a: { h: [22, 80], n: [30, 82], p: [58, 84], e1: [42, 87], w1: [54, 88], e2: [42, 87], w2: [54, 88], k1: [62, 64], f1: [64, 44], k2: [61, 64], f2: [63, 44] },
+    b: { h: [22, 80], n: [30, 82], p: [58, 84], e1: [42, 87], w1: [54, 88], e2: [42, 87], w2: [54, 88], k1: [78, 80], f1: [98, 78], k2: [78, 81], f2: [98, 79] } },
 };
 
 // Var det ska kännas (visas i rött)
@@ -75,7 +77,7 @@ export const MUSCLES = {
   rdl: ['hams', 'glutes'], press: ['shoulders', 'arms'], thruster: ['quads', 'glutes', 'shoulders'], lungeback: ['glutes', 'quads'],
   lungefwd: ['glutes', 'quads'], jumpsquat: ['quads', 'glutes', 'calves'], stretch: [],
   squat: ['quads', 'glutes'], bulgarian: ['glutes', 'quads'], pistol: ['quads', 'glutes'], crabwalk: ['glutes'],
-  bridgeband: ['glutes'], wallsit: ['quads'], calfraise: ['calves'], crunch: ['core'],
+  bridgeband: ['glutes'], wallsit: ['quads'], calfraise: ['calves'], crunch: ['core'], leglower: ['core'],
 };
 export const MUSCLE_LABEL = {
   quads: 'framsida lår', hams: 'baksida lår', glutes: 'rumpa', calves: 'vader', core: 'mage',
@@ -87,7 +89,7 @@ export function moveFor(name) {
   const n = name.toLowerCase();
   const rules = [
     ['krabb', 'crabwalk'], ['pistol', 'pistol'], ['split squat', 'bulgarian'], ['jägarvila', 'wallsit'],
-    ['tåhäv', 'calfraise'], ['crunch', 'crunch'], ['svart band', 'bridgeband'], ['squat, hel', 'squat'],
+    ['tåhäv', 'calfraise'], ['crunch', 'crunch'], ['fallande ben', 'leglower'], ['svart band', 'bridgeband'], ['squat, hel', 'squat'],
     ['jumping', 'jacks'], ['höga knän', 'highknees'], ['marsch', 'highknees'], ['jogga', 'highknees'],
     ['goblet', 'gobletsquat'], ['sumo', 'sumosquat'], ['axelklapp', 'planktap'], ['planka', 'plank'],
     ['armhävning', 'pushup'], ['ett arm', 'onearmrow'], ['rodd', 'row'], ['ett ben', 'bridge1'], ['höftlyft', 'bridge'],
