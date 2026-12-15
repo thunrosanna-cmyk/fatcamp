@@ -678,3 +678,4 @@ button.wday:disabled { cursor: default; }
 .mv-cap { font-size: 12px; font-weight: 800; color: #e11d48; text-align: center; margin-top: 2px; }
 .mv-cap-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #e11d48; vertical-align: middle; }
 @media (prefers-color-scheme: dark) { .mv-leg, .mv-glute { stroke: #6b5d7a; } .mv-glute { fill: #6b5d7a; } }
+.mv-shadow { fill: #000; opacity: .07; }
