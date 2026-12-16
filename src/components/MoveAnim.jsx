@@ -71,7 +71,7 @@ const RED = '#ff1f4b';
 const INK = { stroke: '#2a2230', strokeWidth: 0.7, strokeLinejoin: 'round' };
 const RED_PARTS = {
   quads: ['thigh', 'farThigh'], hams: ['thigh', 'farThigh'], calves: ['shin', 'farShin'],
-  arms: ['upper', 'fore', 'farUpper', 'farFore'], core: ['core'], chest: ['chest'], back: ['backm'], shoulders: ['upper', 'farUpper'],
+  arms: ['upper', 'fore', 'farUpper', 'farFore'], core: ['core'], obliques: ['core'], chest: ['chest'], back: ['backm'], shoulders: ['upper', 'farUpper'],
 };
 
 // Animerad, ritad tjej som visar övningen. Rött sken = där det ska bränna.

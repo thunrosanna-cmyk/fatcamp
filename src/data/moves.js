@@ -67,6 +67,16 @@ export const MOVES = {
     b: { h: [36, 66], n: [42, 72], p: [58, 84], e1: [52, 60], w1: [60, 50], e2: [51, 61], w2: [59, 51], k1: [60, 64], f1: [62, 44], k2: [59, 64], f2: [61, 44] } },
   leglower: { mat: true, dur: 3, a: { h: [22, 80], n: [30, 82], p: [58, 84], e1: [42, 87], w1: [54, 88], e2: [42, 87], w2: [54, 88], k1: [62, 64], f1: [64, 44], k2: [61, 64], f2: [63, 44] },
     b: { h: [22, 80], n: [30, 82], p: [58, 84], e1: [42, 87], w1: [54, 88], e2: [42, 87], w2: [54, 88], k1: [78, 80], f1: [98, 78], k2: [78, 81], f2: [98, 79] } },
+  plankdip: { mat: true, dur: 2, a: { h: [90, 58], n: [82, 62], p: [50, 66], e1: [82, 80], w1: [96, 80], e2: [81, 80], w2: [95, 80], k1: [34, 72], f1: [18, 80], k2: [33, 72], f2: [17, 80] },
+    b: { h: [90, 58], n: [82, 62], p: [50, 72], e1: [82, 80], w1: [96, 80], e2: [81, 80], w2: [95, 80], k1: [34, 77], f1: [18, 80], k2: [33, 77], f2: [17, 80] } },
+  kneeelbow: { mat: true, dur: 2, a: { h: [90, 58], n: [82, 62], p: [50, 66], e1: [82, 80], w1: [96, 80], e2: [81, 80], w2: [95, 80], k1: [34, 72], f1: [18, 80], k2: [33, 72], f2: [17, 80] },
+    b: { h: [90, 58], n: [82, 62], p: [50, 64], e1: [82, 80], w1: [96, 80], e2: [81, 80], w2: [95, 80], k1: [70, 72], f1: [50, 80], k2: [33, 71], f2: [17, 80] } },
+  boat: { mat: true, dur: 2.6, a: { h: [40, 50], n: [44, 58], p: [56, 84], e1: [56, 60], w1: [68, 62], e2: [55, 61], w2: [67, 63], k1: [72, 64], f1: [88, 70], k2: [71, 65], f2: [87, 71] },
+    b: { h: [38, 51], n: [43, 59], p: [56, 84], e1: [55, 62], w1: [67, 64], e2: [54, 63], w2: [66, 65], k1: [74, 68], f1: [94, 58], k2: [73, 69], f2: [93, 59] } },
+  sideplank: { view: 'front', dur: 2.4, a: { h: [92, 42], n: [86, 50], p: [56, 72], e1: [88, 74], w1: [100, 76], e2: [88, 36], w2: [90, 22], k1: [36, 82], f1: [16, 88], k2: [36, 79], f2: [16, 85] },
+    b: { h: [92, 40], n: [86, 48], p: [56, 64], e1: [88, 74], w1: [100, 76], e2: [88, 34], w2: [90, 20], k1: [36, 77], f1: [16, 88], k2: [36, 74], f2: [16, 85] } },
+  standcrunch: { view: 'front', dur: 1.8, a: { h: [60, 14], n: [60, 22], p: [60, 50], e1: [46, 14], w1: [55, 8], e2: [74, 14], w2: [65, 8], k1: [56, 71], f1: [55, 91], k2: [64, 71], f2: [65, 91] },
+    b: { h: [57, 19], n: [58, 27], p: [60, 52], e1: [50, 38], w1: [52, 20], e2: [72, 22], w2: [63, 14], k1: [56, 72], f1: [55, 91], k2: [56, 56], f2: [64, 74] } },
 };
 
 // Var det ska kännas (visas i rött)
@@ -78,16 +88,18 @@ export const MUSCLES = {
   lungefwd: ['glutes', 'quads'], jumpsquat: ['quads', 'glutes', 'calves'], stretch: [],
   squat: ['quads', 'glutes'], bulgarian: ['glutes', 'quads'], pistol: ['quads', 'glutes'], crabwalk: ['glutes'],
   bridgeband: ['glutes'], wallsit: ['quads'], calfraise: ['calves'], crunch: ['core'], leglower: ['core'],
+  plankdip: ['core', 'obliques'], kneeelbow: ['core', 'obliques'], boat: ['core'], sideplank: ['obliques'], standcrunch: ['obliques'],
 };
 export const MUSCLE_LABEL = {
   quads: 'framsida lår', hams: 'baksida lår', glutes: 'rumpa', calves: 'vader', core: 'mage',
-  back: 'rygg', chest: 'bröst', shoulders: 'axlar', arms: 'armar',
+  back: 'rygg', obliques: 'sidan av magen', chest: 'bröst', shoulders: 'axlar', arms: 'armar',
 };
 
 // Vilken animation hör till vilken övning (matchar på namnet)
 export function moveFor(name) {
   const n = name.toLowerCase();
   const rules = [
+    ['höftdipp', 'plankdip'], ['knä mot armbåge', 'kneeelbow'], ['båthåll', 'boat'], ['sidoplanka', 'sideplank'], ['sidocrunch', 'standcrunch'],
     ['krabb', 'crabwalk'], ['pistol', 'pistol'], ['split squat', 'bulgarian'], ['jägarvila', 'wallsit'],
     ['tåhäv', 'calfraise'], ['crunch', 'crunch'], ['fallande ben', 'leglower'], ['svart band', 'bridgeband'], ['squat, hel', 'squat'],
     ['jumping', 'jacks'], ['höga knän', 'highknees'], ['marsch', 'highknees'], ['jogga', 'highknees'],

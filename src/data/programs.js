@@ -129,6 +129,20 @@ export const HOME_PROGRAMS = [
     notes: ['Vila 30 sek mellan övningarna och 1 min mellan varven.', 'Fulast vinner. Kör! 💃💃💃'],
   },
   {
+    id: 'hem-mage', home: true, name: 'Mage & midja', emoji: '🔥', minutes: 20,
+    sub: '20 min · bara matta · 3 varv',
+    exercises: [
+      { name: 'Planka på underarmar', sets: '3 × 40 sek', gear: 'Matta', tip: 'Armbågar under axlarna, spänn magen och rumpan. Rak som en planka!', weight: 'Kroppsvikt' },
+      { name: 'Planka med höftdipp', sets: '3 × 20 (10 per sida)', gear: 'Matta', tip: 'Från plankan: vrid höften ner mot golvet åt ena sidan, tillbaka, andra sidan.', weight: 'Kroppsvikt' },
+      { name: 'Båthållning (V-sit)', sets: '3 × 30 sek', gear: 'Matta', tip: 'Luta dig bakåt med rak rygg, lyft benen och sträck armarna framåt. Håll!', weight: 'Kroppsvikt' },
+      { name: 'Sidoplanka', sets: '3 × 30 sek per sida', gear: 'Matta', tip: 'Armbågen under axeln, lyft höften högt. Ta ner knät om det är för tungt.', weight: 'Kroppsvikt' },
+      { name: 'Stående sidocrunch', sets: '3 × 20 (10 per sida)', gear: 'Ingen utrustning', tip: 'Händerna bakom huvudet, dra knät upp mot samma sidas armbåge. Kläm midjan!', weight: 'Kroppsvikt' },
+      { name: 'Planka, knä mot armbåge', sets: '3 × 20 (10 per sida)', gear: 'Matta', tip: 'Från plankan: dra knät mot armbågen, långsamt och kontrollerat.', weight: 'Kroppsvikt' },
+      { name: 'Stretch: mage och rygg', sets: '2 min', gear: 'Matta', tip: 'Kobra och barnets position. Andas djupt. Du är grym!', weight: '' },
+    ],
+    notes: ['Vila 20–30 sek mellan övningarna och 1 min mellan varven.', 'Magen syns i köket, men byggs här. Kör! 🔥'],
+  },
+  {
     id: 'hem30-styrka', home: true, name: 'Helkroppsstyrka 30', emoji: '💪', minutes: 30,
     sub: '30 min · hantlar + matta · 3 set per övning',
     exercises: [
