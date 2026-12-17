@@ -77,6 +77,14 @@ export const MOVES = {
     b: { h: [92, 40], n: [86, 48], p: [56, 64], e1: [88, 74], w1: [100, 76], e2: [88, 34], w2: [90, 20], k1: [36, 77], f1: [16, 88], k2: [36, 74], f2: [16, 85] } },
   standcrunch: { view: 'front', dur: 1.8, a: { h: [60, 14], n: [60, 22], p: [60, 50], e1: [46, 14], w1: [55, 8], e2: [74, 14], w2: [65, 8], k1: [56, 71], f1: [55, 91], k2: [64, 71], f2: [65, 91] },
     b: { h: [57, 19], n: [58, 27], p: [60, 52], e1: [50, 38], w1: [52, 20], e2: [72, 22], w2: [63, 14], k1: [56, 72], f1: [55, 91], k2: [56, 56], f2: [64, 74] } },
+  curl: { view: 'front', db: 'two', dur: 1.8, a: { h: [60, 14], n: [60, 22], p: [60, 50], e1: [53, 36], w1: [52, 50], e2: [67, 36], w2: [68, 50], k1: [56, 71], f1: [55, 91], k2: [64, 71], f2: [65, 91] },
+    b: { h: [60, 14], n: [60, 22], p: [60, 50], e1: [53, 36], w1: [51, 24], e2: [67, 36], w2: [69, 24], k1: [56, 71], f1: [55, 91], k2: [64, 71], f2: [65, 91] } },
+  lateral: { view: 'front', db: 'two', dur: 2, a: { h: [60, 14], n: [60, 22], p: [60, 50], e1: [53, 36], w1: [52, 50], e2: [67, 36], w2: [68, 50], k1: [56, 71], f1: [55, 91], k2: [64, 71], f2: [65, 91] },
+    b: { h: [60, 14], n: [60, 22], p: [60, 50], e1: [44, 27], w1: [33, 25], e2: [76, 27], w2: [87, 25], k1: [56, 71], f1: [55, 91], k2: [64, 71], f2: [65, 91] } },
+  kickback: { db: 'one', dur: 1.8, a: { h: [86, 30], n: [78, 34], p: [52, 46], e1: [66, 38], w1: [70, 52], e2: [84, 46], w2: [80, 58], k1: [58, 68], f1: [54, 91], k2: [56, 68], f2: [50, 91] },
+    b: { h: [86, 30], n: [78, 34], p: [52, 46], e1: [66, 38], w1: [53, 36], e2: [84, 46], w2: [80, 58], k1: [58, 68], f1: [54, 91], k2: [56, 68], f2: [50, 91] } },
+  superman: { mat: true, dur: 2.4, a: { h: [94, 81], n: [86, 84], p: [56, 85], e1: [100, 85], w1: [112, 85], e2: [99, 86], w2: [111, 86], k1: [38, 86], f1: [18, 86], k2: [37, 86], f2: [17, 86] },
+    b: { h: [94, 74], n: [86, 78], p: [56, 84], e1: [100, 74], w1: [112, 68], e2: [99, 75], w2: [111, 69], k1: [38, 82], f1: [18, 76], k2: [37, 82], f2: [17, 76] } },
 };
 
 // Var det ska kännas (visas i rött)
@@ -89,6 +97,7 @@ export const MUSCLES = {
   squat: ['quads', 'glutes'], bulgarian: ['glutes', 'quads'], pistol: ['quads', 'glutes'], crabwalk: ['glutes'],
   bridgeband: ['glutes'], wallsit: ['quads'], calfraise: ['calves'], crunch: ['core'], leglower: ['core'],
   plankdip: ['core', 'obliques'], kneeelbow: ['core', 'obliques'], boat: ['core'], sideplank: ['obliques'], standcrunch: ['obliques'],
+  curl: ['arms'], lateral: ['shoulders'], kickback: ['arms'], superman: ['back', 'glutes'],
 };
 export const MUSCLE_LABEL = {
   quads: 'framsida lår', hams: 'baksida lår', glutes: 'rumpa', calves: 'vader', core: 'mage',
@@ -99,6 +108,7 @@ export const MUSCLE_LABEL = {
 export function moveFor(name) {
   const n = name.toLowerCase();
   const rules = [
+    ['bicepscurl', 'curl'], ['sidolyft', 'lateral'], ['kickback', 'kickback'], ['superman', 'superman'],
     ['höftdipp', 'plankdip'], ['knä mot armbåge', 'kneeelbow'], ['båthåll', 'boat'], ['sidoplanka', 'sideplank'], ['sidocrunch', 'standcrunch'],
     ['krabb', 'crabwalk'], ['pistol', 'pistol'], ['split squat', 'bulgarian'], ['jägarvila', 'wallsit'],
     ['tåhäv', 'calfraise'], ['crunch', 'crunch'], ['fallande ben', 'leglower'], ['svart band', 'bridgeband'], ['squat, hel', 'squat'],

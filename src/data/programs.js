@@ -69,49 +69,97 @@ export const BUILTIN_PROGRAMS = [
   },
 ];
 
-// Hemmaträning med hantlar och matta. Två på 15 min, två på 30 min.
+// Hemmaträning: tre tydliga styrkepass, vart och ett på 15 och 30 min. Ingen cardio.
 export const HOME_PROGRAMS = [
   {
-    id: 'hem15-helkropp', home: true, name: 'Snabb helkropp 15', emoji: '⚡', minutes: 15,
-    sub: '15 min · hantlar + matta · 3 varv',
+    id: 'hem-ben15', home: true, area: 'ben15', name: 'Ben & rumpa · 15 min', emoji: '🍑', minutes: 15,
+    sub: '15 min · hantlar + matta · bara styrka',
     exercises: [
-      { name: 'Uppvärmning: jumping jacks + armcirklar', sets: '2 min', gear: 'Ingen utrustning', tip: 'Kör lugnt första minuten, öka sen.', weight: '' },
-      { name: 'Goblet squat', sets: '3 varv × 12', gear: 'En hantel', tip: 'Håll hanteln mot bröstet, sitt ner bakåt som på en stol.', weight: 'Testa 6–8 kg' },
-      { name: 'Armhävningar (på knä går bra)', sets: '3 varv × 8–10', gear: 'Matta', tip: 'Rak kropp från knä/fötter till huvud. Bröstet mot golvet.', weight: 'Kroppsvikt' },
-      { name: 'Hantelrodd med böjd rygg', sets: '3 varv × 12', gear: 'Två hantlar', tip: 'Fäll fram överkroppen med rak rygg, dra hantlarna mot naveln.', weight: 'Testa 4–6 kg per hantel' },
-      { name: 'Höftlyft (glute bridge)', sets: '3 varv × 15', gear: 'Matta + hantel på höften', tip: 'Tryck genom hälarna och kläm rumpan i toppen 🍑', weight: 'Testa 6–8 kg' },
-      { name: 'Planka', sets: '3 varv × 30 sek', gear: 'Matta', tip: 'Spänn magen, rumpan i linje med axlarna.', weight: 'Kroppsvikt' },
+      { name: 'Goblet squat', sets: '3 × 12', gear: 'En hantel', tip: 'Hanteln mot bröstet, sitt djupt bakåt, tryck upp genom hälarna.', weight: 'Testa 8–10 kg' },
+      { name: 'Rumänska marklyft', sets: '3 × 12', gear: 'Två hantlar', tip: 'Höften bakåt, hantlarna nära benen, rak rygg. Känn baksida lår!', weight: 'Testa 6–8 kg per hantel' },
+      { name: 'Bakåtutfall, växelvis', sets: '3 × 10 per ben', gear: 'Två hantlar', tip: 'Stort kliv bakåt, tryck upp genom främre hälen.', weight: 'Testa 4–6 kg per hantel' },
+      { name: 'Sumo squat med paus nere', sets: '3 × 12', gear: 'En hantel', tip: 'Brett ben, tårna utåt, håll 2 sek längst ner 🔥', weight: 'Testa 8–10 kg' },
+      { name: 'Höftlyft med hantel', sets: '3 × 15', gear: 'Matta + hantel', tip: 'Hanteln på höften, kläm rumpan i toppen och håll 1 sek 🍑', weight: 'Testa 8–10 kg' },
     ],
-    notes: ['Kör övningarna i rad som ett varv, vila 30–45 sek, och kör 3 varv.', 'Bocka av en övning när du kört alla tre varven.'],
+    notes: ['Kör övningarna i rad, vila 30 sek mellan och 1 min mellan varven. 3 varv.', 'Bara styrka, kondisen tar du på gymmet. Kör! 🔥'],
   },
   {
-    id: 'hem15-rumpa', home: true, name: 'Rumpa och mage 15', emoji: '🍑', minutes: 15,
-    sub: '15 min · hantlar + matta · intervaller 40/20',
+    id: 'hem-ben30', home: true, area: 'ben30', name: 'Ben & rumpa · 30 min', emoji: '🍑', minutes: 30,
+    sub: '30 min · hantlar + matta + band · bara styrka',
     exercises: [
-      { name: 'Uppvärmning: höga knän + bensvingar', sets: '2 min', gear: 'Ingen utrustning', tip: 'Få igång pulsen och höfterna.', weight: '' },
-      { name: 'Sumo squat', sets: '2 varv × 40 sek', gear: 'En hantel', tip: 'Brett ben, tårna utåt, hanteln hänger mellan benen.', weight: 'Testa 8 kg' },
-      { name: 'Bakåtutfall, växelvis', sets: '2 varv × 40 sek', gear: 'Två hantlar', tip: 'Stort kliv bakåt, främre knät över foten.', weight: 'Testa 3–4 kg per hantel' },
-      { name: 'Höftlyft på ett ben', sets: '2 varv × 40 sek (byt ben andra varvet)', gear: 'Matta', tip: 'Håll höften rak, kläm rumpan i toppen.', weight: 'Kroppsvikt' },
-      { name: 'Dead bug', sets: '2 varv × 40 sek', gear: 'Matta', tip: 'Ländryggen mot mattan hela tiden. Långsamt!', weight: 'Kroppsvikt' },
-      { name: 'Russian twist', sets: '2 varv × 40 sek', gear: 'Matta + en hantel', tip: 'Luta bakåt med rak rygg, vrid hanteln sida till sida.', weight: 'Testa 3–4 kg' },
+      { name: 'Goblet squat', sets: '4 × 12', gear: 'En hantel', tip: 'Hanteln mot bröstet, sitt djupt bakåt, tryck upp genom hälarna.', weight: 'Testa 8–10 kg' },
+      { name: 'Rumänska marklyft', sets: '4 × 12', gear: 'Två hantlar', tip: 'Höften bakåt, hantlarna nära benen, rak rygg. Känn baksida lår!', weight: 'Testa 6–8 kg per hantel' },
+      { name: 'Bulgarisk split squat', sets: '3 × 10 per ben', gear: 'Stol/soffa + hantlar', tip: 'Bakre foten på stolen, sjunk rakt ner.', weight: 'Testa 4 kg per hantel' },
+      { name: 'Bakåtutfall, växelvis', sets: '3 × 10 per ben', gear: 'Två hantlar', tip: 'Stort kliv bakåt, tryck upp genom främre hälen.', weight: 'Testa 4–6 kg per hantel' },
+      { name: 'Sumo squat med paus nere', sets: '3 × 12', gear: 'En hantel', tip: 'Brett ben, tårna utåt, håll 2 sek längst ner 🔥', weight: 'Testa 8–10 kg' },
+      { name: 'Höftlyft med hantel', sets: '4 × 15', gear: 'Matta + hantel', tip: 'Hanteln på höften, kläm rumpan i toppen och håll 1 sek 🍑', weight: 'Testa 8–10 kg' },
+      { name: 'Krabbgång med band', sets: '3 × 10 steg åt varje håll', gear: 'Gummiband', tip: 'Bandet runt knäna, låg position, håll spänningen.', weight: 'Band' },
+      { name: 'Stretch', sets: '3 min', gear: 'Matta', tip: 'Andas lugnt och stretcha det du kört. Du är grym!', weight: '' },
     ],
-    notes: ['Jobba 40 sek, vila 20 sek, nästa övning. Kör hela listan 2 gånger.', 'Ta i! Det är bara 15 minuter 🔥'],
+    notes: ['Kör alla set på en övning innan du går vidare. Vila 45–60 sek mellan set.', 'Öka vikten när sista repsen känns lätt. 💪'],
   },
   {
-    id: 'hem15-ben', home: true, name: 'Ben och rumpa 15', emoji: '🦵', minutes: 15,
-    sub: '15 min · hantlar + matta · 2 varv',
+    id: 'hem-mage15', home: true, area: 'mage15', name: 'Mage & rumpa · 15 min', emoji: '🔥', minutes: 15,
+    sub: '15 min · hantel + matta · bara styrka',
     exercises: [
-      { name: 'Uppvärmning: höga knän + bensvingar', sets: '2 min', gear: 'Ingen utrustning', tip: 'Väck benen och höfterna.', weight: '' },
-      { name: 'Goblet squat', sets: '2 varv × 15', gear: 'En hantel', tip: 'Sitt djupt, tryck upp genom hälarna.', weight: 'Testa 8–10 kg' },
-      { name: 'Rumänska marklyft', sets: '2 varv × 12', gear: 'Två hantlar', tip: 'Höften bakåt, känn sträcket bak i låren. Rak rygg!', weight: 'Testa 6–8 kg per hantel' },
-      { name: 'Bakåtutfall, växelvis', sets: '2 varv × 10 per ben', gear: 'Två hantlar', tip: 'Stort kliv bakåt, tryck upp genom främre hälen.', weight: 'Testa 4 kg per hantel' },
-      { name: 'Sumo squat med paus nere', sets: '2 varv × 12', gear: 'En hantel', tip: 'Brett ben, håll 2 sek längst ner. Det ska bränna 🔥', weight: 'Testa 8–10 kg' },
-      { name: 'Höftlyft med hantel', sets: '2 varv × 15', gear: 'Matta + hantel', tip: 'Kläm rumpan i toppen och håll 1 sek 🍑', weight: 'Testa 8–10 kg' },
-      { name: 'Höftlyft på ett ben', sets: '2 varv × 10 per ben', gear: 'Matta', tip: 'Håll höften rak, lyft genom hälen.', weight: 'Kroppsvikt' },
-      { name: 'Stretch: lår och rumpa', sets: '1 min', gear: 'Matta', tip: 'Andas lugnt. Du är grym!', weight: '' },
+      { name: 'Höftlyft med hantel', sets: '3 × 15', gear: 'Matta + hantel', tip: 'Hanteln på höften, kläm rumpan i toppen och håll 1 sek 🍑', weight: 'Testa 8–10 kg' },
+      { name: 'Planka', sets: '3 × 40 sek', gear: 'Matta', tip: 'Armbågar under axlarna, spänn mage och rumpa.', weight: 'Kroppsvikt' },
+      { name: 'Höftlyft på ett ben', sets: '3 × 10 per ben', gear: 'Matta', tip: 'Håll höften rak, lyft genom hälen.', weight: 'Kroppsvikt' },
+      { name: 'Dead bug', sets: '3 × 10 per sida', gear: 'Matta', tip: 'Ländryggen i mattan hela tiden. Långsamt!', weight: 'Kroppsvikt' },
+      { name: 'Fallande ben', sets: '3 × 12', gear: 'Matta', tip: 'Raka ben upp, sänk långsamt utan att svanka.', weight: 'Kroppsvikt' },
     ],
-    notes: ['Kör övningarna i rad, vila 30 sek mellan och 1 min mellan varven.', 'Benen ska skaka efteråt. Då har du gjort rätt 😅'],
+    notes: ['Kör övningarna i rad, vila 30 sek mellan och 1 min mellan varven. 3 varv.', 'Bara styrka, kondisen tar du på gymmet. Kör! 🔥'],
   },
+  {
+    id: 'hem-mage30', home: true, area: 'mage30', name: 'Mage & rumpa · 30 min', emoji: '🔥', minutes: 30,
+    sub: '30 min · hantel + matta + band · bara styrka',
+    exercises: [
+      { name: 'Sumo squat med paus nere', sets: '3 × 12', gear: 'En hantel', tip: 'Brett ben, tårna utåt, håll 2 sek längst ner 🔥', weight: 'Testa 8–10 kg' },
+      { name: 'Höftlyft med hantel', sets: '4 × 15', gear: 'Matta + hantel', tip: 'Hanteln på höften, kläm rumpan i toppen och håll 1 sek 🍑', weight: 'Testa 8–10 kg' },
+      { name: 'Höftlyft på ett ben', sets: '3 × 10 per ben', gear: 'Matta', tip: 'Håll höften rak, lyft genom hälen.', weight: 'Kroppsvikt' },
+      { name: 'Krabbgång med band', sets: '3 × 10 steg åt varje håll', gear: 'Gummiband', tip: 'Bandet runt knäna, låg position, håll spänningen.', weight: 'Band' },
+      { name: 'Planka', sets: '3 × 40 sek', gear: 'Matta', tip: 'Armbågar under axlarna, spänn mage och rumpa.', weight: 'Kroppsvikt' },
+      { name: 'Planka med höftdipp', sets: '3 × 10 per sida', gear: 'Matta', tip: 'Vrid höften ner mot golvet, växla sida.', weight: 'Kroppsvikt' },
+      { name: 'Russian twist', sets: '3 × 20', gear: 'Matta + en hantel', tip: 'Luta bakåt med rak rygg, vrid hanteln sida till sida.', weight: 'Testa 4–6 kg' },
+      { name: 'Båthållning (V-sit)', sets: '3 × 30 sek', gear: 'Matta', tip: 'Rak rygg, benen upp, armarna framåt. Håll!', weight: 'Kroppsvikt' },
+      { name: 'Sidoplanka', sets: '3 × 30 sek per sida', gear: 'Matta', tip: 'Armbågen under axeln, lyft höften högt.', weight: 'Kroppsvikt' },
+      { name: 'Stretch', sets: '3 min', gear: 'Matta', tip: 'Andas lugnt och stretcha det du kört. Du är grym!', weight: '' },
+    ],
+    notes: ['Kör alla set på en övning innan du går vidare. Vila 45–60 sek mellan set.', 'Öka vikten när sista repsen känns lätt. 💪'],
+  },
+  {
+    id: 'hem-rygg15', home: true, area: 'rygg15', name: 'Rygg & armar · 15 min', emoji: '💪', minutes: 15,
+    sub: '15 min · hantlar + matta · bara styrka',
+    exercises: [
+      { name: 'Hantelrodd med böjd rygg', sets: '3 × 12', gear: 'Två hantlar', tip: 'Fäll fram med rak rygg, dra hantlarna mot naveln. Kläm skulderbladen.', weight: 'Testa 6–8 kg per hantel' },
+      { name: 'Axelpress stående', sets: '3 × 10', gear: 'Två hantlar', tip: 'Pressa rakt upp, spänn magen så du inte svankar.', weight: 'Testa 4–5 kg per hantel' },
+      { name: 'Bicepscurl', sets: '3 × 12', gear: 'Två hantlar', tip: 'Armbågarna still mot kroppen, curla upp och sänk långsamt.', weight: 'Testa 4–6 kg per hantel' },
+      { name: 'Triceps kickback', sets: '3 × 12 per arm', gear: 'En hantel + stol/soffa', tip: 'Överarmen still längs kroppen, sträck armen bakåt.', weight: 'Testa 3–4 kg' },
+      { name: 'Armhävningar (på knä går bra)', sets: '3 × 8–12', gear: 'Matta', tip: 'Rak kropp, bröstet hela vägen ner.', weight: 'Kroppsvikt' },
+    ],
+    notes: ['Kör övningarna i rad, vila 30 sek mellan och 1 min mellan varven. 3 varv.', 'Bara styrka, kondisen tar du på gymmet. Kör! 🔥'],
+  },
+  {
+    id: 'hem-rygg30', home: true, area: 'rygg30', name: 'Rygg & armar · 30 min', emoji: '💪', minutes: 30,
+    sub: '30 min · hantlar + matta · bara styrka',
+    exercises: [
+      { name: 'Hantelrodd med böjd rygg', sets: '4 × 12', gear: 'Två hantlar', tip: 'Fäll fram med rak rygg, dra hantlarna mot naveln. Kläm skulderbladen.', weight: 'Testa 6–8 kg per hantel' },
+      { name: 'Hantelrodd, ett arm i taget', sets: '3 × 10 per arm', gear: 'En hantel + stol/soffa', tip: 'Stöd handen, dra hanteln mot höften.', weight: 'Testa 8–10 kg' },
+      { name: 'Axelpress stående', sets: '4 × 10', gear: 'Två hantlar', tip: 'Pressa rakt upp, spänn magen så du inte svankar.', weight: 'Testa 4–5 kg per hantel' },
+      { name: 'Sidolyft', sets: '3 × 12', gear: 'Två hantlar', tip: 'Lyft ut åt sidorna till axelhöjd, lätt böjda armar, långsamt ner.', weight: 'Testa 2–3 kg per hantel' },
+      { name: 'Bicepscurl', sets: '3 × 12', gear: 'Två hantlar', tip: 'Armbågarna still mot kroppen, curla upp och sänk långsamt.', weight: 'Testa 4–6 kg per hantel' },
+      { name: 'Triceps kickback', sets: '3 × 12 per arm', gear: 'En hantel + stol/soffa', tip: 'Överarmen still längs kroppen, sträck armen bakåt.', weight: 'Testa 3–4 kg' },
+      { name: 'Armhävningar (på knä går bra)', sets: '3 × 8–12', gear: 'Matta', tip: 'Rak kropp, bröstet hela vägen ner.', weight: 'Kroppsvikt' },
+      { name: 'Superman', sets: '3 × 12', gear: 'Matta', tip: 'Ligg på mage, lyft armar och ben samtidigt, håll 2 sek. Stärker ryggen!', weight: 'Kroppsvikt' },
+      { name: 'Planka med axelklapp', sets: '3 × 20', gear: 'Matta', tip: 'Klappa motsatt axel utan att höften vickar.', weight: 'Kroppsvikt' },
+      { name: 'Stretch', sets: '3 min', gear: 'Matta', tip: 'Andas lugnt och stretcha det du kört. Du är grym!', weight: '' },
+    ],
+    notes: ['Kör alla set på en övning innan du går vidare. Vila 45–60 sek mellan set.', 'Öka vikten när sista repsen känns lätt. 💪'],
+  },
+];
+
+// Rosannas egna extrapass
+export const EXTRA_HOME_PROGRAMS = [
   {
     id: 'hem-benbooty', home: true, name: 'Ben & booty kroppsvikt', emoji: '🍑', minutes: 40,
     sub: 'Rosannas pass 15/12 · kroppsvikt + gummiband · 3 varv',
@@ -127,8 +175,7 @@ export const HOME_PROGRAMS = [
       { name: 'Stretch', sets: '5 min', gear: 'Matta', tip: 'Lår, rumpa, vader och höftböjare. Du är grym! 💃', weight: '' },
     ],
     notes: ['Vila 30 sek mellan övningarna och 1 min mellan varven.', 'Fulast vinner. Kör! 💃💃💃'],
-  },
-  {
+  },  {
     id: 'hem-mage', home: true, name: 'Mage & midja', emoji: '🔥', minutes: 20,
     sub: '20 min · bara matta · 3 varv',
     exercises: [
@@ -141,34 +188,4 @@ export const HOME_PROGRAMS = [
       { name: 'Stretch: mage och rygg', sets: '2 min', gear: 'Matta', tip: 'Kobra och barnets position. Andas djupt. Du är grym!', weight: '' },
     ],
     notes: ['Vila 20–30 sek mellan övningarna och 1 min mellan varven.', 'Magen syns i köket, men byggs här. Kör! 🔥'],
-  },
-  {
-    id: 'hem30-styrka', home: true, name: 'Helkroppsstyrka 30', emoji: '💪', minutes: 30,
-    sub: '30 min · hantlar + matta · 3 set per övning',
-    exercises: [
-      { name: 'Uppvärmning: marsch, armcirklar, knäböj utan vikt', sets: '4 min', gear: 'Ingen utrustning', tip: 'Värm upp leder och puls.', weight: '' },
-      { name: 'Goblet squat', sets: '3 × 12', gear: 'En hantel', tip: 'Djupt och kontrollerat, bröstet upp.', weight: 'Testa 8–10 kg' },
-      { name: 'Rumänska marklyft', sets: '3 × 10', gear: 'Två hantlar', tip: 'Skjut höften bakåt, hantlarna nära benen, rak rygg.', weight: 'Testa 6 kg per hantel' },
-      { name: 'Axelpress stående', sets: '3 × 10', gear: 'Två hantlar', tip: 'Pressa rakt upp, spänn magen så du inte svankar.', weight: 'Testa 3–5 kg per hantel' },
-      { name: 'Hantelrodd, ett arm i taget', sets: '3 × 10 per arm', gear: 'En hantel + stol/soffa', tip: 'Stöd handen mot stolen, dra hanteln mot höften.', weight: 'Testa 6–8 kg' },
-      { name: 'Armhävningar', sets: '3 × 8–12', gear: 'Matta', tip: 'På knä eller tår, bröstet hela vägen ner.', weight: 'Kroppsvikt' },
-      { name: 'Planka med axelklapp', sets: '3 × 30 sek', gear: 'Matta', tip: 'Klappa motsatt axel utan att höften vickar.', weight: 'Kroppsvikt' },
-      { name: 'Stretch', sets: '3 min', gear: 'Matta', tip: 'Lår, rumpa, bröst och axlar. Andas lugnt.', weight: '' },
-    ],
-    notes: ['Vila 45–60 sek mellan seten.', 'Välj vikter där de sista 2 repetitionerna är tunga.'],
-  },
-  {
-    id: 'hem30-svett', home: true, name: 'Svettig kondis + rumpa 30', emoji: '🔥', minutes: 30,
-    sub: '30 min · hantlar + matta · 4 varv intervaller',
-    exercises: [
-      { name: 'Uppvärmning: jogga på stället + höga knän', sets: '3 min', gear: 'Ingen utrustning', tip: 'Upp med pulsen!', weight: '' },
-      { name: 'Thrusters (knäböj + press)', sets: '4 varv × 40 sek', gear: 'Två hantlar', tip: 'Knäböj, och pressa hantlarna upp när du reser dig.', weight: 'Testa 3–4 kg per hantel' },
-      { name: 'Utfall framåt, växelvis', sets: '4 varv × 40 sek', gear: 'Två hantlar', tip: 'Långt kliv, tryck tillbaka genom hälen.', weight: 'Testa 3–4 kg per hantel' },
-      { name: 'Mountain climbers', sets: '4 varv × 30 sek', gear: 'Matta', tip: 'Snabba knän mot bröstet, höften låg.', weight: 'Kroppsvikt' },
-      { name: 'Höftlyft med hantel', sets: '4 varv × 40 sek', gear: 'Matta + hantel', tip: 'Paus och kläm i toppen varje gång 🍑', weight: 'Testa 8–10 kg' },
-      { name: 'Squat jumps (eller snabba knäböj)', sets: '4 varv × 30 sek', gear: 'Ingen utrustning', tip: 'Landa mjukt. Hoppa över hoppet om grannarna klagar 😅', weight: 'Kroppsvikt' },
-      { name: 'Nedvarvning + stretch', sets: '3 min', gear: 'Matta', tip: 'Gå runt, andas, stretcha lår och rumpa.', weight: '' },
-    ],
-    notes: ['Jobba på tiden, vila 15–20 sek mellan övningar och 1 min mellan varven.', 'Det ska kännas! Svettig selfie efteråt = obligatoriskt 💦'],
-  },
-];
+  },];

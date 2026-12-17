@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { actions, uid } from '../lib/store';
-import { BUILTIN_PROGRAMS, HOME_PROGRAMS } from '../data/programs';
+import { BUILTIN_PROGRAMS, HOME_PROGRAMS, EXTRA_HOME_PROGRAMS } from '../data/programs';
 import { burnKcal, todayStr } from '../lib/calc';
 import { WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput } from './ui';
@@ -80,9 +80,11 @@ export default function Programs({ profile, entries, weight, goalLeft, gifts = [
       )}
       <div className="between home-head">
         <h3><img src={`${import.meta.env.BASE_URL}img/hemma.png`} alt="" className="h3-icon" /> Hemmaträning</h3>
-        <span className="muted small">Hantlar + matta</span>
+        <span className="muted small">Bara styrka</span>
       </div>
       <ProgList list={HOME_PROGRAMS} />
+      <h3 className="home-extra">⭐ Dina extrapass</h3>
+      <ProgList list={EXTRA_HOME_PROGRAMS} />
       {open && (
         <RunProgram
           program={open} entries={entries} weight={weight} goalLeft={goalLeft}
