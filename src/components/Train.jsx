@@ -2,7 +2,7 @@ import SweatyPhoto from './SweatyPhoto';
 import { Thumb } from './Today';
 import { useState } from 'react';
 import { actions } from '../lib/store';
-import { weekWorkouts } from '../lib/derive';
+import { weekWorkouts, fmtPass, passLeftText, passPoints } from '../lib/derive';
 import { burnKcal, todayStr, weekStart, MET } from '../lib/calc';
 import { pepp, WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput, GoalDots } from './ui';
@@ -49,10 +49,11 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
     <div className="page">
       {s && !(profile.hideViews || []).includes('together') && <TrainTogether s={s} now={now} />}
       {!(s && !(profile.hideViews || []).includes('together') && Object.keys(members).some((id) => id !== me && (members[id]?.goalWeight || members[id]?.circle === 'familj') && sharesWith(members[id], me))) && <div className={'card hero ' + (done ? 'done' : '')}>
-        <div className="hero-num">{w.goalCount}<span>/{goal}</span></div>
+        <div className="hero-num">{fmtPass(w.goalCount)}<span>/{goal}</span></div>
         <div>pass mot veckomålet</div>
+        <div className="muted small">15-minuterspass räknas som ½</div>
         {goal > 0 && <GoalDots done={w.goalCount} goal={goal} dotClass="gdot" />}
-        <p className="hero-pepp">{done ? pepp.workoutDone() : goal - w.goalCount === 1 ? 'Ett pass kvar. Kör! 🔥' : pepp.workoutBehind()}</p>
+        <p className="hero-pepp">{done ? pepp.workoutDone() : (goal - w.goalCount) % 1 || goal - w.goalCount === 1 ? passLeftText(goal - w.goalCount) : pepp.workoutBehind()}</p>
       </div>}
 
       <Programs profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} gifts={gifts} made={made} members={members} me={me} nameOf={nameOf} />
@@ -136,13 +137,14 @@ function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
       </div>
       <label>Tid (ungefär när du tränade)<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
       <label>Anteckning (valfri)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="t.ex. Ben och rumpa 🍑" /></label>
-      <label className="check"><input type="checkbox" checked={counts} onChange={(e) => setCounts(e.target.checked)} /> Räknas till veckomålet</label>
+      <label className="check"><input type="checkbox" checked={counts} onChange={(e) => setCounts(e.target.checked)} /> Räknas till veckomålet{Number(minutes) > 0 && Number(minutes) < 25 ? ' (som ½ pass)' : ''}</label>
       <label>Förbrända kcal<NumberInput value={own} onChange={setOwn} placeholder={`${auto} (uträknat)`} /></label>
-      <p className="muted small">{own ? `${kcal} kcal, som du får äta extra idag 🎁` : `Vi räknar ca ${auto} kcal. Har du en klocka som säger annat? Skriv in den siffran ovan.`}</p>
+      <p className="muted small">{own ? `${kcal} kcal, bonus (räknas inte in i kalorierna) 🔥` : `Vi räknar ca ${auto} kcal. Har du en klocka som säger annat? Skriv in den siffran ovan.`}</p>
       <SweatyPhoto onChange={(p, busy) => { setPhoto(p); setUploading(busy); }} />
       <button className="btn big" disabled={uploading} onClick={() => {
         actions.add('workout', { type, minutes: Number(minutes) || 0, note, countsAsGoal: counts, kcal, time, ...(photo ? { photo } : {}) }, day);
-        celebrate(counts && goalLeft === 1 ? 'VECKOMÅL KLART! Fan vad bra du är! 🏆' : WORKOUT_LOGGED[Math.floor(Math.random() * WORKOUT_LOGGED.length)], counts && goalLeft === 1 ? { fireworks: true } : undefined);
+        const fin = counts && goalLeft > 0 && goalLeft <= passPoints({ data: { minutes } });
+        celebrate(fin ? 'VECKOMÅL KLART! Fan vad bra du är! 🏆' : WORKOUT_LOGGED[Math.floor(Math.random() * WORKOUT_LOGGED.length)], fin ? { fireworks: true } : undefined);
         onClose();
       }}>Spara 💪</button>
     </Modal>

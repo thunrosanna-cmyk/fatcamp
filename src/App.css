@@ -679,3 +679,5 @@ button.wday:disabled { cursor: default; }
 .mv-shadow { fill: #000; opacity: .07; }
 .move-anim .mv-chair { stroke: #9a8fa5; }
 .home-extra { margin-top: 18px; }
+.wg-half { font-size: 12px; font-weight: 800; margin: 4px 0 2px; color: #fff; }
+.on.half { opacity: .75; font-weight: 900; }

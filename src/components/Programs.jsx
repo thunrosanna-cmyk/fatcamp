@@ -138,7 +138,9 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
       ...(photo ? { photo } : {}), time,
     }, day);
     saveProgress(program.id, { date: todayStr(), done: [], weights: {} });
-    if (goalLeft === 1) celebrate('VECKOMÅL KLART! Fan vad bra du är! 🏆', { fireworks: true });
+    const pts = minutes > 0 && minutes < 25 ? 0.5 : 1;
+    if (goalLeft > 0 && goalLeft <= pts) celebrate('VECKOMÅL KLART! Fan vad bra du är! 🏆', { fireworks: true });
+    else if (pts < 1 && goalLeft > pts) celebrate(`Halvt pass i banken! ${goalLeft - pts === 0.5 ? 'Ett 15-minuters till så är målet klart! 🔥' : 'Kör! 💪'}`);
     else celebrate(rnd(WORKOUT_LOGGED));
     onClose();
   };

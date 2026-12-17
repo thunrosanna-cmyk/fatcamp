@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { actions } from '../lib/store';
-import { dayStats, headline, weekWorkouts } from '../lib/derive';
+import { dayStats, headline, weekWorkouts, fmtPass, passLeftText } from '../lib/derive';
 import { todayStr, weekStart } from '../lib/calc';
 import { FOODS, MEALS } from '../data/foods';
 import { FOOD_LOGGED, WATER_GLASS, WATER_DONE, pepp } from '../lib/pepp';
@@ -326,7 +326,7 @@ function WeekGoal({ done, goal, onClick, now, entries, today, selected, onDay })
   const dow = (now.getDay() + 6) % 7;
   const daysLeft = 7 - dow;
   const msg = left === 0 ? pepp.workoutDone()
-    : left === 1 ? 'Ett pass kvar. Kör! 🔥'
+    : left % 1 || left === 1 ? passLeftText(left)
     : done === 0 && left < daysLeft ? `${goal} pass den här veckan. Nu fan kör vi! 💪`
     : left >= daysLeft ? `${left} pass kvar, ${daysLeft} dagar. Upp och kör! 💥`
     : `${done} klara, ${left} kvar. Kör hårt! 🔥`;
@@ -335,8 +335,9 @@ function WeekGoal({ done, goal, onClick, now, entries, today, selected, onDay })
       <div className="wg-top">
         <b className="wg-title">🏋️‍♀️ Veckans pass</b>
         <GoalDots done={done} goal={goal} dotClass="wg-dot" />
-        <span className="wg-count">{done}/{goal}</span>
+        <span className="wg-count">{fmtPass(done)}/{goal}</span>
       </div>
+      {left > 0 && left % 1 !== 0 && <div className="wg-half">{passLeftText(left)}</div>}
       {stars}
     </div>
   );

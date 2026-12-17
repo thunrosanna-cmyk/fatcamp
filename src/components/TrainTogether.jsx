@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { forUser, actions } from '../lib/store';
-import { weekWorkouts, dayStats } from '../lib/derive';
+import { weekWorkouts, dayStats, fmtPass } from '../lib/derive';
 import { todayStr, weekStart } from '../lib/calc';
 import { Bar, celebrate } from './ui';
 import { Thumb } from './Today';
@@ -83,7 +83,7 @@ export default function TrainTogether({ s, now }) {
     <div className="tw-top">
       <button className="tw-fold" onClick={toggle} aria-expanded={!closed}>
         <h3>👯 Träna ihop</h3>
-        {closed && <span className="small tw-sum">{people.map((x) => `${x.id === me ? 'Du' : x.name} ${x.w.goalCount}/${x.goal}`).join(' · ')}</span>}
+        {closed && <span className="small tw-sum">{people.map((x) => `${x.id === me ? 'Du' : x.name} ${fmtPass(x.w.goalCount)}/${x.goal}`).join(' · ')}</span>}
         <span className="tw-chev">{closed ? '▾' : '▴'}</span>
       </button>
       <button className="tw-hide" onClick={() => actions.setProfile({ hideViews: [...(myP.hideViews || []), 'together'] })} aria-label="Dölj Träna ihop">✕</button>
@@ -100,9 +100,9 @@ export default function TrainTogether({ s, now }) {
         const hf = last && s.cheers.some((c) => c.entry_id === last.id && c.from_user === me);
         return (
           <div key={f.id} className="duel">
-            <div className="duel-row"><b>Du</b><span>{meX.w.goalCount}/{meX.goal}</span></div>
+            <div className="duel-row"><b>Du</b><span>{fmtPass(meX.w.goalCount)}/{meX.goal}</span></div>
             <Bar value={meX.w.goalCount} max={meX.goal} color="#fff" />
-            <div className="duel-row"><b>{f.name}</b><span>{f.w.goalCount}/{f.goal}</span></div>
+            <div className="duel-row"><b>{f.name}</b><span>{fmtPass(f.w.goalCount)}/{f.goal}</span></div>
             <Bar value={f.w.goalCount} max={f.goal} color="#ffe066" />
             <p className="small duel-msg">{duelMsg(f)}</p>
             <div className="fam-btns">
@@ -120,7 +120,7 @@ export default function TrainTogether({ s, now }) {
             <div key={x.id} className={'tw-line tw-person p' + (pi % 4)}>
               <span className="tw-name">{x.id === me ? 'Du' : x.name}</span>
               {x.row.map((c) => <span key={c.ds} className={`tw-cell ${c.st}${c.today ? ' today' : ''}`}>{ICON[c.st]}{c.n > 1 && <i className="tw-n">×{c.n}</i>}</span>)}
-              <span className={'tw-goal' + (x.w.goalCount >= x.goal ? ' ok' : '')}>{x.w.goalCount}/{x.goal}{x.w.goalCount >= x.goal ? ' ✓' : ''}</span>
+              <span className={'tw-goal' + (x.w.goalCount >= x.goal ? ' ok' : '')}>{fmtPass(x.w.goalCount)}/{x.goal}{x.w.goalCount >= x.goal ? ' ✓' : ''}</span>
               {x.food && (() => {
                 const past = x.food.filter((c) => c.ds < date && c.st !== 'off');
                 const good = past.filter((c) => c.st === 'good').length;

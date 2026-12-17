@@ -126,12 +126,13 @@ export function NumberInput({ value, onChange, ...rest }) {
 
 // Veckans pass: målpassen inramade som en grupp, extrapassen utanför som TOPP
 export function GoalDots({ done, goal, dotClass }) {
-  const extra = Math.max(0, done - goal);
+  const extra = Math.ceil(Math.max(0, done - goal));
+  const cls = (i) => (i + 1 <= done ? ' on' : i < done ? ' on half' : '');
   return (
     <div className="gd-wrap">
       <div className={'gd-goal' + (done >= goal ? ' full' : '')}>
         <span className="gd-label">{done >= goal ? 'MÅL KLART ✓' : 'MÅL'}</span>
-        {Array.from({ length: goal }, (_, i) => <span key={i} className={dotClass + (i < done ? ' on' : '')}>{i < done ? '💪' : ''}</span>)}
+        {Array.from({ length: goal }, (_, i) => <span key={i} className={dotClass + cls(i)}>{i + 1 <= done ? '💪' : i < done ? '½' : ''}</span>)}
       </div>
       {extra > 0 && (
         <div className="gd-bonus">

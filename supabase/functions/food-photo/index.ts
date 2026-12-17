@@ -206,7 +206,7 @@ async function runReminders(testUser: string | false) {
   const { data: weekEntries } = await db.from("entries").select("user_id,kind,date,data").gte("date", ws).in("kind", ["food", "workout", "dayoff", "steps"]);
   const we = weekEntries || [];
   const foodToday = new Set(we.filter((e: any) => (e.kind === "food" || e.kind === "dayoff") && e.date === today).map((e: any) => e.user_id));
-  const goalDone = (uid: string) => we.filter((e: any) => e.user_id === uid && e.kind === "workout" && e.data?.countsAsGoal).length;
+  const goalDone = (uid: string) => we.filter((e: any) => e.user_id === uid && e.kind === "workout" && e.data?.countsAsGoal).reduce((s: number, e: any) => s + ((Number(e.data?.minutes) || 0) > 0 && (Number(e.data?.minutes) || 0) < 25 ? 0.5 : 1), 0);
 
   for (const p of profiles || []) {
     const uid = p.id;

@@ -17,10 +17,23 @@ export function dayStats(entries, profile, date = todayStr()) {
   return { weight, t, foods, eaten, protein, proteinGoal: proteinGoal(profile), workouts, steps, stepBonus, burned, target, remaining: target - eaten };  // träning räknas inte in, bara bonus
 }
 
+// Ett kort pass (under 25 min, t.ex. 15-minuterspassen) räknas som ett halvt pass mot veckomålet.
+export const passPoints = (e) => { const m = Number(e?.data?.minutes) || 0; return m > 0 && m < 25 ? 0.5 : 1; };
+export const fmtPass = (n) => (n % 1 ? `${Math.floor(n) || ''}½` : String(n));
+// Vad som är kvar till veckomålet, i klartext
+export function passLeftText(left) {
+  if (left <= 0) return '';
+  if (left === 0.5) return 'Kör ett 15-minuterspass till så är målet klart! 🔥';
+  if (left === 1) return 'Ett pass kvar (eller två 15-minuters). Kör! 🔥';
+  if (left % 1) return `${fmtPass(left)} pass kvar. Ett 15-minuterspass + ${Math.floor(left)} fullt${Math.floor(left) > 1 ? 'a' : ''}. Kör! 💪`;
+  return `${left} pass kvar den här veckan. Kör! 💪`;
+}
+
 export function weekWorkouts(entries, date = todayStr()) {
   const ws = weekStart(date);
   const all = entries.filter((e) => e.kind === 'workout' && e.date >= ws && e.date <= date);
-  return { all, goalCount: all.filter((e) => e.data.countsAsGoal).length };
+  const goals = all.filter((e) => e.data.countsAsGoal);
+  return { all, goalCount: goals.reduce((s, e) => s + passPoints(e), 0), halfs: goals.filter((e) => passPoints(e) < 1).length };
 }
 
 export function streak(entries, date = todayStr()) {
@@ -51,7 +64,7 @@ export function headline(entries, profile, now = new Date()) {
   if (st >= 2) out.push({ tone: 'fire', text: pepp.streak(st) });
   if (goal) {
     // "veckomålet klart" visas redan i Veckans pass-kortet
-    if (dow >= 3 && goal - w.goalCount >= 7 - dow - 1) out.push({ tone: 'nudge', text: `${pepp.workoutBehind()} ${goal - w.goalCount} pass kvar den här veckan.` });
+    if (dow >= 3 && goal - w.goalCount >= 7 - dow - 1) out.push({ tone: 'nudge', text: `${pepp.workoutBehind()} ${fmtPass(goal - w.goalCount)} pass kvar den här veckan.` });
   }
   return out;
 }

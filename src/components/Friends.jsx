@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { forUser, actions } from '../lib/store';
-import { dayStats, weekWorkouts, streak, weekMove } from '../lib/derive';
+import { dayStats, weekWorkouts, streak, weekMove, fmtPass } from '../lib/derive';
 import { todayStr, daysBetween } from '../lib/calc';
 import { Bar, celebrate } from './ui';
 import { Thumb } from './Today';
@@ -60,7 +60,7 @@ export default function Friends({ s, now, family = false }) {
                 <div className="muted">{d.foods.length ? '✅ Har loggat mat idag' : '⏳ Inte loggat mat än idag'}{st >= 2 ? ` · 🔥 ${st} dagar` : ''}</div>
               </div>
             </div>
-            <div className="friend-row"><span>🏋️‍♀️ Pass</span><b>{w.goalCount}/{p.workoutGoal || 0}</b></div>
+            <div className="friend-row"><span>🏋️‍♀️ Pass</span><b>{fmtPass(w.goalCount)}/{p.workoutGoal || 0}</b></div>
             <Bar value={w.goalCount} max={p.workoutGoal || 1} color="var(--orange)" />
             <div className="friend-row"><span>⚖️ {p.shareWeight || id === s.me ? `${d.weight} kg, ` : ''}{lost > 0 ? `−${lost} kg` : 'resan har börjat'}</span><b>{Math.round(Math.max(0, lost) / (total || 1) * 100)}%</b></div>
             <Bar value={Math.max(0, lost)} max={total || 1} color="var(--pink)" />
@@ -189,10 +189,10 @@ function FamilyGoals({ s, date }) {
             <div className="fam-head">
               <span className="avatar small-av">{(p.name || '?')[0].toUpperCase()}</span>
               <b className="grow">{p.name || 'Någon'}{id === s.me ? ' (du)' : ''}</b>
-              <span className="fam-count">{done ? '✅ ' : ''}{w.goalCount}/{goal}</span>
+              <span className="fam-count">{done ? '✅ ' : ''}{fmtPass(w.goalCount)}/{goal}</span>
             </div>
             <div className="fam-dots">
-              {Array.from({ length: Math.max(goal, w.goalCount) }, (_, i) => <span key={i} className={'fam-dot ' + (i < w.goalCount ? 'on' : '')}>{i < w.goalCount ? '💪' : ''}</span>)}
+              {Array.from({ length: Math.max(goal, Math.ceil(w.goalCount)) }, (_, i) => <span key={i} className={'fam-dot ' + (i < w.goalCount ? 'on' : '')}>{i + 1 <= w.goalCount ? '💪' : i < w.goalCount ? '½' : ''}</span>)}
             </div>
             {p.tripName && (!p.tripPrivate || id === s.me) && p.goalDate && (
               <div className="small fam-trip">{p.tripEmoji || '🎯'} {p.tripName} · {Math.max(0, daysBetween(date, p.goalDate))} dagar kvar{p.tripPrivate ? ' 🔒' : ''}</div>
