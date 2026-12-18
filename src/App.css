@@ -684,3 +684,11 @@ button.wday:disabled { cursor: default; }
 .mv-chain { stroke: #9a8fa5; stroke-width: 1.5; }
 .mv-bag { fill: #c0264b; stroke: #2a2230; stroke-width: .7; }
 .mv-bagband { fill: #2a2230; opacity: .5; }
+.plan-acts { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.plan-act { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 14px; padding: 6px 8px 6px 12px; }
+.plan-act.on { outline: 2px solid var(--pink); }
+.plan-n { min-width: 18px; text-align: center; }
+.goal-num.wide { width: auto; padding: 0 14px; }
+.plan-prog { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0; }
+.plan-prog span { background: rgba(255,255,255,.55); border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 13px; color: #1b1220; }
+.plan-prog span.ok { background: #d1fae5; }

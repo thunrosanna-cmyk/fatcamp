@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { forUser, actions } from '../lib/store';
 import { dayStats, weekWorkouts, streak, weekMove, fmtPass } from '../lib/derive';
+import { planProgress } from '../lib/weekplan';
 import { todayStr, daysBetween } from '../lib/calc';
 import { Bar, celebrate } from './ui';
 import { Thumb } from './Today';
@@ -194,6 +195,9 @@ function FamilyGoals({ s, date }) {
             <div className="fam-dots">
               {Array.from({ length: Math.max(goal, Math.ceil(w.goalCount)) }, (_, i) => <span key={i} className={'fam-dot ' + (i < w.goalCount ? 'on' : '')}>{i + 1 <= w.goalCount ? '💪' : i < w.goalCount ? '½' : ''}</span>)}
             </div>
+            {planProgress(p.weekPlan, w.all).length > 0 && (
+              <div className="plan-prog small">{planProgress(p.weekPlan, w.all).map((a) => <span key={a.id} className={a.done >= a.n ? 'ok' : ''}>{a.emoji} {a.done}/{a.n}</span>)}</div>
+            )}
             {p.tripName && (!p.tripPrivate || id === s.me) && p.goalDate && (
               <div className="small fam-trip">{p.tripEmoji || '🎯'} {p.tripName} · {Math.max(0, daysBetween(date, p.goalDate))} dagar kvar{p.tripPrivate ? ' 🔒' : ''}</div>
             )}

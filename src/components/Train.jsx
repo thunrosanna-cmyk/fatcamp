@@ -3,6 +3,7 @@ import { Thumb } from './Today';
 import { useState } from 'react';
 import { actions } from '../lib/store';
 import { weekWorkouts, fmtPass, passLeftText, passPoints } from '../lib/derive';
+import { planProgress } from '../lib/weekplan';
 import { burnKcal, todayStr, weekStart, MET } from '../lib/calc';
 import { pepp, WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput, GoalDots } from './ui';
@@ -19,6 +20,7 @@ const TYPES = [
   { id: 'simning', label: 'Simning', emoji: '🏊‍♀️' },
   { id: 'yoga', label: 'Yoga', emoji: '🧘‍♀️' },
   { id: 'dans', label: 'Dans', emoji: '💃' },
+  { id: 'fotboll', label: 'Fotboll', emoji: '⚽' },
   { id: 'padel', label: 'Padel', emoji: '🎾' },
   { id: 'annat', label: 'Annat', emoji: '✨' },
 ];
@@ -52,6 +54,7 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
         <div className="hero-num">{fmtPass(w.goalCount)}<span>/{goal}</span></div>
         <div>pass mot veckomålet</div>
         <div className="muted small">15-minuterspass räknas som ½</div>
+        {planProgress(profile.weekPlan, w.all).length > 0 && <div className="plan-prog">{planProgress(profile.weekPlan, w.all).map((a) => <span key={a.id} className={a.done >= a.n ? 'ok' : ''}>{a.emoji} {a.label} {a.done}/{a.n}</span>)}</div>}
         {goal > 0 && <GoalDots done={w.goalCount} goal={goal} dotClass="gdot" />}
         <p className="hero-pepp">{done ? pepp.workoutDone() : (goal - w.goalCount) % 1 || goal - w.goalCount === 1 ? passLeftText(goal - w.goalCount) : pepp.workoutBehind()}</p>
       </div>}
