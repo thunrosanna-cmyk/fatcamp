@@ -681,3 +681,6 @@ button.wday:disabled { cursor: default; }
 .home-extra { margin-top: 18px; }
 .wg-half { font-size: 12px; font-weight: 800; margin: 4px 0 2px; color: #fff; }
 .on.half { opacity: .75; font-weight: 900; }
+.mv-chain { stroke: #9a8fa5; stroke-width: 1.5; }
+.mv-bag { fill: #c0264b; stroke: #2a2230; stroke-width: .7; }
+.mv-bagband { fill: #2a2230; opacity: .5; }

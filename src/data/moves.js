@@ -85,6 +85,12 @@ export const MOVES = {
     b: { h: [86, 30], n: [78, 34], p: [52, 46], e1: [66, 38], w1: [53, 36], e2: [84, 46], w2: [80, 58], k1: [58, 68], f1: [54, 91], k2: [56, 68], f2: [50, 91] } },
   superman: { mat: true, dur: 2.4, a: { h: [94, 81], n: [86, 84], p: [56, 85], e1: [100, 85], w1: [112, 85], e2: [99, 86], w2: [111, 86], k1: [38, 86], f1: [18, 86], k2: [37, 86], f2: [17, 86] },
     b: { h: [94, 74], n: [86, 78], p: [56, 84], e1: [100, 74], w1: [112, 68], e2: [99, 75], w2: [111, 69], k1: [38, 82], f1: [18, 76], k2: [37, 82], f2: [17, 76] } },
+  punch: { bag: true, dur: 1, a: { h: [60, 14], n: [60, 22], p: [59, 50], e1: [68, 34], w1: [70, 22], e2: [64, 35], w2: [66, 23], k1: [64, 71], f1: [68, 91], k2: [56, 71], f2: [50, 91] },
+    b: { h: [62, 14], n: [62, 22], p: [59, 50], e1: [77, 25], w1: [93, 24], e2: [64, 35], w2: [66, 23], k1: [64, 71], f1: [68, 91], k2: [56, 71], f2: [50, 91] } },
+  kick: { bag: true, dur: 1.4, a: { h: [60, 14], n: [60, 22], p: [59, 50], e1: [68, 34], w1: [70, 22], e2: [64, 35], w2: [66, 23], k1: [64, 71], f1: [68, 91], k2: [56, 71], f2: [50, 91] },
+    b: { h: [54, 15], n: [55, 23], p: [59, 50], e1: [62, 34], w1: [66, 22], e2: [58, 35], w2: [62, 23], k1: [78, 48], f1: [97, 42], k2: [56, 71], f2: [50, 91] } },
+  knee: { dur: 1.2, a: { h: [60, 14], n: [60, 22], p: [59, 50], e1: [70, 30], w1: [80, 26], e2: [68, 31], w2: [78, 27], k1: [64, 71], f1: [68, 91], k2: [56, 71], f2: [50, 91] },
+    b: { h: [58, 16], n: [58, 24], p: [59, 50], e1: [70, 32], w1: [76, 40], e2: [68, 33], w2: [74, 41], k1: [76, 40], f1: [66, 60], k2: [56, 71], f2: [50, 91] } },
 };
 
 // Var det ska kännas (visas i rött)
@@ -98,6 +104,7 @@ export const MUSCLES = {
   bridgeband: ['glutes'], wallsit: ['quads'], calfraise: ['calves'], crunch: ['core'], leglower: ['core'],
   plankdip: ['core', 'obliques'], kneeelbow: ['core', 'obliques'], boat: ['core'], sideplank: ['obliques'], standcrunch: ['obliques'],
   curl: ['arms'], lateral: ['shoulders'], kickback: ['arms'], superman: ['back', 'glutes'],
+  punch: ['shoulders', 'core'], kick: ['glutes', 'core'], knee: ['core', 'quads'],
 };
 export const MUSCLE_LABEL = {
   quads: 'framsida lår', hams: 'baksida lår', glutes: 'rumpa', calves: 'vader', core: 'mage',
@@ -108,6 +115,7 @@ export const MUSCLE_LABEL = {
 export function moveFor(name) {
   const n = name.toLowerCase();
   const rules = [
+    ['skuggbox', 'punch'], ['jab', 'punch'], ['krok', 'punch'], ['uppercut', 'punch'], ['spark', 'kick'], ['knästöt', 'knee'], ['kombo', 'kick'],
     ['bicepscurl', 'curl'], ['sidolyft', 'lateral'], ['kickback', 'kickback'], ['superman', 'superman'],
     ['höftdipp', 'plankdip'], ['knä mot armbåge', 'kneeelbow'], ['båthåll', 'boat'], ['sidoplanka', 'sideplank'], ['sidocrunch', 'standcrunch'],
     ['krabb', 'crabwalk'], ['pistol', 'pistol'], ['split squat', 'bulgarian'], ['jägarvila', 'wallsit'],

@@ -113,6 +113,7 @@ export default function MoveAnim({ move }) {
         {m.mat && <rect x="8" y={front ? 72 : 86} width="104" height="5" rx="2.5" className="mv-mat" />}
         {m.chair && <path d="M92 62 H112 M108 62 V92 M94 62 V92" className="mv-chair" />}
         {m.chairLeft && <path d="M8 64 H32 M12 64 V92 M28 64 V92" className="mv-chair" />}
+        {m.bag && <><line x1="104" y1="-14" x2="104" y2="4" className="mv-chain" /><rect x="95" y="4" width="18" height="56" rx="7" className="mv-bag" /><rect x="95" y="14" width="18" height="3" className="mv-bagband" /><rect x="95" y="48" width="18" height="3" className="mv-bagband" /></>}
         {m.wall && <line x1="29" y1="-8" x2="29" y2="92" className="mv-chair" />}
 
         {/* bortre sidan */}

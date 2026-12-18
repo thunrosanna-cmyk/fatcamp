@@ -67,6 +67,22 @@ export const BUILTIN_PROGRAMS = [
     ],
     notes: ['Värm upp 5 min på cykel eller trappmaskin.', 'Vila 60–90 sek mellan seten.', 'Lämna ca 2 reps kvar i varje set.'],
   },
+  {
+    id: 'boxning', kind: 'mix', name: 'Boxning & sparkar', emoji: '🥊', minutes: 45,
+    sub: '45 min · säck eller kompis med mittsar · ronder à 2 min',
+    exercises: [
+      { name: 'Uppvärmning: skuggboxning', sets: '5 min', gear: 'Ingen utrustning', tip: 'Lätt på tå, gardet uppe, slå i luften. Öka tempot sista minuten.', weight: '' },
+      { name: 'Jab–cross', sets: '3 ronder × 2 min', gear: 'Säck eller mittsar', tip: 'Rak vänster, rak höger. Vrid höften och foten på höger. Händerna tillbaka till ansiktet!', weight: '' },
+      { name: 'Krokar och uppercuts', sets: '3 ronder × 2 min', gear: 'Säck eller mittsar', tip: 'Krok: armbågen i 90°, rotera från höften. Uppercut: underifrån, kraft från benen.', weight: '' },
+      { name: 'Frontsparkar', sets: '3 × 10 per ben', gear: 'Säck eller sköld', tip: 'Knät upp först, tryck ut med hälen. Luta dig lite bakåt.', weight: '' },
+      { name: 'Rundsparkar', sets: '3 × 10 per ben', gear: 'Säck eller sköld', tip: 'Vrid på stödfoten, träffa med smalbenet. Kraften kommer från höften.', weight: '' },
+      { name: 'Knästötar', sets: '3 × 30 sek', gear: 'Säck eller sköld', tip: 'Dra ner säcken mot dig och kör knät upp, växla ben. Snabbt och hårt!', weight: '' },
+      { name: 'Kombo: jab–cross–krok–spark', sets: '4 ronder × 2 min', gear: 'Säck eller mittsar', tip: 'Slå hela kombon, andas ut på varje slag. Sista 20 sek: allt du har! 🔥', weight: '' },
+      { name: 'Russian twist', sets: '3 × 20', gear: 'Matta', tip: 'Magen som slagkraft. Luta bakåt och vrid sida till sida.', weight: '' },
+      { name: 'Stretch', sets: '5 min', gear: 'Matta', tip: 'Axlar, höfter, baksida lår. Du är en fighter! 🥊', weight: '' },
+    ],
+    notes: ['Vila 1 min mellan ronderna.', 'Med kompis: en håller mittsar/sköld, en slår. Byt efter varje rond.', 'Lindor och handskar skyddar händerna. Slå med knogarna, rak handled!'],
+  },
 ];
 
 // Hemmaträning: tre tydliga styrkepass, vart och ett på 15 och 30 min. Ingen cardio.

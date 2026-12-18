@@ -170,7 +170,7 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
               {ex.weight && <div className="ex-weight">{ex.weight}</div>}
               {ex.img && <img className="ex-img" src={ex.img} alt={ex.name} loading="lazy" onClick={() => setZoom(ex.img)} />}
               {!ex.img && moveFor(ex.name) && <MoveAnim move={moveFor(ex.name)} />}
-              {(!program.home || (ex.weight && ex.weight !== 'Kroppsvikt')) && (
+              {ex.weight !== '' && (!program.home || (ex.weight && ex.weight !== 'Kroppsvikt')) && (
                 <label className="ex-kg">
                   <span>Min vikt idag{lastWeights[ex.name] ? ` (förra: ${lastWeights[ex.name]})` : ''}</span>
                   <input value={wOf(i)} placeholder={program.home ? 't.ex. 6 kg' : 't.ex. 17,5 kg'} onChange={(e) => setW(i, e.target.value)} />
