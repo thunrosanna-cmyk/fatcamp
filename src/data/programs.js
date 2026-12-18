@@ -83,6 +83,20 @@ export const BUILTIN_PROGRAMS = [
     ],
     notes: ['Vila 1 min mellan ronderna.', 'Med kompis: en håller mittsar/sköld, en slår. Byt efter varje rond.', 'Lindor och handskar skyddar händerna. Slå med knogarna, rak handled!'],
   },
+  {
+    id: 'core', kind: 'styrka', name: 'Core med viktskiva', emoji: '🔥', minutes: 30,
+    sub: '30 min · en viktskiva + matta · 3 varv',
+    exercises: [
+      { name: 'Knäindrag med viktskiva', sets: '3 × 12', gear: 'Viktskiva + matta', tip: 'Ligg på rygg, skivan rakt upp över bröstet. Dra knäna mot bröstet och sträck ut igen utan att tappa ländryggen från mattan.', weight: 'Testa 5 kg' },
+      { name: 'Höftlyft med marsch', sets: '3 × 20 (10 per ben)', gear: 'Viktskiva på höften', tip: 'Håll höften uppe hela tiden och lyft ett knä i taget. Höften får inte sjunka!', weight: 'Testa 10 kg' },
+      { name: 'Hälträffar', sets: '3 × 20 (10 per sida)', gear: 'Matta', tip: 'Ligg på rygg med böjda knän, lyft axlarna och nudda hälen sida till sida. Kläm midjan.', weight: 'Kroppsvikt' },
+      { name: 'Vrid & press', sets: '3 × 16 (8 per sida)', gear: 'Viktskiva', tip: 'Sitt lutad bakåt, vrid skivan mot ena sidan och pressa den upp när du kommer till mitten.', weight: 'Testa 5 kg' },
+      { name: 'Plankrull', sets: '3 × 10 per sida', gear: 'Matta', tip: 'Från planka på underarmar: rulla upp till sidoplanka, tillbaka, andra sidan.', weight: 'Kroppsvikt' },
+      { name: 'Plankdrag', sets: '3 × 10 per arm', gear: 'Viktskiva', tip: 'Raka armar i planka, skivan bredvid. Dra den under kroppen till andra sidan utan att vicka på höften.', weight: 'Testa 5 kg' },
+      { name: 'Planka med viktskiva', sets: '3 × 30–45 sek', gear: 'Viktskiva på ryggen', tip: 'Be någon lägga skivan på övre ryggen. Spänn allt och andas!', weight: 'Testa 10 kg' },
+    ],
+    notes: ['Kör övningarna i rad, vila 20–30 sek mellan och 1 min mellan varven.', 'Magen spänd hela tiden. Kvalitet före fart! 🔥'],
+  },
 ];
 
 // Hemmaträning: tre tydliga styrkepass, vart och ett på 15 och 30 min. Ingen cardio.

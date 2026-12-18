@@ -91,6 +91,10 @@ export const MOVES = {
     b: { h: [54, 15], n: [55, 23], p: [59, 50], e1: [62, 34], w1: [66, 22], e2: [58, 35], w2: [62, 23], k1: [78, 48], f1: [97, 42], k2: [56, 71], f2: [50, 91] } },
   knee: { dur: 1.2, a: { h: [60, 14], n: [60, 22], p: [59, 50], e1: [70, 30], w1: [80, 26], e2: [68, 31], w2: [78, 27], k1: [64, 71], f1: [68, 91], k2: [56, 71], f2: [50, 91] },
     b: { h: [58, 16], n: [58, 24], p: [59, 50], e1: [70, 32], w1: [76, 40], e2: [68, 33], w2: [74, 41], k1: [76, 40], f1: [66, 60], k2: [56, 71], f2: [50, 91] } },
+  kneetuck: { mat: true, db: 'one', dur: 2, a: { h: [22, 80], n: [30, 82], p: [58, 84], e1: [34, 68], w1: [40, 56], e2: [35, 68], w2: [41, 56], k1: [78, 81], f1: [98, 77], k2: [77, 81], f2: [97, 77] },
+    b: { h: [24, 76], n: [31, 79], p: [58, 84], e1: [36, 64], w1: [42, 52], e2: [37, 64], w2: [43, 52], k1: [52, 62], f1: [66, 58], k2: [51, 62], f2: [65, 58] } },
+  bridgemarch: { mat: true, db: 'hip', dur: 1.6, a: { h: [22, 80], n: [30, 80], p: [58, 66], e1: [42, 86], w1: [56, 88], e2: [42, 87], w2: [56, 88], k1: [78, 64], f1: [84, 86], k2: [77, 64], f2: [83, 86] },
+    b: { h: [22, 80], n: [30, 80], p: [58, 67], e1: [42, 86], w1: [56, 88], e2: [42, 87], w2: [56, 88], k1: [68, 46], f1: [80, 56], k2: [77, 64], f2: [83, 86] } },
 };
 
 // Var det ska kännas (visas i rött)
@@ -105,6 +109,7 @@ export const MUSCLES = {
   plankdip: ['core', 'obliques'], kneeelbow: ['core', 'obliques'], boat: ['core'], sideplank: ['obliques'], standcrunch: ['obliques'],
   curl: ['arms'], lateral: ['shoulders'], kickback: ['arms'], superman: ['back', 'glutes'],
   punch: ['shoulders', 'core'], kick: ['glutes', 'core'], knee: ['core', 'quads'],
+  kneetuck: ['core'], bridgemarch: ['glutes', 'core'],
 };
 export const MUSCLE_LABEL = {
   quads: 'framsida lår', hams: 'baksida lår', glutes: 'rumpa', calves: 'vader', core: 'mage',
@@ -115,6 +120,7 @@ export const MUSCLE_LABEL = {
 export function moveFor(name) {
   const n = name.toLowerCase();
   const rules = [
+    ['knäindrag', 'kneetuck'], ['höftlyft med marsch', 'bridgemarch'], ['hälträff', 'crunch'], ['vrid & press', 'twist'], ['plankrull', 'sideplank'], ['plankdrag', 'planktap'],
     ['skuggbox', 'punch'], ['jab', 'punch'], ['krok', 'punch'], ['uppercut', 'punch'], ['spark', 'kick'], ['knästöt', 'knee'], ['kombo', 'kick'],
     ['bicepscurl', 'curl'], ['sidolyft', 'lateral'], ['kickback', 'kickback'], ['superman', 'superman'],
     ['höftdipp', 'plankdip'], ['knä mot armbåge', 'kneeelbow'], ['båthåll', 'boat'], ['sidoplanka', 'sideplank'], ['sidocrunch', 'standcrunch'],
