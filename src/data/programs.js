@@ -219,3 +219,13 @@ export const EXTRA_HOME_PROGRAMS = [
     ],
     notes: ['Vila 20–30 sek mellan övningarna och 1 min mellan varven.', 'Magen syns i köket, men byggs här. Kör! 🔥'],
   },];
+
+// Veckans hemmapass: underkropp (ben/rumpa/mage) och överkropp (rygg/axlar/armar) varvas
+// dag för dag, så varje muskelgrupp får en vilodag emellan. Längden blandas 15–30 min
+// och veckorna växlar mellan två upplägg. Söndag = vila.
+const WEEK_A = ['hem-ben30', 'hem-rygg15', 'hem-mage30', 'hem-rygg30', 'hem-ben15', 'hem-mage', null];
+const WEEK_B = ['hem-mage15', 'hem-rygg30', 'hem-ben30', 'hem-rygg15', 'hem-mage30', 'hem-ben15', null];
+export function weekHomePlan(week) {
+  const all = [...HOME_PROGRAMS, ...EXTRA_HOME_PROGRAMS];
+  return (week % 2 ? WEEK_B : WEEK_A).map((id) => all.find((p) => p.id === id) || null);
+}

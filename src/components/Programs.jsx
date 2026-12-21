@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { actions, uid } from '../lib/store';
-import { BUILTIN_PROGRAMS, HOME_PROGRAMS, EXTRA_HOME_PROGRAMS } from '../data/programs';
-import { burnKcal, todayStr } from '../lib/calc';
+import { BUILTIN_PROGRAMS, HOME_PROGRAMS, EXTRA_HOME_PROGRAMS, weekHomePlan } from '../data/programs';
+import { burnKcal, todayStr, weekStart, isoWeek } from '../lib/calc';
 import { WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput } from './ui';
 import SweatyPhoto from './SweatyPhoto';
@@ -82,6 +82,8 @@ export default function Programs({ profile, entries, weight, goalLeft, gifts = [
         <h3><img src={`${import.meta.env.BASE_URL}img/hemma.png`} alt="" className="h3-icon" /> Hemmaträning</h3>
         <span className="muted small">Bara styrka</span>
       </div>
+      <WeekHome entries={entries} onOpen={setOpen} />
+      <h3 className="home-extra">Alla hemmapass</h3>
       <ProgList list={HOME_PROGRAMS} />
       <h3 className="home-extra">⭐ Dina extrapass</h3>
       <ProgList list={EXTRA_HOME_PROGRAMS} />
@@ -93,6 +95,41 @@ export default function Programs({ profile, entries, weight, goalLeft, gifts = [
         />
       )}
       {editing && <EditProgram program={editing} profile={profile} members={members} me={me} onClose={() => setEditing(null)} />}
+    </div>
+  );
+}
+
+const WD = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'];
+function WeekHome({ entries, onOpen }) {
+  const today = todayStr();
+  const ws = weekStart(today);
+  const plan = weekHomePlan(isoWeek(today));
+  const days = plan.map((p, i) => {
+    const d = new Date(ws + 'T12:00:00'); d.setDate(d.getDate() + i);
+    const ds = todayStr(d);
+    const done = p && entries.some((e) => e.kind === 'workout' && e.date === ds && e.data.programId === p.id);
+    return { p, i, ds, done, isToday: ds === today, past: ds < today };
+  });
+  return (
+    <div className="week-home">
+      <b>📆 Veckans hemmapass</b>
+      <span className="muted small">Under- och överkropp varvas varannan dag, så inget körs slut. Tryck på dagen och kör! Missat en dag? Ta den du vill, bara du inte kör samma två dagar i rad 😉</span>
+      <div className="wh-days">
+        {days.map(({ p, i, done, isToday, past }) => p ? (
+          <button key={i} className={'wh-day ' + (isToday ? 'today ' : '') + (done ? 'done ' : '') + (past && !done ? 'past' : '')} onClick={() => onOpen(p)}>
+            <span className="wh-wd">{WD[i]}{isToday ? ' · idag' : ''}</span>
+            <span className="wh-emoji">{done ? '✅' : p.emoji}</span>
+            <span className="grow"><b>{p.name.split(' · ')[0]}</b><br /><span className="muted small">{p.minutes} min</span></span>
+            <span className="muted">›</span>
+          </button>
+        ) : (
+          <div key={i} className={'wh-day rest ' + (isToday ? 'today' : '')}>
+            <span className="wh-wd">{WD[i]}{isToday ? ' · idag' : ''}</span>
+            <span className="wh-emoji">😴</span>
+            <span className="grow"><b>Vila</b><br /><span className="muted small">Promenad eller stretch om du vill</span></span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

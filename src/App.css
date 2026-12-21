@@ -692,3 +692,12 @@ button.wday:disabled { cursor: default; }
 .plan-prog { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0; }
 .plan-prog span { background: rgba(255,255,255,.55); border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 13px; color: #1b1220; }
 .plan-prog span.ok { background: #d1fae5; }
+.week-home { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 4px; }
+.wh-days { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.wh-day { display: flex; align-items: center; gap: 10px; text-align: left; background: var(--bg); border: 2px solid transparent; border-radius: 14px; padding: 8px 12px; font: inherit; color: inherit; }
+.wh-day.today { border-color: var(--pink); }
+.wh-day.done { background: #d1fae5; }
+.wh-day.past { opacity: .6; }
+.wh-day.rest { opacity: .75; }
+.wh-wd { width: 64px; font-weight: 900; font-size: 13px; }
+.wh-emoji { font-size: 22px; }
