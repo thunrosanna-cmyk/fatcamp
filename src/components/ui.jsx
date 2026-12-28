@@ -132,7 +132,7 @@ export function GoalDots({ done, goal, dotClass }) {
     <div className="gd-wrap">
       <div className={'gd-goal' + (done >= goal ? ' full' : '')}>
         <span className="gd-label">{done >= goal ? 'MÅL KLART ✓' : 'MÅL'}</span>
-        {Array.from({ length: goal }, (_, i) => <span key={i} className={dotClass + cls(i)}>{i + 1 <= done ? '💪' : i < done ? '½' : ''}</span>)}
+        {Array.from({ length: goal }, (_, i) => <span key={i} className={dotClass + cls(i)}>{i + 1 <= done ? '💪' : ''}</span>)}
       </div>
       {extra > 0 && (
         <div className="gd-bonus">

@@ -680,7 +680,9 @@ button.wday:disabled { cursor: default; }
 .move-anim .mv-chair { stroke: #9a8fa5; }
 .home-extra { margin-top: 18px; }
 .wg-half { font-size: 12px; font-weight: 800; margin: 4px 0 2px; color: #fff; }
-.on.half { opacity: .75; font-weight: 900; }
+.on.half { animation: pop .4s; }
+.wg-dot.on.half { border: 2px dashed rgba(255,255,255,.7); background: linear-gradient(90deg, rgba(255,255,255,.95) 50%, transparent 50%); }
+.gdot.on.half { border: 3px dashed var(--pink); background: linear-gradient(90deg, var(--pink) 50%, transparent 50%); }
 .mv-chain { stroke: #9a8fa5; stroke-width: 1.5; }
 .mv-bag { fill: #c0264b; stroke: #2a2230; stroke-width: .7; }
 .mv-bagband { fill: #2a2230; opacity: .5; }
