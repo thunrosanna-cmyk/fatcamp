@@ -147,8 +147,9 @@ function Figure({ p, x, y, k, color, uid }) {
   );
 }
 
-const MW = 340, MH = 150, MPAD = 26;
-const miniPt = (t) => ({ x: MPAD + t * (MW - 2 * MPAD), y: MH / 2 + 14 + (MH / 2 - 40) * Math.sin(t * Math.PI * 4) });
+const MW = 340, MH = 84, MPAD = 22;
+// Rak linje start → mål, så kortet tar lite plats
+const miniPt = (t) => ({ x: MPAD + t * (MW - 2 * MPAD), y: 50 });
 
 // Kompakt, krokig start→mål-bana för startsidan
 export function JourneyMini({ s, ids, now, onClick }) {
