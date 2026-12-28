@@ -701,3 +701,11 @@ button.wday:disabled { cursor: default; }
 .wh-day.rest { opacity: .75; }
 .wh-wd { width: 64px; font-weight: 900; font-size: 13px; }
 .wh-emoji { font-size: 22px; }
+.ex-timer { margin-top: 10px; background: var(--bg2); border-radius: 16px; padding: 12px; text-align: center; }
+.ex-timer.run { box-shadow: 0 0 0 2px var(--pink); }
+.ex-timer-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; font-size: 14px; }
+.ex-timer-num { font-size: 52px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; margin: 4px 0; }
+.ex-timer-bar { height: 8px; border-radius: 99px; background: var(--bg); overflow: hidden; }
+.ex-timer-bar div { height: 100%; background: linear-gradient(90deg, var(--pink), var(--orange)); transition: width .2s linear; }
+.ex-timer-btns { display: flex; gap: 8px; margin-top: 10px; }
+.ex-timer-btns .btn:first-child { flex: 1; }

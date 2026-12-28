@@ -6,6 +6,7 @@ import { WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput } from './ui';
 import SweatyPhoto from './SweatyPhoto';
 import MoveAnim from './MoveAnim';
+import ExTimer, { parseTimed } from './ExTimer';
 import { moveFor } from '../data/moves';
 
 const TICK_PEPP = ['Snyggt! ✅', 'En till avbockad! 🔥', 'Stark! 💪', 'Kör kör kör! 🚀', 'Maskin! 💥'];
@@ -207,6 +208,7 @@ function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
               {ex.weight && <div className="ex-weight">{ex.weight}</div>}
               {ex.img && <img className="ex-img" src={ex.img} alt={ex.name} loading="lazy" onClick={() => setZoom(ex.img)} />}
               {!ex.img && moveFor(ex.name) && <MoveAnim move={moveFor(ex.name)} />}
+              {isCur && parseTimed(ex.sets) && <ExTimer key={i} timed={parseTimed(ex.sets)} onAllDone={() => toggle(i)} />}
               {ex.weight !== '' && (!program.home || (ex.weight && ex.weight !== 'Kroppsvikt')) && (
                 <label className="ex-kg">
                   <span>Min vikt idag{lastWeights[ex.name] ? ` (förra: ${lastWeights[ex.name]})` : ''}</span>
