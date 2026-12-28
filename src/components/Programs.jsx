@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { actions, uid } from '../lib/store';
-import { BUILTIN_PROGRAMS, HOME_PROGRAMS, EXTRA_HOME_PROGRAMS, weekHomePlan } from '../data/programs';
-import { burnKcal, todayStr, weekStart, isoWeek } from '../lib/calc';
+import { BUILTIN_PROGRAMS, HOME_PROGRAMS, EXTRA_HOME_PROGRAMS } from '../data/programs';
+import { burnKcal, todayStr } from '../lib/calc';
+import WeekHome from './WeekHome';
 import { WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput } from './ui';
 import SweatyPhoto from './SweatyPhoto';
@@ -100,42 +101,7 @@ export default function Programs({ profile, entries, weight, goalLeft, gifts = [
   );
 }
 
-const WD = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'];
-function WeekHome({ entries, onOpen }) {
-  const today = todayStr();
-  const ws = weekStart(today);
-  const plan = weekHomePlan(isoWeek(today));
-  const days = plan.map((p, i) => {
-    const d = new Date(ws + 'T12:00:00'); d.setDate(d.getDate() + i);
-    const ds = todayStr(d);
-    const done = p && entries.some((e) => e.kind === 'workout' && e.date === ds && e.data.programId === p.id);
-    return { p, i, ds, done, isToday: ds === today, past: ds < today };
-  });
-  return (
-    <div className="week-home">
-      <b>📆 Veckans hemmapass</b>
-      <span className="muted small">Under- och överkropp varvas varannan dag, så inget körs slut. Tryck på dagen och kör! Missat en dag? Ta den du vill, bara du inte kör samma två dagar i rad 😉</span>
-      <div className="wh-days">
-        {days.map(({ p, i, done, isToday, past }) => p ? (
-          <button key={i} className={'wh-day ' + (isToday ? 'today ' : '') + (done ? 'done ' : '') + (past && !done ? 'past' : '')} onClick={() => onOpen(p)}>
-            <span className="wh-wd">{WD[i]}{isToday ? ' · idag' : ''}</span>
-            <span className="wh-emoji">{done ? '✅' : p.emoji}</span>
-            <span className="grow"><b>{p.name.split(' · ')[0]}</b><br /><span className="muted small">{p.minutes} min</span></span>
-            <span className="muted">›</span>
-          </button>
-        ) : (
-          <div key={i} className={'wh-day rest ' + (isToday ? 'today' : '')}>
-            <span className="wh-wd">{WD[i]}{isToday ? ' · idag' : ''}</span>
-            <span className="wh-emoji">😴</span>
-            <span className="grow"><b>Vila</b><br /><span className="muted small">Promenad eller stretch om du vill</span></span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
+export function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit }) {
   const [prog, setProg] = useState(() => loadProgress(program.id));
   const [zoom, setZoom] = useState(null);
   const [photo, setPhoto] = useState(null);

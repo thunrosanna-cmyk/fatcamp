@@ -10,6 +10,8 @@ import { shrink, uploadPhoto, guessFromPhoto, guessFromText, usePhotoUrl } from 
 import { hasBackend } from '../config';
 import { JourneyMini } from './Journey';
 import Rings from './Rings';
+import { WeekHomeMini } from './WeekHome';
+import { RunProgram } from './Programs';
 
 export function Thumb({ path, className = 'thumb' }) {
   const url = usePhotoUrl(path);
@@ -17,7 +19,8 @@ export function Thumb({ path, className = 'thumb' }) {
   return url ? <img className={className} src={url} alt="" loading="lazy" /> : <span className={className + ' ph'}>📸</span>;
 }
 
-export default function Today({ entries, profile, now, goTo, s: all }) {
+export default function Today({ entries, profile, now, goTo, s: all, weight }) {
+  const [runProg, setRunProg] = useState(null);
   const today = todayStr(now);
   const [day, setDay] = useState(null);
   const date = day && day < today ? day : today;
@@ -39,6 +42,8 @@ export default function Today({ entries, profile, now, goTo, s: all }) {
       </div>
 
       <WeekGoal done={w.goalCount} goal={profile.workoutGoal || 0} onClick={() => goTo('train')} now={now} entries={entries} today={today} selected={date} onDay={(ds) => setDay(ds >= today ? null : ds)} />
+      <WeekHomeMini entries={entries} today={today} onOpen={setRunProg} />
+      {runProg && <RunProgram program={runProg} entries={entries} weight={weight} goalLeft={(profile.workoutGoal || 0) - weekWorkouts(entries, today).goalCount} onClose={() => setRunProg(null)} />}
 
       <div className="day-nav">
         <button className="icon-btn" onClick={() => shift(-1)} aria-label="Dagen före">‹</button>

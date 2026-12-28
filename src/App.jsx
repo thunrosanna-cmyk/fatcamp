@@ -113,7 +113,7 @@ export default function App() {
       <UpdateBanner />
 
       <main>
-        {curTab === 'today' && <Today entries={entries} profile={profile} now={now} goTo={setTab} s={s} />}
+        {curTab === 'today' && <Today entries={entries} profile={profile} now={now} goTo={setTab} s={s} weight={weight} />}
         {curTab === 'train' && <Train entries={entries} profile={profile} weight={weight} now={now} cheers={s.cheers} nameOf={nameOf} gifts={gifts} made={made} members={s.profiles} me={s.me} s={s} />}
         {(curTab === 'rutin' || curTab === 'weight') && <Routine entries={entries} profile={profile} now={now} />}
         {curTab === 'recipes' && <Recipes s={s} now={now} />}

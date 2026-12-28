@@ -696,7 +696,7 @@ button.wday:disabled { cursor: default; }
 .wh-days { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .wh-day { display: flex; align-items: center; gap: 10px; text-align: left; background: var(--bg); border: 2px solid transparent; border-radius: 14px; padding: 8px 12px; font: inherit; color: inherit; }
 .wh-day.today { border-color: var(--pink); }
-.wh-day.done { background: #d1fae5; }
+.wh-day.done { background: rgba(16,185,129,.22); }
 .wh-day.past { opacity: .6; }
 .wh-day.rest { opacity: .75; }
 .wh-wd { width: 64px; font-weight: 900; font-size: 13px; }
@@ -709,3 +709,13 @@ button.wday:disabled { cursor: default; }
 .ex-timer-bar div { height: 100%; background: linear-gradient(90deg, var(--pink), var(--orange)); transition: width .2s linear; }
 .ex-timer-btns { display: flex; gap: 8px; margin-top: 10px; }
 .ex-timer-btns .btn:first-child { flex: 1; }
+.wh-mini .between { gap: 8px; align-items: baseline; }
+.whm-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
+.whm-day { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--bg); border: 2px solid transparent; border-radius: 12px; padding: 6px 0; font: inherit; color: inherit; }
+.whm-day.today { border-color: var(--pink); }
+.whm-day.done { background: rgba(16,185,129,.22); }
+.whm-day.past { opacity: .55; }
+.whm-day:disabled { opacity: .6; }
+.whm-wd { font-size: 11px; font-weight: 900; }
+.whm-emoji { font-size: 20px; }
+.whm-min { font-size: 11px; color: var(--muted); font-weight: 700; }
