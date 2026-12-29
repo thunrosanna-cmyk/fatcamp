@@ -36,7 +36,7 @@ export default function GroupWeek({ s, now, weight }) {
   const [view, setView] = useState(pickedGroup);
   const groups = groupsOf(s, me);
   const g = groups.find((x) => x.id === view) || groups[0];
-  const people = (g ? membersOf(s, g) : []).map((id) => {
+  const people = (g ? membersOf(s, g) : []).sort((a, b) => (b === me) - (a === me)).map((id) => {
     const p = s.profiles[id];
     const ent = forUser(s, id);
     const w = weekWorkouts(ent, today);
@@ -79,7 +79,7 @@ export default function GroupWeek({ s, now, weight }) {
               return (
                 <button key={d.ds} className={`trio-day ${d.st}${d.today ? ' today' : ''}`} onClick={() => tap(x, d)} aria-label={`${x.name} ${LONG[d.i]}: ${status}`}>
                   <span className="trio-wd">{d.label}</span>
-                  <span className="trio-ic">{d.st === 'done' ? <TypeIcon t={typeInfo(d.items[0].data.type)} /> : d.st === 'off' ? '😴' : d.st === 'plan' ? '📅' : d.st === 'miss' ? '✕' : x.id === me ? '＋' : '·'}</span>
+                  <span className="trio-ic">{d.st === 'done' ? '✅' : d.st === 'off' ? '😴' : d.st === 'plan' ? '📅' : d.st === 'miss' ? '✕' : x.id === me ? '＋' : '·'}</span>
                   <span className="trio-min">{d.st === 'done' ? (d.items.length > 1 ? `×${d.items.length}` : `${min}'`) : ''}</span>
                 </button>
               );
@@ -93,7 +93,7 @@ export default function GroupWeek({ s, now, weight }) {
           )}
         </section>
       ))}
-      <p className="muted small">Tryck på din dag för att logga ett pass, eller på en kommande dag för att planera den varje vecka 📅</p>
+      <p className="muted small">✅ gjort · 📅 planerat · ✕ missat. Tryck på din dag för att logga ett pass, eller på en kommande dag för att planera den varje vecka 📅</p>
       {people.length < 2 && <ShareLink g={g} />}
       {manage && <ManageGroup s={s} g={g} onClose={() => setManage(false)} />}
 
