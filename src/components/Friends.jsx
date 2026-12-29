@@ -7,6 +7,8 @@ import { Bar, celebrate } from './ui';
 import { Thumb } from './Today';
 import Journey, { tripOf } from './Journey';
 import Weight from './Weight';
+import { canSee } from '../lib/groups';
+import GroupsCard from './Groups';
 import Chat, { CHAT } from './Chat';
 import ViewSettings, { isHidden } from './ViewSettings';
 
@@ -19,7 +21,7 @@ const CHEERS = [
   { e: '👑', m: 'Queen behavior!' },
 ];
 
-export default function Friends({ s, now, family = false }) {
+export default function Friends({ s, now, family = false, goHome }) {
   const date = todayStr(now);
   const ids = Object.keys(s.profiles).filter((id) => s.profiles[id]?.goalWeight);
   const others = ids.filter((id) => id !== s.me);
@@ -31,7 +33,7 @@ export default function Friends({ s, now, family = false }) {
     return (
       <div className="page">
         <Journey s={s} ids={[s.me]} now={now} goal={tripOf(s.profiles[s.me]?.tripName ? s.profiles[s.me] : { tripName: 'Min resa', tripEmoji: '🎯', goalDate: s.profiles[s.me]?.goalDate })} />
-        <FamilyGoals s={s} date={date} />
+        {!myP.viaGroup && <FamilyGoals s={s} date={date} />}
         <MyCheers cheers={myCheers} nameOf={nameOf} />
       </div>
     );
@@ -40,6 +42,7 @@ export default function Friends({ s, now, family = false }) {
   return (
     <div className="page">
       <Journey s={s} ids={ids} now={now} />
+      <GroupsCard s={s} goHome={goHome} />
       <InviteCard />
       <ViewSettings profile={myP} />
       {ids.length > 1 && !isHidden(myP, 'battle') && <Battle s={s} ids={ids} date={date} />}
@@ -161,7 +164,7 @@ const NUDGES = [
 // Mål med vänner & familj: alla som är med och deras veckomål
 function FamilyGoals({ s, date }) {
   const [copied, setCopied] = useState(false);
-  const ids = Object.keys(s.profiles).filter((id) => s.profiles[id]?.goalWeight || s.profiles[id]?.circle === 'familj');
+  const ids = Object.keys(s.profiles).filter((id) => (s.profiles[id]?.goalWeight || s.profiles[id]?.circle === 'familj') && canSee(s, s.me, id));
   const rows = ids.map((id) => {
     const p = s.profiles[id];
     const w = weekWorkouts(forUser(s, id), date);
