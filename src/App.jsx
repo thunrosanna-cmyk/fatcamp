@@ -14,6 +14,8 @@ import Settings from './components/Settings';
 import { Confetti, celebrate } from './components/ui';
 import UpdateBanner from './components/UpdateBanner';
 import FamilyOnboard from './components/FamilyOnboard';
+import { TrioHome } from './components/TrioWeek';
+import { TRIO, isTrioGuest } from './lib/trio';
 import './App.css';
 
 const TABS = [
@@ -29,9 +31,17 @@ const FAMILY_TABS = [
   { id: 'friends', label: 'Familjen', emoji: '👨‍👩‍👧' },
 ];
 
-// Inbjudningslänk ?join=familj kommer ihåg sig tills profilen är skapad
-try { if (new URLSearchParams(location.search).get('join') === 'familj') localStorage.setItem('fatcamp:join', 'familj'); } catch { /* ignore */ }
-const joinFamily = () => { try { return localStorage.getItem('fatcamp:join') === 'familj'; } catch { return false; } };
+const TRIO_TABS = [
+  { id: 'trio', label: 'Vår vecka', emoji: '🏠' },
+  { id: 'train', label: 'Träning', emoji: '💪' },
+  { id: 'friends', label: 'Resan', emoji: '🍹' },
+];
+
+// Inbjudningslänkarna ?join=familj och ?join=vitre kommer ihåg sig tills profilen är skapad
+const setJoin = (v) => { try { if (v) localStorage.setItem('fatcamp:join', v); else localStorage.removeItem('fatcamp:join'); } catch { /* ignore */ } };
+const getJoin = () => { try { return localStorage.getItem('fatcamp:join'); } catch { return null; } };
+const joinParam = new URLSearchParams(location.search).get('join');
+if (joinParam === 'familj' || joinParam === TRIO) setJoin(joinParam);
 
 const GREETINGS = [
   'Tjaooo {n}! 😎', 'Yoooo {n}! 🔥', 'Tjena snygging! 💅', 'Läget {n}? 😏', 'Där är du ju, queen! 👑',
@@ -53,19 +63,28 @@ export default function App() {
     return () => cheerListeners.delete(fn);
   }, []);
 
+  // Har redan en profil och öppnar länken till "Vi tre": lägg bara till gruppen
+  const known = !!(s.ready && s.me && (s.profiles[s.me]?.goalWeight || s.profiles[s.me]?.circle));
+  useEffect(() => {
+    if (!known || getJoin() !== TRIO) return;
+    setJoin(null);
+    if (actions.getState().profiles[s.me]?.group !== TRIO) actions.setProfile({ group: TRIO });
+  }, [known, s.me]);
+
   if (!s.ready) return <div className="splash"><div className="logo bounce">🔥</div></div>;
   if (s.recovery) return <NewPassword />;
   if (hasBackend && !s.me) return <Auth />;
 
   const profile = s.profiles[s.me];
   const family = profile?.circle === 'familj' && !profile?.goalWeight;
-  if (!profile?.goalWeight && !family && joinFamily()) {
+  if (!profile?.goalWeight && !family && getJoin()) {
+    const trio = getJoin() === TRIO;
     return (
       <div className="onboard">
-        <FamilyOnboard profile={{ name: profile?.name || '' }} onSave={(data) => {
+        <FamilyOnboard trio={trio} profile={{ name: profile?.name || '' }} onSave={(data) => {
           const name = data.name;
-          actions.setProfile({ ...data, circle: 'familj', startDate: todayStr() });
-          try { localStorage.removeItem('fatcamp:join'); } catch { /* ignore */ }
+          actions.setProfile({ ...data, circle: 'familj', ...(trio ? { group: TRIO } : {}), startDate: todayStr() });
+          setJoin(null);
           celebrate(`Välkommen ${name}! Nu kör vi! 💪`);
         }} />
         <Confetti />
@@ -79,7 +98,8 @@ export default function App() {
           profile={{ name: profile?.name || '' }}
           saveLabel="Nu kör vi! 🚀"
           intro={<div className="center-text"><div className="logo">🔥</div><h1 className="brand">Välkommen!</h1><p>Berätta lite om dig så räknar vi ut din plan till målet. Inga pekpinnar, bara pepp! 💖</p>
-            <button type="button" className="btn ghost small" onClick={() => { try { localStorage.setItem('fatcamp:join', 'familj'); } catch { /* ignore */ } setTab('train'); location.reload(); }}>👨‍👩‍👧 Inbjuden av familjen? Bara träning här</button></div>}
+            <button type="button" className="btn ghost small" onClick={() => { setJoin('familj'); setTab('train'); location.reload(); }}>👨‍👩‍👧 Inbjuden av familjen? Bara träning här</button>
+            <button type="button" className="btn ghost small" onClick={() => { setJoin(TRIO); location.reload(); }}>💪 Rosannas mamma eller Sara? Tryck här</button></div>}
           onSave={(p) => {
             actions.setProfile({ ...p, startDate: todayStr() });
             actions.add('weight', { kg: p.startWeight });
@@ -96,7 +116,7 @@ export default function App() {
   const nameOf = (id) => s.profiles[id]?.name || 'Kompisen';
   const gifts = s.entries.filter((e) => e.kind === 'program' && e.data.for === s.me).map((e) => ({ ...e.data.program, from: nameOf(e.userId) }));
   const made = s.entries.filter((e) => e.kind === 'program' && e.userId === s.me);
-  const tabs = family ? FAMILY_TABS : TABS;
+  const tabs = family ? (isTrioGuest(profile) ? TRIO_TABS : FAMILY_TABS) : TABS;
   const curTab = tabs.some((t) => t.id === tab) || (tab === 'weight' && !family) ? tab : tabs[0].id;
 
   return (
@@ -114,6 +134,7 @@ export default function App() {
 
       <main>
         {curTab === 'today' && <Today entries={entries} profile={profile} now={now} goTo={setTab} s={s} weight={weight} />}
+        {curTab === 'trio' && <TrioHome s={s} now={now} entries={entries} profile={profile} weight={weight} />}
         {curTab === 'train' && <Train entries={entries} profile={profile} weight={weight} now={now} cheers={s.cheers} nameOf={nameOf} gifts={gifts} made={made} members={s.profiles} me={s.me} s={s} />}
         {(curTab === 'rutin' || curTab === 'weight') && <Routine entries={entries} profile={profile} now={now} />}
         {curTab === 'recipes' && <Recipes s={s} now={now} />}

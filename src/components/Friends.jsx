@@ -7,6 +7,7 @@ import { Bar, celebrate } from './ui';
 import { Thumb } from './Today';
 import Journey, { tripOf } from './Journey';
 import Weight from './Weight';
+import { canSee, isTrioGuest } from '../lib/trio';
 import Chat, { CHAT } from './Chat';
 import ViewSettings, { isHidden } from './ViewSettings';
 
@@ -31,7 +32,7 @@ export default function Friends({ s, now, family = false }) {
     return (
       <div className="page">
         <Journey s={s} ids={[s.me]} now={now} goal={tripOf(s.profiles[s.me]?.tripName ? s.profiles[s.me] : { tripName: 'Min resa', tripEmoji: '🎯', goalDate: s.profiles[s.me]?.goalDate })} />
-        <FamilyGoals s={s} date={date} />
+        {!isTrioGuest(myP) && <FamilyGoals s={s} date={date} />}
         <MyCheers cheers={myCheers} nameOf={nameOf} />
       </div>
     );
@@ -161,7 +162,7 @@ const NUDGES = [
 // Mål med vänner & familj: alla som är med och deras veckomål
 function FamilyGoals({ s, date }) {
   const [copied, setCopied] = useState(false);
-  const ids = Object.keys(s.profiles).filter((id) => s.profiles[id]?.goalWeight || s.profiles[id]?.circle === 'familj');
+  const ids = Object.keys(s.profiles).filter((id) => (s.profiles[id]?.goalWeight || s.profiles[id]?.circle === 'familj') && canSee(s.profiles[s.me], s.profiles[id]));
   const rows = ids.map((id) => {
     const p = s.profiles[id];
     const w = weekWorkouts(forUser(s, id), date);

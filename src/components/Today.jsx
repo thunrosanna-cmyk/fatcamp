@@ -12,6 +12,8 @@ import { JourneyMini } from './Journey';
 import Rings from './Rings';
 import { WeekHomeMini } from './WeekHome';
 import { RunProgram } from './Programs';
+import TrioWeek from './TrioWeek';
+import { inTrio } from '../lib/trio';
 
 export function Thumb({ path, className = 'thumb' }) {
   const url = usePhotoUrl(path);
@@ -36,6 +38,7 @@ export default function Today({ entries, profile, now, goTo, s: all, weight }) {
 
   return (
     <div className="page">
+      {all && inTrio(profile) && <TrioWeek s={all} now={now} weight={weight} />}
       {all && <JourneyMini s={all} ids={Object.keys(all.profiles).filter((id) => all.profiles[id]?.goalWeight)} now={now} onClick={() => goTo('friends')} />}
       <div className="pepp-stack">
         <PeppRotator msgs={msgs} />

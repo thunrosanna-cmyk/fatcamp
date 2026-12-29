@@ -6,7 +6,7 @@ const TRIP_EMOJIS = ['🍹', '🏖️', '👙', '💍', '🎉', '🏔️', '☀�
 const inMonths = (n) => { const d = new Date(); d.setMonth(d.getMonth() + n); return todayStr(d); };
 
 // Enkel profil för familj och vänner: namn, pass per vecka och en egen resa
-export default function FamilyOnboard({ profile = {}, onSave, intro = true, saveLabel = 'Nu kör vi! 💪' }) {
+export default function FamilyOnboard({ profile = {}, onSave, intro = true, trio = false, saveLabel = 'Nu kör vi! 💪' }) {
   const [n, setN] = useState(profile.name || '');
   const [g, setG] = useState(profile.workoutGoal || 3);
   const [plan, setPlan] = useState(profile.weekPlan || {});
@@ -22,7 +22,7 @@ export default function FamilyOnboard({ profile = {}, onSave, intro = true, save
       {intro && (
         <>
           <h1 className="hello">Välkommen till Fatcamp! 🔥</h1>
-          <p>Du är inbjuden till träningsgänget. Sätt upp din egen resa och ett veckomål, bocka av passen och peppa varandra. Ingen vikt, ingen matdagbok, bara svett. 💪</p>
+          <p>{trio ? 'Du är inbjuden att träna ihop med Rosanna och familjen. På startsidan ser ni varandras vecka.' : 'Du är inbjuden till träningsgänget.'} Sätt upp din egen resa och ett veckomål, bocka av passen och peppa varandra. Ingen vikt, ingen matdagbok, bara svett. 💪</p>
         </>
       )}
       <label>Vad heter du?<input value={n} onChange={(e) => setN(e.target.value)} placeholder="t.ex. Mamma" required /></label>

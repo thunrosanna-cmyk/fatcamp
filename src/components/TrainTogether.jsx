@@ -4,6 +4,7 @@ import { weekWorkouts, dayStats, fmtPass } from '../lib/derive';
 import { todayStr, weekStart } from '../lib/calc';
 import { Bar, celebrate } from './ui';
 import { Thumb } from './Today';
+import { isTrioGuest } from '../lib/trio';
 
 const DAYS = ['M', 'T', 'O', 'T', 'F', 'L', 'S'];
 const isMember = (p) => p?.goalWeight || p?.circle === 'familj';
@@ -50,7 +51,7 @@ export default function TrainTogether({ s, now }) {
   const date = todayStr(now);
   const me = s.me;
   const myP = s.profiles[me] || {};
-  const friends = Object.keys(s.profiles).filter((id) => id !== me && isMember(s.profiles[id]));
+  const friends = Object.keys(s.profiles).filter((id) => id !== me && isMember(s.profiles[id]) && !isTrioGuest(s.profiles[id])); // mamma och Sara har egen vy (TrioWeek)
   const visible = friends.filter((id) => sharesWith(s.profiles[id], me));
   const people = [me, ...visible].map((id) => {
     const p = s.profiles[id];
