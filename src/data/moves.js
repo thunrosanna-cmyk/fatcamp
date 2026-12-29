@@ -95,6 +95,12 @@ export const MOVES = {
     b: { h: [24, 76], n: [31, 79], p: [58, 84], e1: [36, 64], w1: [42, 52], e2: [37, 64], w2: [43, 52], k1: [52, 62], f1: [66, 58], k2: [51, 62], f2: [65, 58] } },
   bridgemarch: { mat: true, db: 'hip', dur: 1.6, a: { h: [22, 80], n: [30, 80], p: [58, 66], e1: [42, 86], w1: [56, 88], e2: [42, 87], w2: [56, 88], k1: [78, 64], f1: [84, 86], k2: [77, 64], f2: [83, 86] },
     b: { h: [22, 80], n: [30, 80], p: [58, 67], e1: [42, 86], w1: [56, 88], e2: [42, 87], w2: [56, 88], k1: [68, 46], f1: [80, 56], k2: [77, 64], f2: [83, 86] } },
+  tricepsover: { db: 'one', dur: 1.8, a: S({ e1: [64, 8], w1: [49, 12], e2: [62, 8], w2: [48, 13] }),
+    b: S({ e1: [63, 8], w1: [62, -7], e2: [61, 8], w2: [61, -6] }) },
+  curtsy: { view: 'front', db: 'two', dur: 2.2, a: { h: [60, 14], n: [60, 22], p: [60, 50], e1: [51, 36], w1: [49, 50], e2: [69, 36], w2: [71, 50], k1: [56, 71], f1: [55, 91], k2: [64, 71], f2: [65, 91] },
+    b: { h: [60, 30], n: [60, 38], p: [61, 65], e1: [50, 52], w1: [47, 66], e2: [70, 52], w2: [73, 66], k1: [54, 74], f1: [58, 91], k2: [50, 83], f2: [34, 89] } },
+  suitcase: { mat: true, db: 'one', dur: 2, a: { h: [46, 47], n: [49, 55], p: [56, 84], e1: [58, 66], w1: [68, 56], e2: [57, 67], w2: [67, 57], k1: [72, 58], f1: [84, 74], k2: [71, 59], f2: [83, 75] },
+    b: { h: [34, 54], n: [39, 61], p: [56, 84], e1: [50, 70], w1: [60, 61], e2: [49, 71], w2: [59, 62], k1: [77, 71], f1: [98, 70], k2: [76, 72], f2: [97, 71] } },
 };
 
 // Var det ska kännas (visas i rött)
@@ -109,6 +115,7 @@ export const MUSCLES = {
   plankdip: ['core', 'obliques'], kneeelbow: ['core', 'obliques'], boat: ['core'], sideplank: ['obliques'], standcrunch: ['obliques'],
   curl: ['arms'], lateral: ['shoulders'], kickback: ['arms'], superman: ['back', 'glutes'],
   punch: ['shoulders', 'core'], kick: ['glutes', 'core'], knee: ['core', 'quads'],
+  tricepsover: ['arms'], curtsy: ['glutes', 'quads'], suitcase: ['core'],
   kneetuck: ['core'], bridgemarch: ['glutes', 'core'],
 };
 export const MUSCLE_LABEL = {
@@ -120,6 +127,7 @@ export const MUSCLE_LABEL = {
 export function moveFor(name) {
   const n = name.toLowerCase();
   const rules = [
+    ['triceps över', 'tricepsover'], ['korsutfall', 'curtsy'], ['squat till axelpress', 'thruster'], ['suitcase', 'suitcase'],
     ['knäindrag', 'kneetuck'], ['höftlyft med marsch', 'bridgemarch'], ['hälträff', 'crunch'], ['vrid & press', 'twist'], ['plankrull', 'sideplank'], ['plankdrag', 'planktap'],
     ['skuggbox', 'punch'], ['jab', 'punch'], ['krok', 'punch'], ['uppercut', 'punch'], ['spark', 'kick'], ['knästöt', 'knee'], ['kombo', 'kick'],
     ['bicepscurl', 'curl'], ['sidolyft', 'lateral'], ['kickback', 'kickback'], ['superman', 'superman'],
