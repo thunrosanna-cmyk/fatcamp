@@ -721,7 +721,7 @@ button.wday:disabled { cursor: default; }
 .whm-wd { font-size: 11px; font-weight: 900; }
 .whm-emoji { font-size: 20px; }
 .whm-min { font-size: 11px; color: var(--muted); font-weight: 700; }
-/* Vi tre: allas vecka på startsidan */
+/* Träningsgrupper: allas vecka på startsidan */
 .card.trio { display: flex; flex-direction: column; gap: 12px; }
 .card.trio h3, .card.trio p { margin: 0; }
 .trio-p { background: var(--bg); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
@@ -738,3 +738,6 @@ button.wday:disabled { cursor: default; }
 .trio-ic .type-img { width: 24px; height: 24px; }
 .trio-min { font-size: 11px; line-height: 13px; min-height: 13px; font-weight: 700; color: var(--muted); }
 @media (prefers-color-scheme: dark) { .trio-goal.ok { color: #4ade80; } }
+.grp-card, .grp-manage { display: flex; flex-direction: column; gap: 10px; }
+.grp-card h3, .grp-card p, .grp-manage h4, .grp-manage p { margin: 0; }
+.grp-manage h4 { margin-top: 6px; }

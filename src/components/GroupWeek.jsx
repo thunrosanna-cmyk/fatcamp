@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { actions, forUser } from '../lib/store';
 import { weekWorkouts, fmtPass } from '../lib/derive';
 import { todayStr, weekStart } from '../lib/calc';
-import { trioIds, TRIO_URL } from '../lib/trio';
+import { groupsOf, membersOf } from '../lib/groups';
+import GroupsCard, { ManageGroup, ShareLink, pickGroup, pickedGroup } from './Groups';
 import { Modal, celebrate } from './ui';
 import { Thumb } from './Today';
 import { LogWorkout, TypeIcon, typeInfo } from './Train';
@@ -25,14 +26,17 @@ function weekDays(entries, profile, today) {
   });
 }
 
-// Startsidans kort: en vecka mån–sön per person, synkad mellan alla tre
-export default function TrioWeek({ s, now, weight }) {
+// Startsidans kort: en vecka mån–sön per person i gruppen
+export default function GroupWeek({ s, now, weight }) {
   const today = todayStr(now);
   const me = s.me;
   const [sel, setSel] = useState(null); // { id, i }
   const [log, setLog] = useState(null);
-  const [copied, setCopied] = useState(false);
-  const people = trioIds(s.profiles).map((id) => {
+  const [manage, setManage] = useState(false);
+  const [view, setView] = useState(pickedGroup);
+  const groups = groupsOf(s, me);
+  const g = groups.find((x) => x.id === view) || groups[0];
+  const people = (g ? membersOf(s, g) : []).map((id) => {
     const p = s.profiles[id];
     const ent = forUser(s, id);
     const w = weekWorkouts(ent, today);
@@ -41,10 +45,6 @@ export default function TrioWeek({ s, now, weight }) {
   });
   const hit = people.filter((x) => x.ok).length;
   const mine = people.find((x) => x.id === me);
-  const invite = async () => {
-    try { if (navigator.share) { await navigator.share({ title: 'Fatcamp', text: 'Häng med och träna med oss! 💪 Skapa ett konto här:', url: TRIO_URL }); return; } } catch { return; }
-    try { await navigator.clipboard.writeText(TRIO_URL); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* ignore */ }
-  };
   const togglePlan = (i) => {
     const plan = s.profiles[me].trainDays || [];
     const on = plan.includes(i);
@@ -58,11 +58,14 @@ export default function TrioWeek({ s, now, weight }) {
   };
   const send = (x, emoji, msg, entryId) => { actions.cheer(x.id, emoji, msg, entryId); celebrate(`Skickat till ${x.name}! ${emoji}`); };
 
+  if (!g) return null;
   const selX = sel && people.find((x) => x.id === sel.id);
   const selD = selX?.days[sel.i];
   return (
     <div className="card trio">
-      <div className="between"><h3>💪 Vår vecka</h3>{people.length > 1 && <span className="muted small">{hit === people.length ? 'Alla i mål! 🏆' : `${hit} av ${people.length} i mål`}</span>}</div>
+      <div className="between"><h3>💪 {g.data.name}</h3><button className="icon-btn small" onClick={() => setManage(true)} aria-label="Bjud in och ändra gruppen">👥</button></div>
+      {groups.length > 1 && <div className="fam-btns">{groups.map((x) => <button key={x.id} className={'chip ' + (x.id === g.id ? 'on' : '')} onClick={() => { setView(x.id); pickGroup(x.id); setSel(null); }}>{x.data.name}</button>)}</div>}
+      {people.length > 1 && <span className="muted small">{hit === people.length ? 'Alla i mål den här veckan! 🏆' : `${hit} av ${people.length} har nått veckomålet`}</span>}
       {people.map((x) => (
         <section key={x.id} className="trio-p" aria-label={`${x.name}s vecka`}>
           <div className="between">
@@ -91,7 +94,8 @@ export default function TrioWeek({ s, now, weight }) {
         </section>
       ))}
       <p className="muted small">Tryck på din dag för att logga ett pass, eller på en kommande dag för att planera den varje vecka 📅</p>
-      {people.length < 3 && <button className="btn" onClick={invite}>{copied ? '✅ Länken kopierad!' : '💌 Skicka länken till mamma och Sara'}</button>}
+      {people.length < 2 && <ShareLink g={g} />}
+      {manage && <ManageGroup s={s} g={g} onClose={() => setManage(false)} />}
 
       {log && <LogWorkout weight={weight} date={today} initialDay={log} goalLeft={(mine?.goal || 0) - (mine?.w.goalCount || 0)} onClose={() => setLog(null)} />}
       {selD && (
@@ -117,13 +121,13 @@ export default function TrioWeek({ s, now, weight }) {
   );
 }
 
-// Startsidan för mamma och Sara
-export function TrioHome({ s, now, entries, profile, weight }) {
+// Startsidan för dem som kommit in via en grupp
+export function GroupHome({ s, now, entries, profile, weight }) {
   const [run, setRun] = useState(null);
   const today = todayStr(now);
   return (
     <div className="page">
-      <TrioWeek s={s} now={now} weight={weight} />
+      {groupsOf(s, s.me).length ? <GroupWeek key={pickedGroup()} s={s} now={now} weight={weight} /> : <GroupsCard s={s} goHome={() => {}} />}
       <WeekHomeMini entries={entries} today={today} onOpen={setRun} />
       {run && <RunProgram program={run} entries={entries} weight={weight} goalLeft={(profile.workoutGoal || 0) - weekWorkouts(entries, today).goalCount} onClose={() => setRun(null)} />}
     </div>
