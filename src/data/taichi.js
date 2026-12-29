@@ -3,14 +3,14 @@
 const T = '3 min';
 const ex = (name, tip, move) => ({ name, sets: T, gear: '', tip, weight: '', move });
 
-const LANDA = ex('Landa och andas', 'Fötterna höftbrett, armarna hänger. Andas in genom näsan och långsamt ut. Släpp ner axlarna.', 'tcbreathe');
-const OPPNA = ex('Öppningen', 'Andas in, låt armarna flyta upp till brösthöjd. Andas ut, sänk dem och mjuka knäna lite.', 'tcopen');
-const SIDA = ex('Sida till sida', 'Stå lite bredare än höfterna. För över tyngden långsamt från fot till fot med rak överkropp.', 'tcshift');
+export const LANDA = ex('Landa och andas', 'Fötterna höftbrett, armarna hänger. Andas in genom näsan och långsamt ut. Släpp ner axlarna.', 'tcbreathe');
+export const OPPNA = ex('Öppningen', 'Andas in, låt armarna flyta upp till brösthöjd. Andas ut, sänk dem och mjuka knäna lite.', 'tcopen');
+export const SIDA = ex('Sida till sida', 'Stå lite bredare än höfterna. För över tyngden långsamt från fot till fot med rak överkropp.', 'tcshift');
 const TRAD = ex('Famna trädet', 'Armarna runt framför bröstet, som om du kramar ett stort träd. Stå stilla och andas. Sänk armarna när du vill vila.', 'tctree');
-const FAMN = ex('Öppna famnen', 'Händerna framför bröstet. Andas in och öppna armarna åt sidorna, andas ut och samla dem. Svanka inte.', 'tcchest');
+export const FAMN = ex('Öppna famnen', 'Händerna framför bröstet. Andas in och öppna armarna åt sidorna, andas ut och samla dem. Svanka inte.', 'tcchest');
 const VAGEN = ex('Vågen', 'Ena foten en bit fram. För tyngden framåt och skjut händerna mjukt ifrån dig, sen bakåt och dra hem dem. Byt fot efter halva tiden.', 'tcwave');
 const MOLN = ex('Molnhänder', 'För tyngden från sida till sida och låt händerna sväva förbi framför dig. Hela kroppen följer med, vrid inte bara ryggen.', 'tccloud');
-const LUGN = ex('Samla lugnet', 'För armarna ut och upp till brösthöjd, sänk dem framför magen. Avsluta med händerna på magen och tre lugna andetag.', 'tcgather');
+export const LUGN = ex('Samla lugnet', 'För armarna ut och upp till brösthöjd, sänk dem framför magen. Avsluta med händerna på magen och tre lugna andetag.', 'tcgather');
 const sitt = (e, move, tip = e.tip) => ({ ...e, tip, move });
 
 const day = (id, name, exercises, sub) => ({
