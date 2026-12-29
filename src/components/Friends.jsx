@@ -7,7 +7,7 @@ import { Bar, celebrate } from './ui';
 import { Thumb } from './Today';
 import Journey, { tripOf } from './Journey';
 import Weight from './Weight';
-import { canSee } from '../lib/groups';
+import { canSee, groupOnly } from '../lib/groups';
 import GroupsCard from './Groups';
 import Chat, { CHAT } from './Chat';
 import ViewSettings, { isHidden } from './ViewSettings';
@@ -33,7 +33,7 @@ export default function Friends({ s, now, family = false, goHome }) {
     return (
       <div className="page">
         <Journey s={s} ids={[s.me]} now={now} goal={tripOf(s.profiles[s.me]?.tripName ? s.profiles[s.me] : { tripName: 'Min resa', tripEmoji: '🎯', goalDate: s.profiles[s.me]?.goalDate })} />
-        {!myP.viaGroup && <FamilyGoals s={s} date={date} />}
+        {!groupOnly(s, s.me) && <FamilyGoals s={s} date={date} />}
         <MyCheers cheers={myCheers} nameOf={nameOf} />
       </div>
     );
@@ -154,8 +154,6 @@ function MyCheers({ cheers, nameOf }) {
   );
 }
 
-export const INVITE_URL = 'https://thunrosanna-cmyk.github.io/fatcamp/?join=familj';
-
 const NUDGES = [
   { e: '🔔', m: 'Dags att träna! Vi väntar på dig 💪', label: '🔔 Puffa' },
   { e: '🔥', m: 'Fan vad bra du är! 🔥', label: '🔥 Pepp' },
@@ -163,7 +161,6 @@ const NUDGES = [
 
 // Mål med vänner & familj: alla som är med och deras veckomål
 function FamilyGoals({ s, date }) {
-  const [copied, setCopied] = useState(false);
   const ids = Object.keys(s.profiles).filter((id) => (s.profiles[id]?.goalWeight || s.profiles[id]?.circle === 'familj') && canSee(s, s.me, id));
   const rows = ids.map((id) => {
     const p = s.profiles[id];
@@ -172,13 +169,6 @@ function FamilyGoals({ s, date }) {
     return { id, p, w, goal, done: w.goalCount >= goal };
   }).sort((a, b) => (b.w.goalCount / b.goal) - (a.w.goalCount / a.goal));
   const hit = rows.filter((r) => r.done).length;
-  const invite = async () => {
-    const text = 'Häng med och träna med oss i Fatcamp! 💪 Skapa ett konto här:';
-    try {
-      if (navigator.share) { await navigator.share({ title: 'Fatcamp', text, url: INVITE_URL }); return; }
-    } catch { return; }
-    try { await navigator.clipboard.writeText(INVITE_URL); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* ignore */ }
-  };
   const dow = (new Date(date + 'T12:00:00').getDay() + 6) % 7;
 
   return (
@@ -220,8 +210,6 @@ function FamilyGoals({ s, date }) {
           </div>
         );
       })}
-      <button className="btn" onClick={invite}>{copied ? '✅ Länken kopierad!' : '💌 Bjud in mamma, syrran, polare…'}</button>
-      <p className="muted small center-text">De får en enkel version: bara träning och veckomål. Ingen vikt, ingen mat.</p>
     </div>
   );
 }
@@ -239,7 +227,7 @@ function InviteCard() {
       <h3>💌 Bjud in en vän</h3>
       <p className="muted small">Skicka länken i sms eller Messenger. Vännen skapar ett konto och dyker upp i Träna ihop och Mål med vänner.</p>
       <button className="btn" onClick={() => share(FULL_URL, 'Häng med i Fatcamp! Mat, träning och pepp mot målet 🔥', 'full')}>{copied === 'full' ? '✅ Länken kopierad!' : '🔥 Hela Fatcamp (mat, vikt och träning)'}</button>
-      <button className="btn ghost" onClick={() => share(INVITE_URL, 'Häng med och träna med oss i Fatcamp! 💪', 'fam')}>{copied === 'fam' ? '✅ Länken kopierad!' : '💪 Bara träning (t.ex. mamma eller syrran)'}</button>
+      <p className="muted small">Bara träning, t.ex. mamma eller syrran? Bjud in via Träningsgrupper här ovanför, så ser de bara gruppen.</p>
     </div>
   );
 }
