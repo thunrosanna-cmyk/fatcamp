@@ -9,6 +9,8 @@ import { pepp, WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput, GoalDots } from './ui';
 import Programs from './Programs';
 import TrainTogether, { sharesWith } from './TrainTogether';
+import { canSee } from '../lib/groups';
+import GroupsCard from './Groups';
 
 const TYPES = [
   { id: 'gym', label: 'Gympass', emoji: '🏋️‍♀️' },
@@ -27,7 +29,7 @@ const TYPES = [
 export const typeInfo = (id) => TYPES.find((t) => t.id === id) || TYPES[TYPES.length - 1];
 const DAYS = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'];
 
-export default function Train({ entries, profile, weight, now, cheers = [], nameOf = () => 'Kompisen', gifts = [], made = [], members = {}, me, s }) {
+export default function Train({ entries, profile, weight, now, cheers = [], nameOf = () => 'Kompisen', gifts = [], made = [], members = {}, me, s, goHome }) {
   const date = todayStr(now);
   const w = weekWorkouts(entries, date);
   const goal = profile.workoutGoal || 0;
@@ -40,6 +42,8 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
     return { label, ds, items: w.all.filter((e) => e.date === ds), future: ds > date };
   });
   const done = goal && w.goalCount >= goal;
+  // Den som bara är med i en grupp ser gruppens vecka på startsidan i stället för Träna ihop
+  const together = s && !profile.viaGroup && !(profile.hideViews || []).includes('together');
   const plan = profile.trainDays || [];
   const togglePlan = (i) => {
     const next = plan.includes(i) ? plan.filter((x) => x !== i) : [...plan, i].sort();
@@ -49,8 +53,8 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
 
   return (
     <div className="page">
-      {s && !(profile.hideViews || []).includes('together') && <TrainTogether s={s} now={now} />}
-      {!(s && !(profile.hideViews || []).includes('together') && Object.keys(members).some((id) => id !== me && (members[id]?.goalWeight || members[id]?.circle === 'familj') && sharesWith(members[id], me))) && <div className={'card hero ' + (done ? 'done' : '')}>
+      {together && <TrainTogether s={s} now={now} />}
+      {!(together && Object.keys(members).some((id) => id !== me && !members[id]?.viaGroup && (members[id]?.goalWeight || members[id]?.circle === 'familj') && sharesWith(members[id], me))) && <div className={'card hero ' + (done ? 'done' : '')}>
         <div className="hero-num">{fmtPass(w.goalCount)}<span>/{goal}</span></div>
         <div>pass mot veckomålet</div>
         <div className="muted small">15-minuterspass räknas som ½</div>
@@ -59,7 +63,9 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
         <p className="hero-pepp">{done ? pepp.workoutDone() : (goal - w.goalCount) % 1 || goal - w.goalCount === 1 ? passLeftText(goal - w.goalCount) : pepp.workoutBehind()}</p>
       </div>}
 
-      <Programs profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} gifts={gifts} made={made} members={members} me={me} nameOf={nameOf} />
+      {s && !profile.goalWeight && <GroupsCard s={s} goHome={goHome} />}
+
+      <Programs profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} gifts={gifts} made={made} members={Object.fromEntries(Object.entries(members).filter(([id]) => !s || canSee(s, me, id)))} me={me} nameOf={nameOf} />
 
       <button className="btn big" onClick={() => setOpen(true)}>＋ Logga annan träning eller aktivitet</button>
 
@@ -113,7 +119,7 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
   );
 }
 
-function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
+export function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
   const [photo, setPhoto] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [type, setType] = useState('gym');
@@ -154,7 +160,7 @@ function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
   );
 }
 
-function TypeIcon({ t }) {
+export function TypeIcon({ t }) {
   return t.img ? <img src={import.meta.env.BASE_URL + t.img} alt="" className="type-img" /> : <span>{t.emoji}</span>;
 }
 

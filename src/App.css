@@ -721,3 +721,23 @@ button.wday:disabled { cursor: default; }
 .whm-wd { font-size: 11px; font-weight: 900; }
 .whm-emoji { font-size: 20px; }
 .whm-min { font-size: 11px; color: var(--muted); font-weight: 700; }
+/* Träningsgrupper: allas vecka på startsidan */
+.card.trio { display: flex; flex-direction: column; gap: 12px; }
+.card.trio h3, .card.trio p { margin: 0; }
+.trio-p { background: var(--bg); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.trio-goal { font-size: 13px; font-weight: 900; }
+.trio-goal.ok { color: #0f8a5f; }
+.trio-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.trio-day { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 62px; padding: 6px 0; background: var(--card); border: 2px solid transparent; border-radius: 12px; font: inherit; color: inherit; }
+.trio-day.plan { border: 2px dashed var(--purple); }
+.trio-day.done { background: rgba(16,185,129,.28); }
+.trio-day.miss .trio-ic { color: var(--pink); font-weight: 900; }
+.trio-day.today { border: 2px solid var(--pink); }
+.trio-wd { font-size: 11px; font-weight: 900; }
+.trio-ic { font-size: 18px; line-height: 24px; height: 24px; }
+.trio-ic .type-img { width: 24px; height: 24px; }
+.trio-min { font-size: 11px; line-height: 13px; min-height: 13px; font-weight: 700; color: var(--muted); }
+@media (prefers-color-scheme: dark) { .trio-goal.ok { color: #4ade80; } }
+.grp-card, .grp-manage { display: flex; flex-direction: column; gap: 10px; }
+.grp-card h3, .grp-card p, .grp-manage h4, .grp-manage p { margin: 0; }
+.grp-manage h4 { margin-top: 6px; }
