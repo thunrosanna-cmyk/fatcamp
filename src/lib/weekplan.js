@@ -4,7 +4,7 @@ export const PLAN_ACTS = [
   { id: 'fotboll', label: 'Fotboll', emoji: '⚽', types: ['fotboll'] },
   { id: 'löpning', label: 'Löpning', emoji: '🏃', types: ['löpning', 'intervaller'] },
   { id: 'promenad', label: 'Promenad', emoji: '🚶', types: ['promenad'] },
-  { id: 'annat', label: 'Annat (padel, dans, simning…)', emoji: '✨', types: ['padel', 'dans', 'simning', 'cykel', 'yoga', 'annat'] },
+  { id: 'annat', label: 'Annat (padel, dans, simning…)', emoji: '✨', types: ['padel', 'dans', 'simning', 'cykel', 'yoga', 'taichi', 'annat'] },
 ];
 export const planTotal = (plan = {}) => Object.values(plan).reduce((s, n) => s + (Number(n) || 0), 0);
 // Hur det går per aktivitet den här veckan

@@ -45,7 +45,7 @@ export default function Today({ entries, profile, now, goTo, s: all, weight }) {
       </div>
 
       <WeekGoal done={w.goalCount} goal={profile.workoutGoal || 0} onClick={() => goTo('train')} now={now} entries={entries} today={today} selected={date} onDay={(ds) => setDay(ds >= today ? null : ds)} />
-      <WeekHomeMini entries={entries} today={today} onOpen={setRunProg} />
+      <WeekHomeMini entries={entries} profile={profile} today={today} onOpen={setRunProg} />
       {runProg && <RunProgram program={runProg} entries={entries} weight={weight} goalLeft={(profile.workoutGoal || 0) - weekWorkouts(entries, today).goalCount} onClose={() => setRunProg(null)} />}
 
       <div className="day-nav">

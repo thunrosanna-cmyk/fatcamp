@@ -65,7 +65,8 @@ export default function ExTimer({ timed, onAllDone }) {
 
   const allDone = round >= rounds;
   const setNo = Math.min(Math.floor(round / timed.sides) + 1, timed.sets);
-  const label = allDone ? 'Alla set klara! 🏆'
+  const label = allDone ? (rounds === 1 ? 'Klart! 🏆' : 'Alla set klara! 🏆')
+    : rounds === 1 ? 'Tryck Starta och följ med'
     : `Set ${setNo} av ${timed.sets}${timed.sides === 2 ? (round % 2 ? ' · andra sidan' : ' · första sidan') : ''}`;
 
   return (
