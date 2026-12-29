@@ -9,7 +9,7 @@ import { pepp, WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput, GoalDots } from './ui';
 import Programs from './Programs';
 import TrainTogether, { sharesWith } from './TrainTogether';
-import { canSee } from '../lib/groups';
+import { canSee, groupOnly } from '../lib/groups';
 import GroupsCard from './Groups';
 
 const TYPES = [
@@ -43,7 +43,7 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
   });
   const done = goal && w.goalCount >= goal;
   // Den som bara är med i en grupp ser gruppens vecka på startsidan i stället för Träna ihop
-  const together = s && !profile.viaGroup && !(profile.hideViews || []).includes('together');
+  const together = s && !groupOnly(s, me) && !(profile.hideViews || []).includes('together');
   const plan = profile.trainDays || [];
   const togglePlan = (i) => {
     const next = plan.includes(i) ? plan.filter((x) => x !== i) : [...plan, i].sort();
@@ -54,7 +54,7 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
   return (
     <div className="page">
       {together && <TrainTogether s={s} now={now} />}
-      {!(together && Object.keys(members).some((id) => id !== me && !members[id]?.viaGroup && (members[id]?.goalWeight || members[id]?.circle === 'familj') && sharesWith(members[id], me))) && <div className={'card hero ' + (done ? 'done' : '')}>
+      {!(together && Object.keys(members).some((id) => id !== me && !groupOnly(s, id) && (members[id]?.goalWeight || members[id]?.circle === 'familj') && sharesWith(members[id], me))) && <div className={'card hero ' + (done ? 'done' : '')}>
         <div className="hero-num">{fmtPass(w.goalCount)}<span>/{goal}</span></div>
         <div>pass mot veckomålet</div>
         <div className="muted small">15-minuterspass räknas som ½</div>

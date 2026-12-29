@@ -14,9 +14,14 @@ export const membersOf = (s, g) => Object.keys(s.profiles).filter((id) => isIn(s
   .sort((a, b) => (b === g.userId) - (a === g.userId) || (s.profiles[a].name || '').localeCompare(s.profiles[b].name || '', 'sv'));
 export const invitesTo = (s, id) => s.entries.filter((e) => e.kind === 'group' && (e.data.invited || []).includes(id) && !isIn(s, e, id) && !(s.profiles[id]?.declined || []).includes(e.id));
 
-// Den som kommit in via en grupplänk (viaGroup) syns bara för dem hen delar grupp med
+// Bara träning (ingen egen vikt/matresa) och med i en grupp: ser och syns bara för sin grupp,
+// oavsett om hen kom in via grupplänken eller den gamla familjelänken
+export const groupOnly = (s, id) => {
+  const p = s.profiles[id];
+  return !!p && !p.goalWeight && (!!p.viaGroup || groupsOf(s, id).length > 0);
+};
 export function canSee(s, a, b) {
   if (a === b) return true;
-  if (!s.profiles[a]?.viaGroup && !s.profiles[b]?.viaGroup) return true;
+  if (!groupOnly(s, a) && !groupOnly(s, b)) return true;
   return s.entries.some((e) => e.kind === 'group' && isIn(s, e, a) && isIn(s, e, b));
 }
