@@ -745,3 +745,10 @@ button.wday:disabled { cursor: default; }
 /* Färdiga skonsamma veckor */
 .ready-week { margin-top: 12px; }
 .ready-week summary { font-weight: 900; padding: 10px 0; cursor: pointer; }
+.walk { display: flex; flex-direction: column; gap: 6px; }
+.walk-box { display: grid; place-items: center; height: 40px; box-sizing: border-box; border: 2px solid var(--muted); border-radius: 12px; background: var(--card); color: #fff; font: inherit; font-size: 18px; font-weight: 900; padding: 0; }
+.walk-box.today { border-color: var(--pink); }
+.walk-box.on { background: #0f8a5f; border-color: #0f8a5f; }
+.walk-box:disabled { opacity: .35; }
+.walk-box.none { border-color: transparent; }
+span.walk-box { height: 28px; }
