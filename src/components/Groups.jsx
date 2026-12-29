@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { actions } from '../lib/store';
-import { groupUrl, groupsOf, membersOf, canSee } from '../lib/groups';
+import { findGroup, groupIdFrom, groupUrl, groupsOf, isIn, membersOf, canSee } from '../lib/groups';
 import { Modal, celebrate } from './ui';
 
 export function ShareLink({ g }) {
@@ -109,6 +109,9 @@ export function JoinPrompt({ s, g, onDone }) {
 export default function GroupsCard({ s, goHome }) {
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState(null);
+  const [paste, setPaste] = useState('');
+  const pid = groupIdFrom(paste);
+  const pasted = pid && findGroup(s, pid);
   const groups = groupsOf(s, s.me);
   const g = groups.find((x) => x.id === sel);
   return (
@@ -117,6 +120,10 @@ export default function GroupsCard({ s, goHome }) {
       <p className="muted small">Bjud in dem du vill träna med. Alla i gruppen ser varandras vecka på startsidan.</p>
       {groups.map((x) => <button key={x.id} className="quick" onClick={() => setSel(x.id)}><span className="grow">{x.data.name}</span><span className="muted">{membersOf(s, x).length} med ›</span></button>)}
       <button className="btn" onClick={() => setOpen(true)}>＋ Skapa träningsgrupp</button>
+      <label className="small">Fått en grupplänk? Klistra in den här<input value={paste} placeholder="https://…" onChange={(e) => setPaste(e.target.value)} /></label>
+      {paste.trim() && !pasted && <p className="err small">Hittar ingen grupp med den länken. Kopiera hela länken och testa igen.</p>}
+      {pasted && isIn(s, pasted, s.me) && <p className="small">Du är redan med i {pasted.data.name}! 💪</p>}
+      {pasted && !isIn(s, pasted, s.me) && <JoinPrompt s={s} g={pasted} onDone={(yes) => { setPaste(''); if (yes) { pickGroup(pasted.id); goHome(); } }} />}
       {open && <CreateGroup onClose={() => setOpen(false)} onCreated={(id) => { setOpen(false); pickGroup(id); goHome(); }} />}
       {g && <ManageGroup s={s} g={g} onClose={() => setSel(null)} />}
     </div>
