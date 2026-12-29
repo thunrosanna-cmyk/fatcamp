@@ -18,7 +18,8 @@ export function dayStats(entries, profile, date = todayStr()) {
 }
 
 // Ett kort pass (under 25 min, t.ex. 15-minuterspassen) räknas som ett halvt pass mot veckomålet.
-export const passPoints = (e) => { const m = Number(e?.data?.minutes) || 0; return m > 0 && m < 25 ? 0.5 : 1; };
+// Tai chi och de färdiga skonsamma passen (whole) är 15 min från början, så de räknas som hela
+export const passPoints = (e) => { if (e?.data?.type === 'taichi' || e?.data?.whole) return 1; const m = Number(e?.data?.minutes) || 0; return m > 0 && m < 25 ? 0.5 : 1; };
 export const fmtPass = (n) => (n % 1 ? `${Math.floor(n) || ''}½` : String(n));
 // Vad som är kvar till veckomålet, i klartext
 export function passLeftText(left) {

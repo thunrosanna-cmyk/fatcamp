@@ -8,6 +8,8 @@ import { burnKcal, todayStr, weekStart, MET } from '../lib/calc';
 import { pepp, WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput, GoalDots } from './ui';
 import Programs from './Programs';
+import ReadyWeeks from './ReadyWeeks';
+import { weekOf } from '../data/weeks';
 import TrainTogether, { sharesWith } from './TrainTogether';
 import { canSee, groupOnly } from '../lib/groups';
 import GroupsCard from './Groups';
@@ -21,6 +23,7 @@ const TYPES = [
   { id: 'cykel', label: 'Cykel', emoji: '🚴‍♀️' },
   { id: 'simning', label: 'Simning', emoji: '🏊‍♀️' },
   { id: 'yoga', label: 'Yoga', emoji: '🧘‍♀️' },
+  { id: 'taichi', label: 'Tai chi', emoji: '☯️' },
   { id: 'dans', label: 'Dans', emoji: '💃' },
   { id: 'fotboll', label: 'Fotboll', emoji: '⚽' },
   { id: 'padel', label: 'Padel', emoji: '🎾' },
@@ -44,6 +47,10 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
   const done = goal && w.goalCount >= goal;
   // Den som bara är med i en grupp ser gruppens vecka på startsidan i stället för Träna ihop
   const together = s && !groupOnly(s, me) && !(profile.hideViews || []).includes('together');
+  // Har man en färdig vecka ligger den och passlistan allra högst upp. De med egen viktresa får kortet under gympassen.
+  const top = !profile.goalWeight && !!weekOf(profile);
+  const ready = <ReadyWeeks profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} />;
+  const programs = <Programs profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} gifts={gifts} made={made} members={Object.fromEntries(Object.entries(members).filter(([id]) => !s || canSee(s, me, id)))} me={me} nameOf={nameOf} />;
   const plan = profile.trainDays || [];
   const togglePlan = (i) => {
     const next = plan.includes(i) ? plan.filter((x) => x !== i) : [...plan, i].sort();
@@ -53,11 +60,12 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
 
   return (
     <div className="page">
+      {top && <>{ready}{programs}</>}
       {together && <TrainTogether s={s} now={now} />}
       {!(together && Object.keys(members).some((id) => id !== me && !groupOnly(s, id) && (members[id]?.goalWeight || members[id]?.circle === 'familj') && sharesWith(members[id], me))) && <div className={'card hero ' + (done ? 'done' : '')}>
         <div className="hero-num">{fmtPass(w.goalCount)}<span>/{goal}</span></div>
         <div>pass mot veckomålet</div>
-        <div className="muted small">15-minuterspass räknas som ½</div>
+        <div className="muted small">15-minuterspass räknas som ½{weekOf(profile) && ', men passen i din vecka som hela'}</div>
         {planProgress(profile.weekPlan, w.all).length > 0 && <div className="plan-prog">{planProgress(profile.weekPlan, w.all).map((a) => <span key={a.id} className={a.done >= a.n ? 'ok' : ''}>{a.emoji} {a.label} {a.done}/{a.n}</span>)}</div>}
         {goal > 0 && <GoalDots done={w.goalCount} goal={goal} dotClass="gdot" />}
         <p className="hero-pepp">{done ? pepp.workoutDone() : (goal - w.goalCount) % 1 || goal - w.goalCount === 1 ? passLeftText(goal - w.goalCount) : pepp.workoutBehind()}</p>
@@ -65,7 +73,11 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
 
       {s && !profile.goalWeight && <GroupsCard s={s} goHome={goHome} />}
 
-      <Programs profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} gifts={gifts} made={made} members={Object.fromEntries(Object.entries(members).filter(([id]) => !s || canSee(s, me, id)))} me={me} nameOf={nameOf} />
+      {!profile.goalWeight && !top && ready}
+
+      {!top && programs}
+
+      {profile.goalWeight && ready}
 
       <button className="btn big" onClick={() => setOpen(true)}>＋ Logga annan träning eller aktivitet</button>
 
@@ -135,7 +147,7 @@ export function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
     <Modal title="Logga aktivitet" onClose={onClose}>
       <div className="type-grid">
         {TYPES.map((t) => (
-          <button key={t.id} className={'type ' + (type === t.id ? 'on' : '')} onClick={() => { setType(t.id); setCounts(t.id === 'gym' || t.id === 'hemma'); }}>
+          <button key={t.id} className={'type ' + (type === t.id ? 'on' : '')} onClick={() => { setType(t.id); setCounts(['gym', 'hemma', 'taichi'].includes(t.id)); }}>
             <TypeIcon t={t} />{t.label}
           </button>
         ))}
@@ -146,13 +158,13 @@ export function LogWorkout({ weight, date, initialDay, onClose, goalLeft }) {
       </div>
       <label>Tid (ungefär när du tränade)<input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
       <label>Anteckning (valfri)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="t.ex. Ben och rumpa 🍑" /></label>
-      <label className="check"><input type="checkbox" checked={counts} onChange={(e) => setCounts(e.target.checked)} /> Räknas till veckomålet{Number(minutes) > 0 && Number(minutes) < 25 ? ' (som ½ pass)' : ''}</label>
+      <label className="check"><input type="checkbox" checked={counts} onChange={(e) => setCounts(e.target.checked)} /> Räknas till veckomålet{Number(minutes) > 0 && passPoints({ data: { type, minutes } }) < 1 ? ' (som ½ pass)' : ''}</label>
       <label>Förbrända kcal<NumberInput value={own} onChange={setOwn} placeholder={`${auto} (uträknat)`} /></label>
       <p className="muted small">{own ? `${kcal} kcal, bonus (räknas inte in i kalorierna) 🔥` : `Vi räknar ca ${auto} kcal. Har du en klocka som säger annat? Skriv in den siffran ovan.`}</p>
       <SweatyPhoto onChange={(p, busy) => { setPhoto(p); setUploading(busy); }} />
       <button className="btn big" disabled={uploading} onClick={() => {
         actions.add('workout', { type, minutes: Number(minutes) || 0, note, countsAsGoal: counts, kcal, time, ...(photo ? { photo } : {}) }, day);
-        const fin = counts && goalLeft > 0 && goalLeft <= passPoints({ data: { minutes } });
+        const fin = counts && goalLeft > 0 && goalLeft <= passPoints({ data: { type, minutes } });
         celebrate(fin ? 'VECKOMÅL KLART! Fan vad bra du är! 🏆' : WORKOUT_LOGGED[Math.floor(Math.random() * WORKOUT_LOGGED.length)], fin ? { fireworks: true } : undefined);
         onClose();
       }}>Spara 💪</button>

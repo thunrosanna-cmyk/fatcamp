@@ -128,7 +128,7 @@ export function GroupHome({ s, now, entries, profile, weight }) {
   return (
     <div className="page">
       {groupsOf(s, s.me).length ? <GroupWeek key={pickedGroup()} s={s} now={now} weight={weight} /> : <GroupsCard s={s} goHome={() => {}} />}
-      <WeekHomeMini entries={entries} today={today} onOpen={setRun} />
+      <WeekHomeMini entries={entries} profile={profile} today={today} onOpen={setRun} />
       {run && <RunProgram program={run} entries={entries} weight={weight} goalLeft={(profile.workoutGoal || 0) - weekWorkouts(entries, today).goalCount} onClose={() => setRun(null)} />}
     </div>
   );

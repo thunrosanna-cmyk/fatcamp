@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { actions, uid } from '../lib/store';
 import { BUILTIN_PROGRAMS, HOME_PROGRAMS, EXTRA_HOME_PROGRAMS } from '../data/programs';
+import { passPoints } from '../lib/derive';
 import { burnKcal, todayStr } from '../lib/calc';
 import WeekHome from './WeekHome';
 import { WORKOUT_LOGGED } from '../lib/pepp';
@@ -135,14 +136,15 @@ export function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit
     const weights = {};
     program.exercises.forEach((ex, i) => { if (wOf(i)) weights[ex.name] = wOf(i); });
     const minutes = program.minutes || 45;
+    const type = program.type || (program.home ? 'hemma' : 'gym');
     actions.add('workout', {
-      type: program.home ? 'hemma' : 'gym', minutes, note: program.name, countsAsGoal: true, programId: program.id,
+      type, minutes, note: program.name, countsAsGoal: true, programId: program.id, ...(program.whole ? { whole: true } : {}),
       done: prog.done.length, total: program.exercises.length, weights,
-      kcal: burnKcal(program.home ? 'hemma' : 'gym', minutes, weight || 70),
+      kcal: burnKcal(type, minutes, weight || 70),
       ...(photo ? { photo } : {}), time,
     }, day);
     saveProgress(program.id, { date: todayStr(), done: [], weights: {} });
-    const pts = minutes > 0 && minutes < 25 ? 0.5 : 1;
+    const pts = passPoints({ data: { type, minutes, whole: program.whole } });
     if (goalLeft > 0 && goalLeft <= pts) celebrate('VECKOMÅL KLART! Fan vad bra du är! 🏆', { fireworks: true });
     else if (pts < 1 && goalLeft > pts) celebrate(`Halvt pass i banken! ${goalLeft - pts === 0.5 ? 'Ett 15-minuters till så är målet klart! 🔥' : 'Kör! 💪'}`);
     else celebrate(rnd(WORKOUT_LOGGED));
@@ -173,7 +175,7 @@ export function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit
               {ex.tip && <div className="small">{ex.tip}</div>}
               {ex.weight && <div className="ex-weight">{ex.weight}</div>}
               {ex.img && <img className="ex-img" src={ex.img} alt={ex.name} loading="lazy" onClick={() => setZoom(ex.img)} />}
-              {!ex.img && moveFor(ex.name) && <MoveAnim move={moveFor(ex.name)} />}
+              {!ex.img && (ex.move || moveFor(ex.name)) && <MoveAnim move={ex.move || moveFor(ex.name)} />}
               {isCur && parseTimed(ex.sets) && <ExTimer key={i} timed={parseTimed(ex.sets)} onAllDone={() => toggle(i)} />}
               {ex.weight !== '' && (!program.home || (ex.weight && ex.weight !== 'Kroppsvikt')) && (
                 <label className="ex-kg">
