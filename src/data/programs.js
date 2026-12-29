@@ -3,6 +3,22 @@ const img = (k, i) => `ex/${k}-${i}.jpg`;
 
 export const BUILTIN_PROGRAMS = [
   {
+    id: 'gym30', kind: 'mix', name: '30 min på gymmet · helkropp', emoji: '⏱️', minutes: 30,
+    sub: '30 min · trappmaskin + armar + ben + mage · efter Madison Appels reel',
+    exercises: [
+      { name: 'Trappmaskin', sets: '10 min', gear: 'Höj nivån varannan minut', tip: 'Börja lugnt, ett snäpp upp varannan minut. Sista två ska kännas! 🔥', weight: '', img: img('ben', 1) },
+      { name: 'Bicepscurl', sets: '3 × 20', gear: 'Armcirkel · två hantlar', tip: 'Kör övning 2–4 i rad, 3 varv. Armbågarna still mot kroppen, curla upp och sänk långsamt.', weight: 'Testa 3–4 kg per hantel' },
+      { name: 'Axelpress stående', sets: '3 × 20', gear: 'Armcirkel · två hantlar', tip: 'Pressa rakt upp, spänn magen så du inte svankar.', weight: 'Testa 3–4 kg per hantel' },
+      { name: 'Triceps över huvudet', sets: '3 × 20', gear: 'Armcirkel · hantlar', tip: 'Armbågarna pekar uppåt och är still. Sänk bakom huvudet och sträck upp igen.', weight: 'Testa 2–3 kg per hantel' },
+      { name: 'Rumänska marklyft', sets: '3 × 15', gear: 'Bencirkel · två hantlar', tip: 'Kör övning 5–7 i rad, 3 varv. Skjut höfterna bakåt, hantlarna nära benen, rak rygg.', weight: 'Testa 6–8 kg per hantel' },
+      { name: 'Korsutfall bakåt (curtsy)', sets: '3 × 15', gear: 'Bencirkel · två hantlar', tip: 'Kliv snett bakåt bakom andra benet, som en nigning. Växla ben. Rumpan ska brinna! 🍑', weight: 'Testa 4–6 kg per hantel' },
+      { name: 'Squat till axelpress', sets: '3 × 15', gear: 'Bencirkel · två hantlar', tip: 'Hantlarna vid axlarna, sitt djupt och pressa upp dem när du reser dig.', weight: 'Testa 3–4 kg per hantel' },
+      { name: 'Russian twist', sets: '50 st', gear: 'Matta + en hantel', tip: 'Luta bakåt med rak rygg och vrid hanteln sida till sida.', weight: 'Testa 3–5 kg' },
+      { name: 'Suitcases', sets: '40 st', gear: 'Matta + en lätt hantel', tip: 'Sitt lutad bakåt med fötterna i luften. Dra in knäna, sträck ut benen, upprepa.', weight: 'Testa 1–2 kg eller utan vikt' },
+    ],
+    notes: ['Armcirkeln: kör de tre armövningarna i rad, 3 varv. Sen bencirkeln på samma sätt. Bocka av när alla varv är klara.', 'Vila så lite du kan, max 30 sek mellan varven, annars spricker 30 minuter.', 'Vikterna är förslag, de står inte i reelen. Nu fan kör vi! 🔥'],
+  },
+  {
     id: 'overkropp', kind: 'styrka', name: 'Överkropp · rygg och mage', emoji: '💪', minutes: 50,
     sub: 'Ca 45–50 min · maskiner, kabel och matta',
     exercises: [
