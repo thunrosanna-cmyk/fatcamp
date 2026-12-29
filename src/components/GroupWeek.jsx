@@ -22,7 +22,8 @@ function weekDays(entries, profile, today) {
     const off = entries.some((e) => e.kind === 'dayoff' && e.date === ds);
     const planned = (profile.trainDays || []).includes(i);
     const st = items.length ? 'done' : off ? 'off' : planned && ds >= (profile.startDate || '') ? (ds < today ? 'miss' : 'plan') : '';
-    return { i, ds, label, items, st, today: ds === today, future: ds > today };
+    const walk = entries.find((e) => e.kind === 'walk' && e.date === ds);
+    return { i, ds, label, items, st, walk, today: ds === today, future: ds > today };
   });
 }
 
@@ -56,6 +57,11 @@ export default function GroupWeek({ s, now, weight }) {
     else if (x.id === me && !d.items.length) setLog(d.ds);
     else setSel({ id: x.id, i: d.i });
   };
+  // 15 min ute: eget kryss per dag, räknas inte som ett pass
+  const toggleWalk = (d) => {
+    if (d.walk) actions.remove(d.walk.id);
+    else { actions.add('walk', { minutes: 15 }, d.ds); celebrate('Ute och gått! Så jävla bra! 🚶‍♀️🔥'); }
+  };
   const send = (x, emoji, msg, entryId) => { actions.cheer(x.id, emoji, msg, entryId); celebrate(`Skickat till ${x.name}! ${emoji}`); };
 
   if (!g) return null;
@@ -85,6 +91,16 @@ export default function GroupWeek({ s, now, weight }) {
               );
             })}
           </div>
+          {(x.id === me || x.days.some((d) => d.walk)) && (
+            <div className="walk">
+              <span className="small"><b>🚶‍♀️ Ute och gått 15 min</b>{x.id === me && <span className="muted"> · kryssa i dagen</span>}</span>
+              <div className="trio-days">
+                {x.days.map((d) => x.id === me
+                  ? <button key={d.ds} className={'walk-box' + (d.walk ? ' on' : '') + (d.today ? ' today' : '')} disabled={d.future} aria-pressed={!!d.walk} aria-label={`Ute och gått 15 min, ${LONG[d.i].toLowerCase()}`} onClick={() => toggleWalk(d)}>{d.walk ? '✓' : ''}</button>
+                  : <span key={d.ds} className={'walk-box' + (d.walk ? ' on' : ' none')} role="img" aria-label={`${x.name} ${LONG[d.i]}: ${d.walk ? 'ute och gått' : 'ingen promenad'}`}>{d.walk ? '✓' : ''}</span>)}
+              </div>
+            </div>
+          )}
           {x.id !== me && (
             <div className="fam-btns">
               <button className="hf-btn" onClick={() => send(x, '🔔', 'Dags att träna! Vi väntar på dig 💪')}>🔔 Puffa</button>
@@ -127,8 +143,8 @@ export function GroupHome({ s, now, entries, profile, weight }) {
   const today = todayStr(now);
   return (
     <div className="page">
-      {groupsOf(s, s.me).length ? <GroupWeek key={pickedGroup()} s={s} now={now} weight={weight} /> : <GroupsCard s={s} goHome={() => {}} />}
       <WeekHomeMini entries={entries} profile={profile} today={today} onOpen={setRun} />
+      {groupsOf(s, s.me).length ? <GroupWeek key={pickedGroup()} s={s} now={now} weight={weight} /> : <GroupsCard s={s} goHome={() => {}} />}
       {run && <RunProgram program={run} entries={entries} weight={weight} goalLeft={(profile.workoutGoal || 0) - weekWorkouts(entries, today).goalCount} onClose={() => setRun(null)} />}
     </div>
   );
