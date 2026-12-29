@@ -1,11 +1,11 @@
 import { weekHomePlan } from '../data/programs';
-import { TAICHI_WEEK } from '../data/taichi';
+import { weekOf } from '../data/weeks';
 import { todayStr, weekStart, isoWeek } from '../lib/calc';
 
 const WD = ['Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör', 'Sön'];
 
-// Den som valt tai chi får den veckan i stället för hemmapassen
-const planFor = (profile, today = todayStr()) => (profile?.homePlan === 'taichi' ? TAICHI_WEEK : weekHomePlan(isoWeek(today)));
+// Den som har en färdig skonsam vecka får den i stället för hemmapassen
+const planFor = (profile, today = todayStr()) => weekOf(profile)?.week || weekHomePlan(isoWeek(today));
 const dayName = (p) => p.short || p.name.split(' · ')[0];
 
 function weekDays(entries, plan, today = todayStr()) {
@@ -57,7 +57,7 @@ export function WeekHomeMini({ entries, profile, today, onOpen }) {
   const t = days.find((d) => d.isToday);
   return (
     <div className="card wh-mini">
-      <div className="between"><b>{profile?.homePlan === 'taichi' ? '☯️ Veckans tai chi' : '🏠 Veckans hemmapass'}</b>{t && <span className="muted small">{t.p ? (t.done ? 'Dagens pass klart! 🔥' : `Idag: ${dayName(t.p)}, ${t.p.minutes} min`) : 'Idag: vila 😴'}</span>}</div>
+      <div className="between"><b>{weekOf(profile) ? `${weekOf(profile).emoji} ${weekOf(profile).mini}` : '🏠 Veckans hemmapass'}</b>{t && <span className="muted small">{t.p ? (t.done ? 'Dagens pass klart! 🔥' : `Idag: ${dayName(t.p)}, ${t.p.minutes} min`) : 'Idag: vila 😴'}</span>}</div>
       <div className="whm-days">
         {days.map(({ p, i, done, isToday, past }) => (
           <button key={i} disabled={!p} className={'whm-day ' + (isToday ? 'today ' : '') + (done ? 'done ' : '') + (past && !done ? 'past ' : '')} onClick={() => p && onOpen(p)} aria-label={p ? `${WD[i]}: ${p.name}` : `${WD[i]}: vila`}>

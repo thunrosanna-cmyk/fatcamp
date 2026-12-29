@@ -741,3 +741,7 @@ button.wday:disabled { cursor: default; }
 .grp-card, .grp-manage { display: flex; flex-direction: column; gap: 10px; }
 .grp-card h3, .grp-card p, .grp-manage h4, .grp-manage p { margin: 0; }
 .grp-manage h4 { margin-top: 6px; }
+
+/* Färdiga skonsamma veckor */
+.ready-week { margin-top: 12px; }
+.ready-week summary { font-weight: 900; padding: 10px 0; cursor: pointer; }

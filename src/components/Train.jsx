@@ -8,9 +8,10 @@ import { burnKcal, todayStr, weekStart, MET } from '../lib/calc';
 import { pepp, WORKOUT_LOGGED } from '../lib/pepp';
 import { Modal, celebrate, NumberInput, GoalDots } from './ui';
 import Programs from './Programs';
-import TaiChi from './TaiChi';
+import ReadyWeeks from './ReadyWeeks';
+import { weekOf } from '../data/weeks';
 import TrainTogether, { sharesWith } from './TrainTogether';
-import { canSee } from '../lib/groups';
+import { canSee, groupOnly } from '../lib/groups';
 import GroupsCard from './Groups';
 
 const TYPES = [
@@ -45,9 +46,11 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
   });
   const done = goal && w.goalCount >= goal;
   // Den som bara är med i en grupp ser gruppens vecka på startsidan i stället för Träna ihop
-  const together = s && !profile.viaGroup && !(profile.hideViews || []).includes('together');
-  // Överst för familj och grupp (bara träning), under gympassen för dem med egen viktresa
-  const taichi = <TaiChi profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} />;
+  const together = s && !groupOnly(s, me) && !(profile.hideViews || []).includes('together');
+  // Har man en färdig vecka ligger den och passlistan allra högst upp. De med egen viktresa får kortet under gympassen.
+  const top = !profile.goalWeight && !!weekOf(profile);
+  const ready = <ReadyWeeks profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} />;
+  const programs = <Programs profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} gifts={gifts} made={made} members={Object.fromEntries(Object.entries(members).filter(([id]) => !s || canSee(s, me, id)))} me={me} nameOf={nameOf} />;
   const plan = profile.trainDays || [];
   const togglePlan = (i) => {
     const next = plan.includes(i) ? plan.filter((x) => x !== i) : [...plan, i].sort();
@@ -57,11 +60,12 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
 
   return (
     <div className="page">
+      {top && <>{ready}{programs}</>}
       {together && <TrainTogether s={s} now={now} />}
-      {!(together && Object.keys(members).some((id) => id !== me && !members[id]?.viaGroup && (members[id]?.goalWeight || members[id]?.circle === 'familj') && sharesWith(members[id], me))) && <div className={'card hero ' + (done ? 'done' : '')}>
+      {!(together && Object.keys(members).some((id) => id !== me && !groupOnly(s, id) && (members[id]?.goalWeight || members[id]?.circle === 'familj') && sharesWith(members[id], me))) && <div className={'card hero ' + (done ? 'done' : '')}>
         <div className="hero-num">{fmtPass(w.goalCount)}<span>/{goal}</span></div>
         <div>pass mot veckomålet</div>
-        <div className="muted small">15-minuterspass räknas som ½{profile.homePlan === 'taichi' && ', men tai chi som ett helt'}</div>
+        <div className="muted small">15-minuterspass räknas som ½{weekOf(profile) && ', men passen i din vecka som hela'}</div>
         {planProgress(profile.weekPlan, w.all).length > 0 && <div className="plan-prog">{planProgress(profile.weekPlan, w.all).map((a) => <span key={a.id} className={a.done >= a.n ? 'ok' : ''}>{a.emoji} {a.label} {a.done}/{a.n}</span>)}</div>}
         {goal > 0 && <GoalDots done={w.goalCount} goal={goal} dotClass="gdot" />}
         <p className="hero-pepp">{done ? pepp.workoutDone() : (goal - w.goalCount) % 1 || goal - w.goalCount === 1 ? passLeftText(goal - w.goalCount) : pepp.workoutBehind()}</p>
@@ -69,11 +73,11 @@ export default function Train({ entries, profile, weight, now, cheers = [], name
 
       {s && !profile.goalWeight && <GroupsCard s={s} goHome={goHome} />}
 
-      {!profile.goalWeight && taichi}
+      {!profile.goalWeight && !top && ready}
 
-      <Programs profile={profile} entries={entries} weight={weight} goalLeft={goal - w.goalCount} gifts={gifts} made={made} members={Object.fromEntries(Object.entries(members).filter(([id]) => !s || canSee(s, me, id)))} me={me} nameOf={nameOf} />
+      {!top && programs}
 
-      {profile.goalWeight && taichi}
+      {profile.goalWeight && ready}
 
       <button className="btn big" onClick={() => setOpen(true)}>＋ Logga annan träning eller aktivitet</button>
 

@@ -138,13 +138,13 @@ export function RunProgram({ program, entries, weight, goalLeft, onClose, onEdit
     const minutes = program.minutes || 45;
     const type = program.type || (program.home ? 'hemma' : 'gym');
     actions.add('workout', {
-      type, minutes, note: program.name, countsAsGoal: true, programId: program.id,
+      type, minutes, note: program.name, countsAsGoal: true, programId: program.id, ...(program.whole ? { whole: true } : {}),
       done: prog.done.length, total: program.exercises.length, weights,
       kcal: burnKcal(type, minutes, weight || 70),
       ...(photo ? { photo } : {}), time,
     }, day);
     saveProgress(program.id, { date: todayStr(), done: [], weights: {} });
-    const pts = passPoints({ data: { type, minutes } });
+    const pts = passPoints({ data: { type, minutes, whole: program.whole } });
     if (goalLeft > 0 && goalLeft <= pts) celebrate('VECKOMÅL KLART! Fan vad bra du är! 🏆', { fireworks: true });
     else if (pts < 1 && goalLeft > pts) celebrate(`Halvt pass i banken! ${goalLeft - pts === 0.5 ? 'Ett 15-minuters till så är målet klart! 🔥' : 'Kör! 💪'}`);
     else celebrate(rnd(WORKOUT_LOGGED));
